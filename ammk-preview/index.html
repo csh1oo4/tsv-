@@ -6425,12 +6425,13 @@ const AmmkShiftPanel = p => {
   }, svEl("div", {
     className: "flex items-center justify-between gap-2"
   }, svEl("p", {
-    className: "text-[11px] font-extrabold text-slate-700"
+    className: "text-[11px] font-extrabold text-slate-700 min-w-0 truncate"
   }, "근무 형태 ", svEl("span", {
     className: "text-blue-600"
   }, prof.name)), svEl("span", {
-    className: "text-[10px] font-bold text-slate-400"
-  }, svActiveProfile().name, " 사용 중")), svEl(AmmkPresetPicker, {
+    "data-testid": "ammk-shift-active-label",
+    className: `shrink-0 max-w-[132px] truncate px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${svActiveProfile().name === prof.name ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`
+  }, svActiveProfile().name === prof.name ? "✓ 사용 중" : "적용 중: " + svActiveProfile().name)), svEl(AmmkPresetPicker, {
     value: preset,
     onChange: pickPreset
   }), preset === "custom" ? svEl("div", {
