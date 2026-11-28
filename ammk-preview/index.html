@@ -11,6 +11,37 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <title>AMMK 달력 (미리보기 · 범용 교대)</title>
   <meta name="robots" content="noindex,nofollow" />
+<style id="ammk-settings-scale">
+  /* 설정 탭 글씨 한 단계 확대 — 390px 폭에서 넘치지 않도록 line-height 도 같이 맞춘다 */
+  .ammk-settings .text-\[8px\]{font-size:9.5px !important}
+  .ammk-settings .text-\[8\.5px\]{font-size:10px !important}
+  .ammk-settings .text-\[9px\]{font-size:10.5px !important}
+  .ammk-settings .text-\[9\.5px\]{font-size:11.5px !important}
+  .ammk-settings .text-\[10px\]{font-size:12px !important}
+  .ammk-settings .text-\[10\.5px\]{font-size:12.5px !important}
+  .ammk-settings .text-\[11px\]{font-size:13px !important}
+  .ammk-settings .text-\[11\.5px\]{font-size:13.5px !important}
+  .ammk-settings .text-\[12px\]{font-size:13.5px !important}
+  .ammk-settings .text-\[12\.5px\]{font-size:14px !important}
+  .ammk-settings .text-\[13px\]{font-size:14.5px !important}
+  .ammk-settings .text-\[13\.5px\]{font-size:15px !important}
+  .ammk-settings .text-\[14px\]{font-size:15.5px !important}
+  .ammk-settings .text-\[14\.5px\]{font-size:16px !important}
+  .ammk-settings .text-\[15px\]{font-size:16.5px !important}
+  .ammk-settings .text-\[16px\]{font-size:17.5px !important}
+  .ammk-settings .text-\[17px\]{font-size:18px !important}
+  .ammk-settings .text-xs{font-size:14px !important;line-height:1.35 !important}
+  .ammk-settings .text-sm{font-size:16px !important;line-height:1.4 !important}
+  .ammk-settings .text-base{font-size:17px !important}
+  .ammk-settings .text-lg{font-size:19px !important}
+  .ammk-settings .text-xl{font-size:21px !important}
+  /* 글씨가 커지며 줄이 바뀌는 곳의 여백만 살짝 보정 */
+  .ammk-settings{word-break:keep-all}
+  .ammk-settings .flex-1{min-width:0}
+  .ammk-settings input,
+  .ammk-settings select{line-height:1.3}
+  .ammk-settings button{line-height:1.3}
+</style>
 <script>
 (()=>{var cv=Object.create;var ln=Object.defineProperty;var pv=Object.getOwnPropertyDescriptor;var dv=Object.getOwnPropertyNames;var hv=Object.getPrototypeOf,mv=Object.prototype.hasOwnProperty;var Jf=t=>ln(t,"__esModule",{value:!0});var Zf=t=>{if(typeof require!="undefined")return require(t);throw new Error('Dynamic require of "'+t+'" is not supported')};var _=(t,e)=>()=>(t&&(e=t(t=0)),e);var v=(t,e)=>()=>(e||t((e={exports:{}}).exports,e),e.exports),Qe=(t,e)=>{Jf(t);for(var r in e)ln(t,r,{get:e[r],enumerable:!0})},gv=(t,e,r)=>{if(e&&typeof e=="object"||typeof e=="function")for(let i of dv(e))!mv.call(t,i)&&i!=="default"&&ln(t,i,{get:()=>e[i],enumerable:!(r=pv(e,i))||r.enumerable});return t},pe=t=>gv(Jf(ln(t!=null?cv(hv(t)):{},"default",t&&t.__esModule&&"default"in t?{get:()=>t.default,enumerable:!0}:{value:t,enumerable:!0})),t);var h,u=_(()=>{h={platform:"",env:{},versions:{node:"14.17.6"}}});var yv,xe,dt=_(()=>{u();yv=0,xe={readFileSync:t=>self[t]||"",statSync:()=>({mtimeMs:yv++}),promises:{readFile:t=>Promise.resolve(self[t]||"")}}});var fa=v((gR,tc)=>{u();"use strict";var ec=class{constructor(e={}){if(!(e.maxSize&&e.maxSize>0))throw new TypeError("`maxSize` must be a number greater than 0");if(typeof e.maxAge=="number"&&e.maxAge===0)throw new TypeError("`maxAge` must be a number greater than 0");this.maxSize=e.maxSize,this.maxAge=e.maxAge||1/0,this.onEviction=e.onEviction,this.cache=new Map,this.oldCache=new Map,this._size=0}_emitEvictions(e){if(typeof this.onEviction=="function")for(let[r,i]of e)this.onEviction(r,i.value)}_deleteIfExpired(e,r){return typeof r.expiry=="number"&&r.expiry<=Date.now()?(typeof this.onEviction=="function"&&this.onEviction(e,r.value),this.delete(e)):!1}_getOrDeleteIfExpired(e,r){if(this._deleteIfExpired(e,r)===!1)return r.value}_getItemValue(e,r){return r.expiry?this._getOrDeleteIfExpired(e,r):r.value}_peek(e,r){let i=r.get(e);return this._getItemValue(e,i)}_set(e,r){this.cache.set(e,r),this._size++,this._size>=this.maxSize&&(this._size=0,this._emitEvictions(this.oldCache),this.oldCache=this.cache,this.cache=new Map)}_moveToRecent(e,r){this.oldCache.delete(e),this._set(e,r)}*_entriesAscending(){for(let e of this.oldCache){let[r,i]=e;this.cache.has(r)||this._deleteIfExpired(r,i)===!1&&(yield e)}for(let e of this.cache){let[r,i]=e;this._deleteIfExpired(r,i)===!1&&(yield e)}}get(e){if(this.cache.has(e)){let r=this.cache.get(e);return this._getItemValue(e,r)}if(this.oldCache.has(e)){let r=this.oldCache.get(e);if(this._deleteIfExpired(e,r)===!1)return this._moveToRecent(e,r),r.value}}set(e,r,{maxAge:i=this.maxAge===1/0?void 0:Date.now()+this.maxAge}={}){this.cache.has(e)?this.cache.set(e,{value:r,maxAge:i}):this._set(e,{value:r,expiry:i})}has(e){return this.cache.has(e)?!this._deleteIfExpired(e,this.cache.get(e)):this.oldCache.has(e)?!this._deleteIfExpired(e,this.oldCache.get(e)):!1}peek(e){if(this.cache.has(e))return this._peek(e,this.cache);if(this.oldCache.has(e))return this._peek(e,this.oldCache)}delete(e){let r=this.cache.delete(e);return r&&this._size--,this.oldCache.delete(e)||r}clear(){this.cache.clear(),this.oldCache.clear(),this._size=0}resize(e){if(!(e&&e>0))throw new TypeError("`maxSize` must be a number greater than 0");let r=[...this._entriesAscending()],i=r.length-e;i<0?(this.cache=new Map(r),this.oldCache=new Map,this._size=r.length):(i>0&&this._emitEvictions(r.slice(0,i)),this.oldCache=new Map(r.slice(i)),this.cache=new Map,this._size=0),this.maxSize=e}*keys(){for(let[e]of this)yield e}*values(){for(let[,e]of this)yield e}*[Symbol.iterator](){for(let e of this.cache){let[r,i]=e;this._deleteIfExpired(r,i)===!1&&(yield[r,i.value])}for(let e of this.oldCache){let[r,i]=e;this.cache.has(r)||this._deleteIfExpired(r,i)===!1&&(yield[r,i.value])}}*entriesDescending(){let e=[...this.cache];for(let r=e.length-1;r>=0;--r){let i=e[r],[n,s]=i;this._deleteIfExpired(n,s)===!1&&(yield[n,s.value])}e=[...this.oldCache];for(let r=e.length-1;r>=0;--r){let i=e[r],[n,s]=i;this.cache.has(n)||this._deleteIfExpired(n,s)===!1&&(yield[n,s.value])}}*entriesAscending(){for(let[e,r]of this._entriesAscending())yield[e,r.value]}get size(){if(!this._size)return this.oldCache.size;let e=0;for(let r of this.oldCache.keys())this.cache.has(r)||e++;return Math.min(this._size+e,this.maxSize)}};tc.exports=ec});var rc,ic=_(()=>{u();rc=t=>t&&t._hash});function un(t){return rc(t,{ignoreUnknown:!0})}var nc=_(()=>{u();ic()});function At(t){if(t=`${t}`,t==="0")return"0";if(/^[+-]?(\d+|\d*\.\d+)(e[+-]?\d+)?(%|\w+)?$/.test(t))return t.replace(/^[+-]?/,r=>r==="-"?"":"-");let e=["var","calc","min","max","clamp"];for(let r of e)if(t.includes(`${r}(`))return`calc(${t} * -1)`}var fn=_(()=>{u()});var sc,ac=_(()=>{u();sc=["preflight","container","accessibility","pointerEvents","visibility","position","inset","isolation","zIndex","order","gridColumn","gridColumnStart","gridColumnEnd","gridRow","gridRowStart","gridRowEnd","float","clear","margin","boxSizing","lineClamp","display","aspectRatio","size","height","maxHeight","minHeight","width","minWidth","maxWidth","flex","flexShrink","flexGrow","flexBasis","tableLayout","captionSide","borderCollapse","borderSpacing","transformOrigin","translate","rotate","skew","scale","transform","animation","cursor","touchAction","userSelect","resize","scrollSnapType","scrollSnapAlign","scrollSnapStop","scrollMargin","scrollPadding","listStylePosition","listStyleType","listStyleImage","appearance","columns","breakBefore","breakInside","breakAfter","gridAutoColumns","gridAutoFlow","gridAutoRows","gridTemplateColumns","gridTemplateRows","flexDirection","flexWrap","placeContent","placeItems","alignContent","alignItems","justifyContent","justifyItems","gap","space","divideWidth","divideStyle","divideColor","divideOpacity","placeSelf","alignSelf","justifySelf","overflow","overscrollBehavior","scrollBehavior","textOverflow","hyphens","whitespace","textWrap","wordBreak","borderRadius","borderWidth","borderStyle","borderColor","borderOpacity","backgroundColor","backgroundOpacity","backgroundImage","gradientColorStops","boxDecorationBreak","backgroundSize","backgroundAttachment","backgroundClip","backgroundPosition","backgroundRepeat","backgroundOrigin","fill","stroke","strokeWidth","objectFit","objectPosition","padding","textAlign","textIndent","verticalAlign","fontFamily","fontSize","fontWeight","textTransform","fontStyle","fontVariantNumeric","lineHeight","letterSpacing","textColor","textOpacity","textDecoration","textDecorationColor","textDecorationStyle","textDecorationThickness","textUnderlineOffset","fontSmoothing","placeholderColor","placeholderOpacity","caretColor","accentColor","opacity","backgroundBlendMode","mixBlendMode","boxShadow","boxShadowColor","outlineStyle","outlineWidth","outlineOffset","outlineColor","ringWidth","ringColor","ringOpacity","ringOffsetWidth","ringOffsetColor","blur","brightness","contrast","dropShadow","grayscale","hueRotate","invert","saturate","sepia","filter","backdropBlur","backdropBrightness","backdropContrast","backdropGrayscale","backdropHueRotate","backdropInvert","backdropOpacity","backdropSaturate","backdropSepia","backdropFilter","transitionProperty","transitionDelay","transitionDuration","transitionTimingFunction","willChange","contain","content","forcedColorAdjust"]});function oc(t,e){return t===void 0?e:Array.isArray(t)?t:[...new Set(e.filter(i=>t!==!1&&t[i]!==!1).concat(Object.keys(t).filter(i=>t[i]!==!1)))]}var lc=_(()=>{u()});var uc={};Qe(uc,{default:()=>me});var me,ir=_(()=>{u();me=new Proxy({},{get:()=>String})});function ca(t,e,r){typeof h!="undefined"&&h.env.JEST_WORKER_ID||r&&fc.has(r)||(r&&fc.add(r),console.warn(""),e.forEach(i=>console.warn(t,"-",i)))}function pa(t){return me.dim(t)}var fc,G,ze=_(()=>{u();ir();fc=new Set;G={info(t,e){ca(me.bold(me.cyan("info")),...Array.isArray(t)?[t]:[e,t])},warn(t,e){["content-problems"].includes(t)||ca(me.bold(me.yellow("warn")),...Array.isArray(t)?[t]:[e,t])},risk(t,e){ca(me.bold(me.magenta("risk")),...Array.isArray(t)?[t]:[e,t])}}});function Vr({version:t,from:e,to:r}){G.warn(`${e}-color-renamed`,[`As of Tailwind CSS ${t}, \`${e}\` has been renamed to \`${r}\`.`,"Update your configuration file to silence this warning."])}var cc,pc=_(()=>{u();ze();cc={inherit:"inherit",current:"currentColor",transparent:"transparent",black:"#000",white:"#fff",slate:{50:"#f8fafc",100:"#f1f5f9",200:"#e2e8f0",300:"#cbd5e1",400:"#94a3b8",500:"#64748b",600:"#475569",700:"#334155",800:"#1e293b",900:"#0f172a",950:"#020617"},gray:{50:"#f9fafb",100:"#f3f4f6",200:"#e5e7eb",300:"#d1d5db",400:"#9ca3af",500:"#6b7280",600:"#4b5563",700:"#374151",800:"#1f2937",900:"#111827",950:"#030712"},zinc:{50:"#fafafa",100:"#f4f4f5",200:"#e4e4e7",300:"#d4d4d8",400:"#a1a1aa",500:"#71717a",600:"#52525b",700:"#3f3f46",800:"#27272a",900:"#18181b",950:"#09090b"},neutral:{50:"#fafafa",100:"#f5f5f5",200:"#e5e5e5",300:"#d4d4d4",400:"#a3a3a3",500:"#737373",600:"#525252",700:"#404040",800:"#262626",900:"#171717",950:"#0a0a0a"},stone:{50:"#fafaf9",100:"#f5f5f4",200:"#e7e5e4",300:"#d6d3d1",400:"#a8a29e",500:"#78716c",600:"#57534e",700:"#44403c",800:"#292524",900:"#1c1917",950:"#0c0a09"},red:{50:"#fef2f2",100:"#fee2e2",200:"#fecaca",300:"#fca5a5",400:"#f87171",500:"#ef4444",600:"#dc2626",700:"#b91c1c",800:"#991b1b",900:"#7f1d1d",950:"#450a0a"},orange:{50:"#fff7ed",100:"#ffedd5",200:"#fed7aa",300:"#fdba74",400:"#fb923c",500:"#f97316",600:"#ea580c",700:"#c2410c",800:"#9a3412",900:"#7c2d12",950:"#431407"},amber:{50:"#fffbeb",100:"#fef3c7",200:"#fde68a",300:"#fcd34d",400:"#fbbf24",500:"#f59e0b",600:"#d97706",700:"#b45309",800:"#92400e",900:"#78350f",950:"#451a03"},yellow:{50:"#fefce8",100:"#fef9c3",200:"#fef08a",300:"#fde047",400:"#facc15",500:"#eab308",600:"#ca8a04",700:"#a16207",800:"#854d0e",900:"#713f12",950:"#422006"},lime:{50:"#f7fee7",100:"#ecfccb",200:"#d9f99d",300:"#bef264",400:"#a3e635",500:"#84cc16",600:"#65a30d",700:"#4d7c0f",800:"#3f6212",900:"#365314",950:"#1a2e05"},green:{50:"#f0fdf4",100:"#dcfce7",200:"#bbf7d0",300:"#86efac",400:"#4ade80",500:"#22c55e",600:"#16a34a",700:"#15803d",800:"#166534",900:"#14532d",950:"#052e16"},emerald:{50:"#ecfdf5",100:"#d1fae5",200:"#a7f3d0",300:"#6ee7b7",400:"#34d399",500:"#10b981",600:"#059669",700:"#047857",800:"#065f46",900:"#064e3b",950:"#022c22"},teal:{50:"#f0fdfa",100:"#ccfbf1",200:"#99f6e4",300:"#5eead4",400:"#2dd4bf",500:"#14b8a6",600:"#0d9488",700:"#0f766e",800:"#115e59",900:"#134e4a",950:"#042f2e"},cyan:{50:"#ecfeff",100:"#cffafe",200:"#a5f3fc",300:"#67e8f9",400:"#22d3ee",500:"#06b6d4",600:"#0891b2",700:"#0e7490",800:"#155e75",900:"#164e63",950:"#083344"},sky:{50:"#f0f9ff",100:"#e0f2fe",200:"#bae6fd",300:"#7dd3fc",400:"#38bdf8",500:"#0ea5e9",600:"#0284c7",700:"#0369a1",800:"#075985",900:"#0c4a6e",950:"#082f49"},blue:{50:"#eff6ff",100:"#dbeafe",200:"#bfdbfe",300:"#93c5fd",400:"#60a5fa",500:"#3b82f6",600:"#2563eb",700:"#1d4ed8",800:"#1e40af",900:"#1e3a8a",950:"#172554"},indigo:{50:"#eef2ff",100:"#e0e7ff",200:"#c7d2fe",300:"#a5b4fc",400:"#818cf8",500:"#6366f1",600:"#4f46e5",700:"#4338ca",800:"#3730a3",900:"#312e81",950:"#1e1b4b"},violet:{50:"#f5f3ff",100:"#ede9fe",200:"#ddd6fe",300:"#c4b5fd",400:"#a78bfa",500:"#8b5cf6",600:"#7c3aed",700:"#6d28d9",800:"#5b21b6",900:"#4c1d95",950:"#2e1065"},purple:{50:"#faf5ff",100:"#f3e8ff",200:"#e9d5ff",300:"#d8b4fe",400:"#c084fc",500:"#a855f7",600:"#9333ea",700:"#7e22ce",800:"#6b21a8",900:"#581c87",950:"#3b0764"},fuchsia:{50:"#fdf4ff",100:"#fae8ff",200:"#f5d0fe",300:"#f0abfc",400:"#e879f9",500:"#d946ef",600:"#c026d3",700:"#a21caf",800:"#86198f",900:"#701a75",950:"#4a044e"},pink:{50:"#fdf2f8",100:"#fce7f3",200:"#fbcfe8",300:"#f9a8d4",400:"#f472b6",500:"#ec4899",600:"#db2777",700:"#be185d",800:"#9d174d",900:"#831843",950:"#500724"},rose:{50:"#fff1f2",100:"#ffe4e6",200:"#fecdd3",300:"#fda4af",400:"#fb7185",500:"#f43f5e",600:"#e11d48",700:"#be123c",800:"#9f1239",900:"#881337",950:"#4c0519"},get lightBlue(){return Vr({version:"v2.2",from:"lightBlue",to:"sky"}),this.sky},get warmGray(){return Vr({version:"v3.0",from:"warmGray",to:"stone"}),this.stone},get trueGray(){return Vr({version:"v3.0",from:"trueGray",to:"neutral"}),this.neutral},get coolGray(){return Vr({version:"v3.0",from:"coolGray",to:"gray"}),this.gray},get blueGray(){return Vr({version:"v3.0",from:"blueGray",to:"slate"}),this.slate}}});function da(t,...e){for(let r of e){for(let i in r)t?.hasOwnProperty?.(i)||(t[i]=r[i]);for(let i of Object.getOwnPropertySymbols(r))t?.hasOwnProperty?.(i)||(t[i]=r[i])}return t}var dc=_(()=>{u()});function Ct(t){if(Array.isArray(t))return t;let e=t.split("[").length-1,r=t.split("]").length-1;if(e!==r)throw new Error(`Path is invalid. Has unbalanced brackets: ${t}`);return t.split(/\.(?![^\[]*\])|[\[\]]/g).filter(Boolean)}var cn=_(()=>{u()});function we(t,e){return pn.future.includes(e)?t.future==="all"||(t?.future?.[e]??hc[e]??!1):pn.experimental.includes(e)?t.experimental==="all"||(t?.experimental?.[e]??hc[e]??!1):!1}function mc(t){return t.experimental==="all"?pn.experimental:Object.keys(t?.experimental??{}).filter(e=>pn.experimental.includes(e)&&t.experimental[e])}function gc(t){if(h.env.JEST_WORKER_ID===void 0&&mc(t).length>0){let e=mc(t).map(r=>me.yellow(r)).join(", ");G.warn("experimental-flags-enabled",[`You have enabled experimental features: ${e}`,"Experimental features in Tailwind CSS are not covered by semver, may introduce breaking changes, and can change at any time."])}}var hc,pn,ht=_(()=>{u();ir();ze();hc={optimizeUniversalDefaults:!1,generalizedModifiers:!0,disableColorOpacityUtilitiesByDefault:!1,relativeContentPathsByDefault:!1},pn={future:["hoverOnlyWhenSupported","respectDefaultRingColorOpacity","disableColorOpacityUtilitiesByDefault","relativeContentPathsByDefault"],experimental:["optimizeUniversalDefaults","generalizedModifiers"]}});function yc(t){(()=>{if(t.purge||!t.content||!Array.isArray(t.content)&&!(typeof t.content=="object"&&t.content!==null))return!1;if(Array.isArray(t.content))return t.content.every(r=>typeof r=="string"?!0:!(typeof r?.raw!="string"||r?.extension&&typeof r?.extension!="string"));if(typeof t.content=="object"&&t.content!==null){if(Object.keys(t.content).some(r=>!["files","relative","extract","transform"].includes(r)))return!1;if(Array.isArray(t.content.files)){if(!t.content.files.every(r=>typeof r=="string"?!0:!(typeof r?.raw!="string"||r?.extension&&typeof r?.extension!="string")))return!1;if(typeof t.content.extract=="object"){for(let r of Object.values(t.content.extract))if(typeof r!="function")return!1}else if(!(t.content.extract===void 0||typeof t.content.extract=="function"))return!1;if(typeof t.content.transform=="object"){for(let r of Object.values(t.content.transform))if(typeof r!="function")return!1}else if(!(t.content.transform===void 0||typeof t.content.transform=="function"))return!1;if(typeof t.content.relative!="boolean"&&typeof t.content.relative!="undefined")return!1}return!0}return!1})()||G.warn("purge-deprecation",["The `purge`/`content` options have changed in Tailwind CSS v3.0.","Update your configuration file to eliminate this warning.","https://tailwindcss.com/docs/upgrade-guide#configure-content-sources"]),t.safelist=(()=>{let{content:r,purge:i,safelist:n}=t;return Array.isArray(n)?n:Array.isArray(r?.safelist)?r.safelist:Array.isArray(i?.safelist)?i.safelist:Array.isArray(i?.options?.safelist)?i.options.safelist:[]})(),t.blocklist=(()=>{let{blocklist:r}=t;if(Array.isArray(r)){if(r.every(i=>typeof i=="string"))return r;G.warn("blocklist-invalid",["The `blocklist` option must be an array of strings.","https://tailwindcss.com/docs/content-configuration#discarding-classes"])}return[]})(),typeof t.prefix=="function"?(G.warn("prefix-function",["As of Tailwind CSS v3.0, `prefix` cannot be a function.","Update `prefix` in your configuration to be a string to eliminate this warning.","https://tailwindcss.com/docs/upgrade-guide#prefix-cannot-be-a-function"]),t.prefix=""):t.prefix=t.prefix??"",t.content={relative:(()=>{let{content:r}=t;return r?.relative?r.relative:we(t,"relativeContentPathsByDefault")})(),files:(()=>{let{content:r,purge:i}=t;return Array.isArray(i)?i:Array.isArray(i?.content)?i.content:Array.isArray(r)?r:Array.isArray(r?.content)?r.content:Array.isArray(r?.files)?r.files:[]})(),extract:(()=>{let r=(()=>t.purge?.extract?t.purge.extract:t.content?.extract?t.content.extract:t.purge?.extract?.DEFAULT?t.purge.extract.DEFAULT:t.content?.extract?.DEFAULT?t.content.extract.DEFAULT:t.purge?.options?.extractors?t.purge.options.extractors:t.content?.options?.extractors?t.content.options.extractors:{})(),i={},n=(()=>{if(t.purge?.options?.defaultExtractor)return t.purge.options.defaultExtractor;if(t.content?.options?.defaultExtractor)return t.content.options.defaultExtractor})();if(n!==void 0&&(i.DEFAULT=n),typeof r=="function")i.DEFAULT=r;else if(Array.isArray(r))for(let{extensions:s,extractor:a}of r??[])for(let o of s)i[o]=a;else typeof r=="object"&&r!==null&&Object.assign(i,r);return i})(),transform:(()=>{let r=(()=>t.purge?.transform?t.purge.transform:t.content?.transform?t.content.transform:t.purge?.transform?.DEFAULT?t.purge.transform.DEFAULT:t.content?.transform?.DEFAULT?t.content.transform.DEFAULT:{})(),i={};return typeof r=="function"?i.DEFAULT=r:typeof r=="object"&&r!==null&&Object.assign(i,r),i})()};for(let r of t.content.files)if(typeof r=="string"&&/{([^,]*?)}/g.test(r)){G.warn("invalid-glob-braces",[`The glob pattern ${pa(r)} in your Tailwind CSS configuration is invalid.`,`Update it to ${pa(r.replace(/{([^,]*?)}/g,"$1"))} to silence this warning.`]);break}return t}var bc=_(()=>{u();ht();ze()});function Se(t){if(Object.prototype.toString.call(t)!=="[object Object]")return!1;let e=Object.getPrototypeOf(t);return e===null||Object.getPrototypeOf(e)===null}var nr=_(()=>{u()});function dn(t){return Array.isArray(t)?t.map(e=>dn(e)):typeof t=="object"&&t!==null?Object.fromEntries(Object.entries(t).map(([e,r])=>[e,dn(r)])):t}var xc=_(()=>{u()});function Yt(t){return t.replace(/\\,/g,"\\2c ")}var hn=_(()=>{u()});var ha,wc=_(()=>{u();ha={aliceblue:[240,248,255],antiquewhite:[250,235,215],aqua:[0,255,255],aquamarine:[127,255,212],azure:[240,255,255],beige:[245,245,220],bisque:[255,228,196],black:[0,0,0],blanchedalmond:[255,235,205],blue:[0,0,255],blueviolet:[138,43,226],brown:[165,42,42],burlywood:[222,184,135],cadetblue:[95,158,160],chartreuse:[127,255,0],chocolate:[210,105,30],coral:[255,127,80],cornflowerblue:[100,149,237],cornsilk:[255,248,220],crimson:[220,20,60],cyan:[0,255,255],darkblue:[0,0,139],darkcyan:[0,139,139],darkgoldenrod:[184,134,11],darkgray:[169,169,169],darkgreen:[0,100,0],darkgrey:[169,169,169],darkkhaki:[189,183,107],darkmagenta:[139,0,139],darkolivegreen:[85,107,47],darkorange:[255,140,0],darkorchid:[153,50,204],darkred:[139,0,0],darksalmon:[233,150,122],darkseagreen:[143,188,143],darkslateblue:[72,61,139],darkslategray:[47,79,79],darkslategrey:[47,79,79],darkturquoise:[0,206,209],darkviolet:[148,0,211],deeppink:[255,20,147],deepskyblue:[0,191,255],dimgray:[105,105,105],dimgrey:[105,105,105],dodgerblue:[30,144,255],firebrick:[178,34,34],floralwhite:[255,250,240],forestgreen:[34,139,34],fuchsia:[255,0,255],gainsboro:[220,220,220],ghostwhite:[248,248,255],gold:[255,215,0],goldenrod:[218,165,32],gray:[128,128,128],green:[0,128,0],greenyellow:[173,255,47],grey:[128,128,128],honeydew:[240,255,240],hotpink:[255,105,180],indianred:[205,92,92],indigo:[75,0,130],ivory:[255,255,240],khaki:[240,230,140],lavender:[230,230,250],lavenderblush:[255,240,245],lawngreen:[124,252,0],lemonchiffon:[255,250,205],lightblue:[173,216,230],lightcoral:[240,128,128],lightcyan:[224,255,255],lightgoldenrodyellow:[250,250,210],lightgray:[211,211,211],lightgreen:[144,238,144],lightgrey:[211,211,211],lightpink:[255,182,193],lightsalmon:[255,160,122],lightseagreen:[32,178,170],lightskyblue:[135,206,250],lightslategray:[119,136,153],lightslategrey:[119,136,153],lightsteelblue:[176,196,222],lightyellow:[255,255,224],lime:[0,255,0],limegreen:[50,205,50],linen:[250,240,230],magenta:[255,0,255],maroon:[128,0,0],mediumaquamarine:[102,205,170],mediumblue:[0,0,205],mediumorchid:[186,85,211],mediumpurple:[147,112,219],mediumseagreen:[60,179,113],mediumslateblue:[123,104,238],mediumspringgreen:[0,250,154],mediumturquoise:[72,209,204],mediumvioletred:[199,21,133],midnightblue:[25,25,112],mintcream:[245,255,250],mistyrose:[255,228,225],moccasin:[255,228,181],navajowhite:[255,222,173],navy:[0,0,128],oldlace:[253,245,230],olive:[128,128,0],olivedrab:[107,142,35],orange:[255,165,0],orangered:[255,69,0],orchid:[218,112,214],palegoldenrod:[238,232,170],palegreen:[152,251,152],paleturquoise:[175,238,238],palevioletred:[219,112,147],papayawhip:[255,239,213],peachpuff:[255,218,185],peru:[205,133,63],pink:[255,192,203],plum:[221,160,221],powderblue:[176,224,230],purple:[128,0,128],rebeccapurple:[102,51,153],red:[255,0,0],rosybrown:[188,143,143],royalblue:[65,105,225],saddlebrown:[139,69,19],salmon:[250,128,114],sandybrown:[244,164,96],seagreen:[46,139,87],seashell:[255,245,238],sienna:[160,82,45],silver:[192,192,192],skyblue:[135,206,235],slateblue:[106,90,205],slategray:[112,128,144],slategrey:[112,128,144],snow:[255,250,250],springgreen:[0,255,127],steelblue:[70,130,180],tan:[210,180,140],teal:[0,128,128],thistle:[216,191,216],tomato:[255,99,71],turquoise:[64,224,208],violet:[238,130,238],wheat:[245,222,179],white:[255,255,255],whitesmoke:[245,245,245],yellow:[255,255,0],yellowgreen:[154,205,50]}});function Hr(t,{loose:e=!1}={}){if(typeof t!="string")return null;if(t=t.trim(),t==="transparent")return{mode:"rgb",color:["0","0","0"],alpha:"0"};if(t in ha)return{mode:"rgb",color:ha[t].map(s=>s.toString())};let r=t.replace(xv,(s,a,o,l,c)=>["#",a,a,o,o,l,l,c?c+c:""].join("")).match(bv);if(r!==null)return{mode:"rgb",color:[parseInt(r[1],16),parseInt(r[2],16),parseInt(r[3],16)].map(s=>s.toString()),alpha:r[4]?(parseInt(r[4],16)/255).toString():void 0};let i=t.match(wv)??t.match(vv);if(i===null)return null;let n=[i[2],i[3],i[4]].filter(Boolean).map(s=>s.toString());return n.length===2&&n[0].startsWith("var(")?{mode:i[1],color:[n[0]],alpha:n[1]}:!e&&n.length!==3||n.length<3&&!n.some(s=>/^var\(.*?\)$/.test(s))?null:{mode:i[1],color:n,alpha:i[5]?.toString?.()}}function ma({mode:t,color:e,alpha:r}){let i=r!==void 0;return t==="rgba"||t==="hsla"?`${t}(${e.join(", ")}${i?`, ${r}`:""})`:`${t}(${e.join(" ")}${i?` / ${r}`:""})`}var bv,xv,Et,mn,vc,_t,wv,vv,ga=_(()=>{u();wc();bv=/^#([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})?$/i,xv=/^#([a-f\d])([a-f\d])([a-f\d])([a-f\d])?$/i,Et=/(?:\d+|\d*\.\d+)%?/,mn=/(?:\s*,\s*|\s+)/,vc=/\s*[,/]\s*/,_t=/var\(--(?:[^ )]*?)(?:,(?:[^ )]*?|var\(--[^ )]*?\)))?\)/,wv=new RegExp(`^(rgba?)\\(\\s*(${Et.source}|${_t.source})(?:${mn.source}(${Et.source}|${_t.source}))?(?:${mn.source}(${Et.source}|${_t.source}))?(?:${vc.source}(${Et.source}|${_t.source}))?\\s*\\)$`),vv=new RegExp(`^(hsla?)\\(\\s*((?:${Et.source})(?:deg|rad|grad|turn)?|${_t.source})(?:${mn.source}(${Et.source}|${_t.source}))?(?:${mn.source}(${Et.source}|${_t.source}))?(?:${vc.source}(${Et.source}|${_t.source}))?\\s*\\)$`)});function et(t,e,r){if(typeof t=="function")return t({opacityValue:e});let i=Hr(t,{loose:!0});return i===null?r:ma({...i,alpha:e})}function Ce({color:t,property:e,variable:r}){let i=[].concat(e);if(typeof t=="function")return{[r]:"1",...Object.fromEntries(i.map(s=>[s,t({opacityVariable:r,opacityValue:`var(${r}, 1)`})]))};let n=Hr(t);return n===null?Object.fromEntries(i.map(s=>[s,t])):n.alpha!==void 0?Object.fromEntries(i.map(s=>[s,t])):{[r]:"1",...Object.fromEntries(i.map(s=>[s,ma({...n,alpha:`var(${r}, 1)`})]))}}var Wr=_(()=>{u();ga()});function ve(t,e){let r=[],i=[],n=0,s=!1;for(let a=0;a<t.length;a++){let o=t[a];r.length===0&&o===e[0]&&!s&&(e.length===1||t.slice(a,a+e.length)===e)&&(i.push(t.slice(n,a)),n=a+e.length),s=s?!1:o==="\\",o==="("||o==="["||o==="{"?r.push(o):(o===")"&&r[r.length-1]==="("||o==="]"&&r[r.length-1]==="["||o==="}"&&r[r.length-1]==="{")&&r.pop()}return i.push(t.slice(n)),i}var Qt=_(()=>{u()});function gn(t){return ve(t,",").map(r=>{let i=r.trim(),n={raw:i},s=i.split(Sv),a=new Set;for(let o of s)kc.lastIndex=0,!a.has("KEYWORD")&&kv.has(o)?(n.keyword=o,a.add("KEYWORD")):kc.test(o)?a.has("X")?a.has("Y")?a.has("BLUR")?a.has("SPREAD")||(n.spread=o,a.add("SPREAD")):(n.blur=o,a.add("BLUR")):(n.y=o,a.add("Y")):(n.x=o,a.add("X")):n.color?(n.unknown||(n.unknown=[]),n.unknown.push(o)):n.color=o;return n.valid=n.x!==void 0&&n.y!==void 0,n})}function Sc(t){return t.map(e=>e.valid?[e.keyword,e.x,e.y,e.blur,e.spread,e.color].filter(Boolean).join(" "):e.raw).join(", ")}var kv,Sv,kc,ya=_(()=>{u();Qt();kv=new Set(["inset","inherit","initial","revert","unset"]),Sv=/\ +(?![^(]*\))/g,kc=/^-?(\d+|\.\d+)(.*?)$/g});function ba(t){return Av.some(e=>new RegExp(`^${e}\\(.*\\)`).test(t))}function K(t,e=null,r=!0){let i=e&&Cv.has(e.property);return t.startsWith("--")&&!i?`var(${t})`:t.includes("url(")?t.split(/(url\(.*?\))/g).filter(Boolean).map(n=>/^url\(.*?\)$/.test(n)?n:K(n,e,!1)).join(""):(t=t.replace(/([^\\])_+/g,(n,s)=>s+" ".repeat(n.length-1)).replace(/^_/g," ").replace(/\\_/g,"_"),r&&(t=t.trim()),t=Ev(t),t)}function Ke(t){return t.includes("=")&&(t=t.replace(/(=.*)/g,(e,r)=>{if(r[1]==="'"||r[1]==='"')return r;if(r.length>2){let i=r[r.length-1];if(r[r.length-2]===" "&&(i==="i"||i==="I"||i==="s"||i==="S"))return`="${r.slice(1,-2)}" ${r[r.length-1]}`}return`="${r.slice(1)}"`})),t}function Ev(t){let e=["theme"],r=["min-content","max-content","fit-content","safe-area-inset-top","safe-area-inset-right","safe-area-inset-bottom","safe-area-inset-left","titlebar-area-x","titlebar-area-y","titlebar-area-width","titlebar-area-height","keyboard-inset-top","keyboard-inset-right","keyboard-inset-bottom","keyboard-inset-left","keyboard-inset-width","keyboard-inset-height","radial-gradient","linear-gradient","conic-gradient","repeating-radial-gradient","repeating-linear-gradient","repeating-conic-gradient","anchor-size"];return t.replace(/(calc|min|max|clamp)\(.+\)/g,i=>{let n="";function s(){let a=n.trimEnd();return a[a.length-1]}for(let a=0;a<i.length;a++){let o=function(f){return f.split("").every((d,p)=>i[a+p]===d)},l=function(f){let d=1/0;for(let m of f){let b=i.indexOf(m,a);b!==-1&&b<d&&(d=b)}let p=i.slice(a,d);return a+=p.length-1,p},c=i[a];if(o("var"))n+=l([")",","]);else if(r.some(f=>o(f))){let f=r.find(d=>o(d));n+=f,a+=f.length-1}else e.some(f=>o(f))?n+=l([")"]):o("[")?n+=l(["]"]):["+","-","*","/"].includes(c)&&!["(","+","-","*","/",","].includes(s())?n+=` ${c} `:n+=c}return n.replace(/\s+/g," ")})}function xa(t){return t.startsWith("url(")}function wa(t){return!isNaN(Number(t))||ba(t)}function Gr(t){return t.endsWith("%")&&wa(t.slice(0,-1))||ba(t)}function Yr(t){return t==="0"||new RegExp(`^[+-]?[0-9]*.?[0-9]+(?:[eE][+-]?[0-9]+)?${Ov}$`).test(t)||ba(t)}function Ac(t){return Tv.has(t)}function Cc(t){let e=gn(K(t));for(let r of e)if(!r.valid)return!1;return!0}function Ec(t){let e=0;return ve(t,"_").every(i=>(i=K(i),i.startsWith("var(")?!0:Hr(i,{loose:!0})!==null?(e++,!0):!1))?e>0:!1}function _c(t){let e=0;return ve(t,",").every(i=>(i=K(i),i.startsWith("var(")?!0:xa(i)||Pv(i)||["element(","image(","cross-fade(","image-set("].some(n=>i.startsWith(n))?(e++,!0):!1))?e>0:!1}function Pv(t){t=K(t);for(let e of Rv)if(t.startsWith(`${e}(`))return!0;return!1}function Oc(t){let e=0;return ve(t,"_").every(i=>(i=K(i),i.startsWith("var(")?!0:Iv.has(i)||Yr(i)||Gr(i)?(e++,!0):!1))?e>0:!1}function Tc(t){let e=0;return ve(t,",").every(i=>(i=K(i),i.startsWith("var(")?!0:i.includes(" ")&&!/(['"])([^"']+)\1/g.test(i)||/^\d/g.test(i)?!1:(e++,!0)))?e>0:!1}function Rc(t){return Dv.has(t)}function Pc(t){return $v.has(t)}function Ic(t){return Lv.has(t)}var Av,Cv,_v,Ov,Tv,Rv,Iv,Dv,$v,Lv,Qr=_(()=>{u();ga();ya();Qt();Av=["min","max","clamp","calc"];Cv=new Set(["scroll-timeline-name","timeline-scope","view-timeline-name","font-palette","anchor-name","anchor-scope","position-anchor","position-try-options","scroll-timeline","animation-timeline","view-timeline","position-try"]);_v=["cm","mm","Q","in","pc","pt","px","em","ex","ch","rem","lh","rlh","vw","vh","vmin","vmax","vb","vi","svw","svh","lvw","lvh","dvw","dvh","cqw","cqh","cqi","cqb","cqmin","cqmax"],Ov=`(?:${_v.join("|")})`;Tv=new Set(["thin","medium","thick"]);Rv=new Set(["conic-gradient","linear-gradient","radial-gradient","repeating-conic-gradient","repeating-linear-gradient","repeating-radial-gradient"]);Iv=new Set(["center","top","right","bottom","left"]);Dv=new Set(["serif","sans-serif","monospace","cursive","fantasy","system-ui","ui-serif","ui-sans-serif","ui-monospace","ui-rounded","math","emoji","fangsong"]);$v=new Set(["xx-small","x-small","small","medium","large","x-large","xx-large","xxx-large"]);Lv=new Set(["larger","smaller"])});function Dc(t){let e=["cover","contain"];return ve(t,",").every(r=>{let i=ve(r,"_").filter(Boolean);return i.length===1&&e.includes(i[0])?!0:i.length!==1&&i.length!==2?!1:i.every(n=>Yr(n)||Gr(n)||n==="auto")})}var $c=_(()=>{u();Qr();Qt()});function Lc(t,e){t.walkClasses(r=>{r.value=e(r.value),r.raws&&r.raws.value&&(r.raws.value=Yt(r.raws.value))})}function qc(t,e){if(!Ot(t))return;let r=t.slice(1,-1);if(!!e(r))return K(r)}function qv(t,e={},r){let i=e[t];if(i!==void 0)return At(i);if(Ot(t)){let n=qc(t,r);return n===void 0?void 0:At(n)}}function yn(t,e={},{validate:r=()=>!0}={}){let i=e.values?.[t];return i!==void 0?i:e.supportsNegativeValues&&t.startsWith("-")?qv(t.slice(1),e.values,r):qc(t,r)}function Ot(t){return t.startsWith("[")&&t.endsWith("]")}function Mc(t){let e=t.lastIndexOf("/"),r=t.lastIndexOf("[",e),i=t.indexOf("]",e);return t[e-1]==="]"||t[e+1]==="["||r!==-1&&i!==-1&&r<e&&e<i&&(e=t.lastIndexOf("/",r)),e===-1||e===t.length-1?[t,void 0]:Ot(t)&&!t.includes("]/[")?[t,void 0]:[t.slice(0,e),t.slice(e+1)]}function sr(t){if(typeof t=="string"&&t.includes("<alpha-value>")){let e=t;return({opacityValue:r=1})=>e.replace(/<alpha-value>/g,r)}return t}function Nc(t){return K(t.slice(1,-1))}function Mv(t,e={},{tailwindConfig:r={}}={}){if(e.values?.[t]!==void 0)return sr(e.values?.[t]);let[i,n]=Mc(t);if(n!==void 0){let s=e.values?.[i]??(Ot(i)?i.slice(1,-1):void 0);return s===void 0?void 0:(s=sr(s),Ot(n)?et(s,Nc(n)):r.theme?.opacity?.[n]===void 0?void 0:et(s,r.theme.opacity[n]))}return yn(t,e,{validate:Ec})}function Nv(t,e={}){return e.values?.[t]}function Le(t){return(e,r)=>yn(e,r,{validate:t})}function Bv(t,e){let r=t.indexOf(e);return r===-1?[void 0,t]:[t.slice(0,r),t.slice(r+1)]}function ka(t,e,r,i){if(r.values&&e in r.values)for(let{type:s}of t??[]){let a=va[s](e,r,{tailwindConfig:i});if(a!==void 0)return[a,s,null]}if(Ot(e)){let s=e.slice(1,-1),[a,o]=Bv(s,":");if(!/^[\w-_]+$/g.test(a))o=s;else if(a!==void 0&&!Bc.includes(a))return[];if(o.length>0&&Bc.includes(a))return[yn(`[${o}]`,r),a,null]}let n=Sa(t,e,r,i);for(let s of n)return s;return[]}function*Sa(t,e,r,i){let n=we(i,"generalizedModifiers"),[s,a]=Mc(e);if(n&&r.modifiers!=null&&(r.modifiers==="any"||typeof r.modifiers=="object"&&(a&&Ot(a)||a in r.modifiers))||(s=e,a=void 0),a!==void 0&&s===""&&(s="DEFAULT"),a!==void 0&&typeof r.modifiers=="object"){let l=r.modifiers?.[a]??null;l!==null?a=l:Ot(a)&&(a=Nc(a))}for(let{type:l}of t??[]){let c=va[l](s,r,{tailwindConfig:i});c!==void 0&&(yield[c,l,a??null])}}var va,Bc,Kr=_(()=>{u();hn();Wr();Qr();fn();$c();ht();va={any:yn,color:Mv,url:Le(xa),image:Le(_c),length:Le(Yr),percentage:Le(Gr),position:Le(Oc),lookup:Nv,"generic-name":Le(Rc),"family-name":Le(Tc),number:Le(wa),"line-width":Le(Ac),"absolute-size":Le(Pc),"relative-size":Le(Ic),shadow:Le(Cc),size:Le(Dc)},Bc=Object.keys(va)});function X(t){return typeof t=="function"?t({}):t}var Aa=_(()=>{u()});function ar(t){return typeof t=="function"}function Xr(t,...e){let r=e.pop();for(let i of e)for(let n in i){let s=r(t[n],i[n]);s===void 0?Se(t[n])&&Se(i[n])?t[n]=Xr({},t[n],i[n],r):t[n]=i[n]:t[n]=s}return t}function Fv(t,...e){return ar(t)?t(...e):t}function zv(t){return t.reduce((e,{extend:r})=>Xr(e,r,(i,n)=>i===void 0?[n]:Array.isArray(i)?[n,...i]:[n,i]),{})}function jv(t){return{...t.reduce((e,r)=>da(e,r),{}),extend:zv(t)}}function Fc(t,e){if(Array.isArray(t)&&Se(t[0]))return t.concat(e);if(Array.isArray(e)&&Se(e[0])&&Se(t))return[t,...e];if(Array.isArray(e))return e}function Uv({extend:t,...e}){return Xr(e,t,(r,i)=>!ar(r)&&!i.some(ar)?Xr({},r,...i,Fc):(n,s)=>Xr({},...[r,...i].map(a=>Fv(a,n,s)),Fc))}function*Vv(t){let e=Ct(t);if(e.length===0||(yield e,Array.isArray(t)))return;let r=/^(.*?)\s*\/\s*([^/]+)$/,i=t.match(r);if(i!==null){let[,n,s]=i,a=Ct(n);a.alpha=s,yield a}}function Hv(t){let e=(r,i)=>{for(let n of Vv(r)){let s=0,a=t;for(;a!=null&&s<n.length;)a=a[n[s++]],a=ar(a)&&(n.alpha===void 0||s<=n.length-1)?a(e,Ca):a;if(a!==void 0){if(n.alpha!==void 0){let o=sr(a);return et(o,n.alpha,X(o))}return Se(a)?dn(a):a}}return i};return Object.assign(e,{theme:e,...Ca}),Object.keys(t).reduce((r,i)=>(r[i]=ar(t[i])?t[i](e,Ca):t[i],r),{})}function zc(t){let e=[];return t.forEach(r=>{e=[...e,r];let i=r?.plugins??[];i.length!==0&&i.forEach(n=>{n.__isOptionsFunction&&(n=n()),e=[...e,...zc([n?.config??{}])]})}),e}function Wv(t){return[...t].reduceRight((r,i)=>ar(i)?i({corePlugins:r}):oc(i,r),sc)}function Gv(t){return[...t].reduceRight((r,i)=>[...r,...i],[])}function Ea(t){let e=[...zc(t),{prefix:"",important:!1,separator:":"}];return yc(da({theme:Hv(Uv(jv(e.map(r=>r?.theme??{})))),corePlugins:Wv(e.map(r=>r.corePlugins)),plugins:Gv(t.map(r=>r?.plugins??[]))},...e))}var Ca,jc=_(()=>{u();fn();ac();lc();pc();dc();cn();bc();nr();xc();Kr();Wr();Aa();Ca={colors:cc,negative(t){return Object.keys(t).filter(e=>t[e]!=="0").reduce((e,r)=>{let i=At(t[r]);return i!==void 0&&(e[`-${r}`]=i),e},{})},breakpoints(t){return Object.keys(t).filter(e=>typeof t[e]=="string").reduce((e,r)=>({...e,[`screen-${r}`]:t[r]}),{})}}});var Vc=v((wP,Uc)=>{u();Uc.exports={content:[],presets:[],darkMode:"media",theme:{accentColor:({theme:t})=>({...t("colors"),auto:"auto"}),animation:{none:"none",spin:"spin 1s linear infinite",ping:"ping 1s cubic-bezier(0, 0, 0.2, 1) infinite",pulse:"pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",bounce:"bounce 1s infinite"},aria:{busy:'busy="true"',checked:'checked="true"',disabled:'disabled="true"',expanded:'expanded="true"',hidden:'hidden="true"',pressed:'pressed="true"',readonly:'readonly="true"',required:'required="true"',selected:'selected="true"'},aspectRatio:{auto:"auto",square:"1 / 1",video:"16 / 9"},backdropBlur:({theme:t})=>t("blur"),backdropBrightness:({theme:t})=>t("brightness"),backdropContrast:({theme:t})=>t("contrast"),backdropGrayscale:({theme:t})=>t("grayscale"),backdropHueRotate:({theme:t})=>t("hueRotate"),backdropInvert:({theme:t})=>t("invert"),backdropOpacity:({theme:t})=>t("opacity"),backdropSaturate:({theme:t})=>t("saturate"),backdropSepia:({theme:t})=>t("sepia"),backgroundColor:({theme:t})=>t("colors"),backgroundImage:{none:"none","gradient-to-t":"linear-gradient(to top, var(--tw-gradient-stops))","gradient-to-tr":"linear-gradient(to top right, var(--tw-gradient-stops))","gradient-to-r":"linear-gradient(to right, var(--tw-gradient-stops))","gradient-to-br":"linear-gradient(to bottom right, var(--tw-gradient-stops))","gradient-to-b":"linear-gradient(to bottom, var(--tw-gradient-stops))","gradient-to-bl":"linear-gradient(to bottom left, var(--tw-gradient-stops))","gradient-to-l":"linear-gradient(to left, var(--tw-gradient-stops))","gradient-to-tl":"linear-gradient(to top left, var(--tw-gradient-stops))"},backgroundOpacity:({theme:t})=>t("opacity"),backgroundPosition:{bottom:"bottom",center:"center",left:"left","left-bottom":"left bottom","left-top":"left top",right:"right","right-bottom":"right bottom","right-top":"right top",top:"top"},backgroundSize:{auto:"auto",cover:"cover",contain:"contain"},blur:{0:"0",none:"",sm:"4px",DEFAULT:"8px",md:"12px",lg:"16px",xl:"24px","2xl":"40px","3xl":"64px"},borderColor:({theme:t})=>({...t("colors"),DEFAULT:t("colors.gray.200","currentColor")}),borderOpacity:({theme:t})=>t("opacity"),borderRadius:{none:"0px",sm:"0.125rem",DEFAULT:"0.25rem",md:"0.375rem",lg:"0.5rem",xl:"0.75rem","2xl":"1rem","3xl":"1.5rem",full:"9999px"},borderSpacing:({theme:t})=>({...t("spacing")}),borderWidth:{DEFAULT:"1px",0:"0px",2:"2px",4:"4px",8:"8px"},boxShadow:{sm:"0 1px 2px 0 rgb(0 0 0 / 0.05)",DEFAULT:"0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",md:"0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",lg:"0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",xl:"0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)","2xl":"0 25px 50px -12px rgb(0 0 0 / 0.25)",inner:"inset 0 2px 4px 0 rgb(0 0 0 / 0.05)",none:"none"},boxShadowColor:({theme:t})=>t("colors"),brightness:{0:"0",50:".5",75:".75",90:".9",95:".95",100:"1",105:"1.05",110:"1.1",125:"1.25",150:"1.5",200:"2"},caretColor:({theme:t})=>t("colors"),colors:({colors:t})=>({inherit:t.inherit,current:t.current,transparent:t.transparent,black:t.black,white:t.white,slate:t.slate,gray:t.gray,zinc:t.zinc,neutral:t.neutral,stone:t.stone,red:t.red,orange:t.orange,amber:t.amber,yellow:t.yellow,lime:t.lime,green:t.green,emerald:t.emerald,teal:t.teal,cyan:t.cyan,sky:t.sky,blue:t.blue,indigo:t.indigo,violet:t.violet,purple:t.purple,fuchsia:t.fuchsia,pink:t.pink,rose:t.rose}),columns:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12","3xs":"16rem","2xs":"18rem",xs:"20rem",sm:"24rem",md:"28rem",lg:"32rem",xl:"36rem","2xl":"42rem","3xl":"48rem","4xl":"56rem","5xl":"64rem","6xl":"72rem","7xl":"80rem"},container:{},content:{none:"none"},contrast:{0:"0",50:".5",75:".75",100:"1",125:"1.25",150:"1.5",200:"2"},cursor:{auto:"auto",default:"default",pointer:"pointer",wait:"wait",text:"text",move:"move",help:"help","not-allowed":"not-allowed",none:"none","context-menu":"context-menu",progress:"progress",cell:"cell",crosshair:"crosshair","vertical-text":"vertical-text",alias:"alias",copy:"copy","no-drop":"no-drop",grab:"grab",grabbing:"grabbing","all-scroll":"all-scroll","col-resize":"col-resize","row-resize":"row-resize","n-resize":"n-resize","e-resize":"e-resize","s-resize":"s-resize","w-resize":"w-resize","ne-resize":"ne-resize","nw-resize":"nw-resize","se-resize":"se-resize","sw-resize":"sw-resize","ew-resize":"ew-resize","ns-resize":"ns-resize","nesw-resize":"nesw-resize","nwse-resize":"nwse-resize","zoom-in":"zoom-in","zoom-out":"zoom-out"},divideColor:({theme:t})=>t("borderColor"),divideOpacity:({theme:t})=>t("borderOpacity"),divideWidth:({theme:t})=>t("borderWidth"),dropShadow:{sm:"0 1px 1px rgb(0 0 0 / 0.05)",DEFAULT:["0 1px 2px rgb(0 0 0 / 0.1)","0 1px 1px rgb(0 0 0 / 0.06)"],md:["0 4px 3px rgb(0 0 0 / 0.07)","0 2px 2px rgb(0 0 0 / 0.06)"],lg:["0 10px 8px rgb(0 0 0 / 0.04)","0 4px 3px rgb(0 0 0 / 0.1)"],xl:["0 20px 13px rgb(0 0 0 / 0.03)","0 8px 5px rgb(0 0 0 / 0.08)"],"2xl":"0 25px 25px rgb(0 0 0 / 0.15)",none:"0 0 #0000"},fill:({theme:t})=>({none:"none",...t("colors")}),flex:{1:"1 1 0%",auto:"1 1 auto",initial:"0 1 auto",none:"none"},flexBasis:({theme:t})=>({auto:"auto",...t("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%","1/5":"20%","2/5":"40%","3/5":"60%","4/5":"80%","1/6":"16.666667%","2/6":"33.333333%","3/6":"50%","4/6":"66.666667%","5/6":"83.333333%","1/12":"8.333333%","2/12":"16.666667%","3/12":"25%","4/12":"33.333333%","5/12":"41.666667%","6/12":"50%","7/12":"58.333333%","8/12":"66.666667%","9/12":"75%","10/12":"83.333333%","11/12":"91.666667%",full:"100%"}),flexGrow:{0:"0",DEFAULT:"1"},flexShrink:{0:"0",DEFAULT:"1"},fontFamily:{sans:["ui-sans-serif","system-ui","sans-serif",'"Apple Color Emoji"','"Segoe UI Emoji"','"Segoe UI Symbol"','"Noto Color Emoji"'],serif:["ui-serif","Georgia","Cambria",'"Times New Roman"',"Times","serif"],mono:["ui-monospace","SFMono-Regular","Menlo","Monaco","Consolas",'"Liberation Mono"','"Courier New"',"monospace"]},fontSize:{xs:["0.75rem",{lineHeight:"1rem"}],sm:["0.875rem",{lineHeight:"1.25rem"}],base:["1rem",{lineHeight:"1.5rem"}],lg:["1.125rem",{lineHeight:"1.75rem"}],xl:["1.25rem",{lineHeight:"1.75rem"}],"2xl":["1.5rem",{lineHeight:"2rem"}],"3xl":["1.875rem",{lineHeight:"2.25rem"}],"4xl":["2.25rem",{lineHeight:"2.5rem"}],"5xl":["3rem",{lineHeight:"1"}],"6xl":["3.75rem",{lineHeight:"1"}],"7xl":["4.5rem",{lineHeight:"1"}],"8xl":["6rem",{lineHeight:"1"}],"9xl":["8rem",{lineHeight:"1"}]},fontWeight:{thin:"100",extralight:"200",light:"300",normal:"400",medium:"500",semibold:"600",bold:"700",extrabold:"800",black:"900"},gap:({theme:t})=>t("spacing"),gradientColorStops:({theme:t})=>t("colors"),gradientColorStopPositions:{"0%":"0%","5%":"5%","10%":"10%","15%":"15%","20%":"20%","25%":"25%","30%":"30%","35%":"35%","40%":"40%","45%":"45%","50%":"50%","55%":"55%","60%":"60%","65%":"65%","70%":"70%","75%":"75%","80%":"80%","85%":"85%","90%":"90%","95%":"95%","100%":"100%"},grayscale:{0:"0",DEFAULT:"100%"},gridAutoColumns:{auto:"auto",min:"min-content",max:"max-content",fr:"minmax(0, 1fr)"},gridAutoRows:{auto:"auto",min:"min-content",max:"max-content",fr:"minmax(0, 1fr)"},gridColumn:{auto:"auto","span-1":"span 1 / span 1","span-2":"span 2 / span 2","span-3":"span 3 / span 3","span-4":"span 4 / span 4","span-5":"span 5 / span 5","span-6":"span 6 / span 6","span-7":"span 7 / span 7","span-8":"span 8 / span 8","span-9":"span 9 / span 9","span-10":"span 10 / span 10","span-11":"span 11 / span 11","span-12":"span 12 / span 12","span-full":"1 / -1"},gridColumnEnd:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12",13:"13"},gridColumnStart:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12",13:"13"},gridRow:{auto:"auto","span-1":"span 1 / span 1","span-2":"span 2 / span 2","span-3":"span 3 / span 3","span-4":"span 4 / span 4","span-5":"span 5 / span 5","span-6":"span 6 / span 6","span-7":"span 7 / span 7","span-8":"span 8 / span 8","span-9":"span 9 / span 9","span-10":"span 10 / span 10","span-11":"span 11 / span 11","span-12":"span 12 / span 12","span-full":"1 / -1"},gridRowEnd:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12",13:"13"},gridRowStart:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12",13:"13"},gridTemplateColumns:{none:"none",subgrid:"subgrid",1:"repeat(1, minmax(0, 1fr))",2:"repeat(2, minmax(0, 1fr))",3:"repeat(3, minmax(0, 1fr))",4:"repeat(4, minmax(0, 1fr))",5:"repeat(5, minmax(0, 1fr))",6:"repeat(6, minmax(0, 1fr))",7:"repeat(7, minmax(0, 1fr))",8:"repeat(8, minmax(0, 1fr))",9:"repeat(9, minmax(0, 1fr))",10:"repeat(10, minmax(0, 1fr))",11:"repeat(11, minmax(0, 1fr))",12:"repeat(12, minmax(0, 1fr))"},gridTemplateRows:{none:"none",subgrid:"subgrid",1:"repeat(1, minmax(0, 1fr))",2:"repeat(2, minmax(0, 1fr))",3:"repeat(3, minmax(0, 1fr))",4:"repeat(4, minmax(0, 1fr))",5:"repeat(5, minmax(0, 1fr))",6:"repeat(6, minmax(0, 1fr))",7:"repeat(7, minmax(0, 1fr))",8:"repeat(8, minmax(0, 1fr))",9:"repeat(9, minmax(0, 1fr))",10:"repeat(10, minmax(0, 1fr))",11:"repeat(11, minmax(0, 1fr))",12:"repeat(12, minmax(0, 1fr))"},height:({theme:t})=>({auto:"auto",...t("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%","1/5":"20%","2/5":"40%","3/5":"60%","4/5":"80%","1/6":"16.666667%","2/6":"33.333333%","3/6":"50%","4/6":"66.666667%","5/6":"83.333333%",full:"100%",screen:"100vh",svh:"100svh",lvh:"100lvh",dvh:"100dvh",min:"min-content",max:"max-content",fit:"fit-content"}),hueRotate:{0:"0deg",15:"15deg",30:"30deg",60:"60deg",90:"90deg",180:"180deg"},inset:({theme:t})=>({auto:"auto",...t("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%",full:"100%"}),invert:{0:"0",DEFAULT:"100%"},keyframes:{spin:{to:{transform:"rotate(360deg)"}},ping:{"75%, 100%":{transform:"scale(2)",opacity:"0"}},pulse:{"50%":{opacity:".5"}},bounce:{"0%, 100%":{transform:"translateY(-25%)",animationTimingFunction:"cubic-bezier(0.8,0,1,1)"},"50%":{transform:"none",animationTimingFunction:"cubic-bezier(0,0,0.2,1)"}}},letterSpacing:{tighter:"-0.05em",tight:"-0.025em",normal:"0em",wide:"0.025em",wider:"0.05em",widest:"0.1em"},lineHeight:{none:"1",tight:"1.25",snug:"1.375",normal:"1.5",relaxed:"1.625",loose:"2",3:".75rem",4:"1rem",5:"1.25rem",6:"1.5rem",7:"1.75rem",8:"2rem",9:"2.25rem",10:"2.5rem"},listStyleType:{none:"none",disc:"disc",decimal:"decimal"},listStyleImage:{none:"none"},margin:({theme:t})=>({auto:"auto",...t("spacing")}),lineClamp:{1:"1",2:"2",3:"3",4:"4",5:"5",6:"6"},maxHeight:({theme:t})=>({...t("spacing"),none:"none",full:"100%",screen:"100vh",svh:"100svh",lvh:"100lvh",dvh:"100dvh",min:"min-content",max:"max-content",fit:"fit-content"}),maxWidth:({theme:t,breakpoints:e})=>({...t("spacing"),none:"none",xs:"20rem",sm:"24rem",md:"28rem",lg:"32rem",xl:"36rem","2xl":"42rem","3xl":"48rem","4xl":"56rem","5xl":"64rem","6xl":"72rem","7xl":"80rem",full:"100%",min:"min-content",max:"max-content",fit:"fit-content",prose:"65ch",...e(t("screens"))}),minHeight:({theme:t})=>({...t("spacing"),full:"100%",screen:"100vh",svh:"100svh",lvh:"100lvh",dvh:"100dvh",min:"min-content",max:"max-content",fit:"fit-content"}),minWidth:({theme:t})=>({...t("spacing"),full:"100%",min:"min-content",max:"max-content",fit:"fit-content"}),objectPosition:{bottom:"bottom",center:"center",left:"left","left-bottom":"left bottom","left-top":"left top",right:"right","right-bottom":"right bottom","right-top":"right top",top:"top"},opacity:{0:"0",5:"0.05",10:"0.1",15:"0.15",20:"0.2",25:"0.25",30:"0.3",35:"0.35",40:"0.4",45:"0.45",50:"0.5",55:"0.55",60:"0.6",65:"0.65",70:"0.7",75:"0.75",80:"0.8",85:"0.85",90:"0.9",95:"0.95",100:"1"},order:{first:"-9999",last:"9999",none:"0",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12"},outlineColor:({theme:t})=>t("colors"),outlineOffset:{0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},outlineWidth:{0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},padding:({theme:t})=>t("spacing"),placeholderColor:({theme:t})=>t("colors"),placeholderOpacity:({theme:t})=>t("opacity"),ringColor:({theme:t})=>({DEFAULT:t("colors.blue.500","#3b82f6"),...t("colors")}),ringOffsetColor:({theme:t})=>t("colors"),ringOffsetWidth:{0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},ringOpacity:({theme:t})=>({DEFAULT:"0.5",...t("opacity")}),ringWidth:{DEFAULT:"3px",0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},rotate:{0:"0deg",1:"1deg",2:"2deg",3:"3deg",6:"6deg",12:"12deg",45:"45deg",90:"90deg",180:"180deg"},saturate:{0:"0",50:".5",100:"1",150:"1.5",200:"2"},scale:{0:"0",50:".5",75:".75",90:".9",95:".95",100:"1",105:"1.05",110:"1.1",125:"1.25",150:"1.5"},screens:{sm:"640px",md:"768px",lg:"1024px",xl:"1280px","2xl":"1536px"},scrollMargin:({theme:t})=>({...t("spacing")}),scrollPadding:({theme:t})=>t("spacing"),sepia:{0:"0",DEFAULT:"100%"},skew:{0:"0deg",1:"1deg",2:"2deg",3:"3deg",6:"6deg",12:"12deg"},space:({theme:t})=>({...t("spacing")}),spacing:{px:"1px",0:"0px",.5:"0.125rem",1:"0.25rem",1.5:"0.375rem",2:"0.5rem",2.5:"0.625rem",3:"0.75rem",3.5:"0.875rem",4:"1rem",5:"1.25rem",6:"1.5rem",7:"1.75rem",8:"2rem",9:"2.25rem",10:"2.5rem",11:"2.75rem",12:"3rem",14:"3.5rem",16:"4rem",20:"5rem",24:"6rem",28:"7rem",32:"8rem",36:"9rem",40:"10rem",44:"11rem",48:"12rem",52:"13rem",56:"14rem",60:"15rem",64:"16rem",72:"18rem",80:"20rem",96:"24rem"},stroke:({theme:t})=>({none:"none",...t("colors")}),strokeWidth:{0:"0",1:"1",2:"2"},supports:{},data:{},textColor:({theme:t})=>t("colors"),textDecorationColor:({theme:t})=>t("colors"),textDecorationThickness:{auto:"auto","from-font":"from-font",0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},textIndent:({theme:t})=>({...t("spacing")}),textOpacity:({theme:t})=>t("opacity"),textUnderlineOffset:{auto:"auto",0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},transformOrigin:{center:"center",top:"top","top-right":"top right",right:"right","bottom-right":"bottom right",bottom:"bottom","bottom-left":"bottom left",left:"left","top-left":"top left"},transitionDelay:{0:"0s",75:"75ms",100:"100ms",150:"150ms",200:"200ms",300:"300ms",500:"500ms",700:"700ms",1e3:"1000ms"},transitionDuration:{DEFAULT:"150ms",0:"0s",75:"75ms",100:"100ms",150:"150ms",200:"200ms",300:"300ms",500:"500ms",700:"700ms",1e3:"1000ms"},transitionProperty:{none:"none",all:"all",DEFAULT:"color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter",colors:"color, background-color, border-color, text-decoration-color, fill, stroke",opacity:"opacity",shadow:"box-shadow",transform:"transform"},transitionTimingFunction:{DEFAULT:"cubic-bezier(0.4, 0, 0.2, 1)",linear:"linear",in:"cubic-bezier(0.4, 0, 1, 1)",out:"cubic-bezier(0, 0, 0.2, 1)","in-out":"cubic-bezier(0.4, 0, 0.2, 1)"},translate:({theme:t})=>({...t("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%",full:"100%"}),size:({theme:t})=>({auto:"auto",...t("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%","1/5":"20%","2/5":"40%","3/5":"60%","4/5":"80%","1/6":"16.666667%","2/6":"33.333333%","3/6":"50%","4/6":"66.666667%","5/6":"83.333333%","1/12":"8.333333%","2/12":"16.666667%","3/12":"25%","4/12":"33.333333%","5/12":"41.666667%","6/12":"50%","7/12":"58.333333%","8/12":"66.666667%","9/12":"75%","10/12":"83.333333%","11/12":"91.666667%",full:"100%",min:"min-content",max:"max-content",fit:"fit-content"}),width:({theme:t})=>({auto:"auto",...t("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%","1/5":"20%","2/5":"40%","3/5":"60%","4/5":"80%","1/6":"16.666667%","2/6":"33.333333%","3/6":"50%","4/6":"66.666667%","5/6":"83.333333%","1/12":"8.333333%","2/12":"16.666667%","3/12":"25%","4/12":"33.333333%","5/12":"41.666667%","6/12":"50%","7/12":"58.333333%","8/12":"66.666667%","9/12":"75%","10/12":"83.333333%","11/12":"91.666667%",full:"100%",screen:"100vw",svw:"100svw",lvw:"100lvw",dvw:"100dvw",min:"min-content",max:"max-content",fit:"fit-content"}),willChange:{auto:"auto",scroll:"scroll-position",contents:"contents",transform:"transform"},zIndex:{auto:"auto",0:"0",10:"10",20:"20",30:"30",40:"40",50:"50"}},plugins:[]}});function bn(t){let e=(t?.presets??[Hc.default]).slice().reverse().flatMap(n=>bn(n instanceof Function?n():n)),r={respectDefaultRingColorOpacity:{theme:{ringColor:({theme:n})=>({DEFAULT:"#3b82f67f",...n("colors")})}},disableColorOpacityUtilitiesByDefault:{corePlugins:{backgroundOpacity:!1,borderOpacity:!1,divideOpacity:!1,placeholderOpacity:!1,ringOpacity:!1,textOpacity:!1}}},i=Object.keys(r).filter(n=>we(t,n)).map(n=>r[n]);return[t,...i,...e]}var Hc,Wc=_(()=>{u();Hc=pe(Vc());ht()});function xn(...t){let[,...e]=bn(t[0]);return Ea([...t,...e])}var Gc=_(()=>{u();jc();Wc()});var Jr={};Qe(Jr,{default:()=>ge});var ge,tt=_(()=>{u();ge={resolve:t=>t,extname:t=>"."+t.split(".").pop()}});function wn(t){return typeof t=="object"&&t!==null}function Qv(t){return Object.keys(t).length===0}function Yc(t){return typeof t=="string"||t instanceof String}function _a(t){return wn(t)&&t.config===void 0&&!Qv(t)?null:wn(t)&&t.config!==void 0&&Yc(t.config)?ge.resolve(t.config):wn(t)&&t.config!==void 0&&wn(t.config)?null:Yc(t)?ge.resolve(t):Kv()}function Kv(){for(let t of Yv)try{let e=ge.resolve(t);return xe.accessSync(e),e}catch(e){}return null}var Yv,Qc=_(()=>{u();dt();tt();Yv=["./tailwind.config.js","./tailwind.config.cjs","./tailwind.config.mjs","./tailwind.config.ts","./tailwind.config.cts","./tailwind.config.mts"]});var Kc={};Qe(Kc,{default:()=>Oa});var Oa,Ta=_(()=>{u();Oa={parse:t=>({href:t})}});var Ra=v(()=>{u()});var vn=v((PP,Zc)=>{u();"use strict";var Xc=(ir(),uc),Jc=Ra(),or=class extends Error{constructor(e,r,i,n,s,a){super(e);this.name="CssSyntaxError",this.reason=e,s&&(this.file=s),n&&(this.source=n),a&&(this.plugin=a),typeof r!="undefined"&&typeof i!="undefined"&&(typeof r=="number"?(this.line=r,this.column=i):(this.line=r.line,this.column=r.column,this.endLine=i.line,this.endColumn=i.column)),this.setMessage(),Error.captureStackTrace&&Error.captureStackTrace(this,or)}setMessage(){this.message=this.plugin?this.plugin+": ":"",this.message+=this.file?this.file:"<css input>",typeof this.line!="undefined"&&(this.message+=":"+this.line+":"+this.column),this.message+=": "+this.reason}showSourceCode(e){if(!this.source)return"";let r=this.source;e==null&&(e=Xc.isColorSupported);let i=f=>f,n=f=>f,s=f=>f;if(e){let{bold:f,gray:d,red:p}=Xc.createColors(!0);n=m=>f(p(m)),i=m=>d(m),Jc&&(s=m=>Jc(m))}let a=r.split(/\r?\n/),o=Math.max(this.line-3,0),l=Math.min(this.line+2,a.length),c=String(l).length;return a.slice(o,l).map((f,d)=>{let p=o+1+d,m=" "+(" "+p).slice(-c)+" | ";if(p===this.line){if(f.length>160){let w=20,y=Math.max(0,this.column-w),x=Math.max(this.column+w,this.endColumn+w),k=f.slice(y,x),S=i(m.replace(/\d/g," "))+f.slice(0,Math.min(this.column-1,w-1)).replace(/[^\t]/g," ");return n(">")+i(m)+s(k)+`
  `+S+n("^")}let b=i(m.replace(/\d/g," "))+f.slice(0,this.column-1).replace(/[^\t]/g," ");return n(">")+i(m)+s(f)+`
@@ -1586,6 +1617,8 @@ const AMMK_APP_NAME = "AMMK 달력";
 const AMMK_PROFILE_KEY = "ammk_v1_shiftProfile";
 const AMMK_PROFILE_META_KEY = "ammk_v1_shiftProfileMeta";
 const AMMK_CUSTOM_KEY = "ammk_v1_shiftCustom";
+// ✏️ 직접 만들기 — 사용자가 만든 근무 종류의 화면 순서([코드, ...], 휴무는 늘 맨 뒤)
+const AMMK_CUSTOM_ORDER_KEY = "ammk_v1_customOrder";
 // 🔁 직접 만들기 — 사용자가 버튼으로 쌓은 반복 패턴(["주","주","주","휴","휴"] 같은 코드 배열)
 const AMMK_CUSTOM_PATTERN_KEY = "ammk_v1_customPattern";
 const AMMK_DEFAULT_PRESET = "ammk3";
@@ -1626,12 +1659,26 @@ const AMMK_COLOR_PALETTE = [{
   text: "text-white",
   hex: "#6366f1"
 }, {
+  id: "violet",
+  bg: "bg-violet-500",
+  text: "text-white",
+  hex: "#8b5cf6"
+}, {
+  id: "teal",
+  bg: "bg-teal-500",
+  text: "text-white",
+  hex: "#14b8a6"
+}, {
   id: "rose",
   bg: "bg-rose-100",
   text: "text-rose-600",
   hex: "#fda4af"
 }];
 const ammkPaletteOf = id => AMMK_COLOR_PALETTE.find(c => c.id === id) || AMMK_COLOR_PALETTE[0];
+/* 근무 색은 6가지 뚜렷한 색 + 휴무용 연분홍 (승현 님 11-28 요청)
+   파랑 · 주황 · 남색 · 초록 · 보라 · 청록 — 근무가 늘어도 색으로 바로 구분된다. */
+const AMMK_WORK_COLORS = ["blue", "orange", "slate", "emerald", "violet", "teal"];
+const AMMK_REST_COLOR = "rose";
 
 const AMMK_SHIFT_TIMES_DEFAULT = {
   주: {
@@ -2101,11 +2148,65 @@ const ammkReadCustom = () => {
   const saved = ammkReadJson(AMMK_CUSTOM_KEY, null);
   return saved && typeof saved === "object" ? saved : {};
 };
-/* ── 🔁 직접 만들기 — 나만의 반복 패턴 (승현 님 11-28 요청) ──────────────────
-   버튼으로 쌓은 코드 배열이 곧 그 근무 형태의 실제 패턴(plan.days)이 된다.
-     ["주","주","주","휴","휴"]  →  근무1 3일 · 휴무 2일 (5일 순환)
-   비어 있으면 '반복 없음(완전 불규칙)' — 모두 휴무로 두고 달력에서 날짜를 눌러 직접 찍는다. */
-const ammkCustomCodes = () => (AMMK_PROFILES.custom.codes || []).slice();
+/* ── ✏️ 근무 종류 직접 만들기 (승현 님 11-28 요청) ─────────────────────────
+   저장값
+     ammk_v1_shiftCustom : { 코드: {label, colorId, start, end, accepted, hidden} }
+     ammk_v1_customOrder : [코드, ...]  화면에 보이는 순서 (휴무는 늘 맨 뒤)
+   내부 코드는 달력·급여가 그대로 쓰는 기존 글자(주·오·야·휴)를 유지하고, 새로 만든
+   근무는 A~L 을 하나씩 받는다. 화면에는 사용자가 쓴 이름·색만 보인다.
+   hidden 은 '목록에서 지운 근무' — 이미 달력에 찍힌 지난 날짜가 이름을 잃지 않도록
+   기록은 남겨 두고 목록에서만 감춘다.
+   버튼으로 쌓은 코드 배열은 그 근무 형태의 실제 패턴(plan.days)이 된다.
+     ["주","주","주","휴","휴"]  →  근무1 3일 · 휴무 2일 (5일 순환) */
+const AMMK_CUSTOM_BASE_CODES = ["주", "오", "야", "휴"];
+const AMMK_CUSTOM_POOL = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"];
+const AMMK_CUSTOM_DEFAULT_COLOR = {
+  주: "blue",
+  오: "orange",
+  야: "slate",
+  휴: "rose"
+};
+const ammkCustomOrder = () => {
+  const map = ammkReadCustom();
+  const raw = ammkReadJson(AMMK_CUSTOM_ORDER_KEY, null);
+  const order = Array.isArray(raw) ? raw.filter(c => typeof c === "string" && c) : [];
+  AMMK_CUSTOM_BASE_CODES.forEach(c => {
+    if (order.indexOf(c) < 0) order.push(c);
+  });
+  Object.keys(map).forEach(c => {
+    if (order.indexOf(c) < 0) order.push(c);
+  });
+  // 휴무는 언제나 맨 뒤
+  return order.filter(c => c !== "휴").concat(["휴"]);
+};
+const ammkWriteCustomOrder = list => ammkWriteJson(AMMK_CUSTOM_ORDER_KEY, Array.isArray(list) ? list : []);
+/* 저장된 근무 종류 전체 (지운 근무도 이름을 남기려고 함께 돌려준다) */
+const ammkCustomTypes = () => {
+  const map = ammkReadCustom();
+  const base = AMMK_PROFILES.custom;
+  let workIdx = 0;
+  return ammkCustomOrder().map(code => {
+    const item = map[code] || {};
+    const def = (base.shiftMeta || {})[code] || {};
+    const dtime = (base.shiftTimes || {})[code] || {};
+    const rest = code === "휴" || item.rest === true;
+    const colorId = item.colorId || AMMK_CUSTOM_DEFAULT_COLOR[code] || AMMK_WORK_COLORS[workIdx % AMMK_WORK_COLORS.length];
+    const label = String(item.label || def.label || code).trim() || code;
+    if (!rest) workIdx++;
+    return {
+      code: code,
+      label: label.slice(0, 8),
+      colorId: colorId,
+      start: item.start !== undefined ? String(item.start) : String(dtime.start || ""),
+      end: item.end !== undefined ? String(item.end) : String(dtime.end || ""),
+      accepted: Number(item.accepted) || 0,
+      rest: rest,
+      hidden: !!item.hidden
+    };
+  });
+};
+const ammkCustomVisibleTypes = () => ammkCustomTypes().filter(t => !t.hidden);
+const ammkCustomCodes = () => ammkCustomVisibleTypes().map(t => t.code);
 const ammkReadCustomPattern = () => {
   const codes = ammkCustomCodes();
   const raw = ammkReadJson(AMMK_CUSTOM_PATTERN_KEY, null);
@@ -2117,37 +2218,126 @@ const ammkWriteCustomPattern = days => {
   ammkWriteJson(AMMK_CUSTOM_PATTERN_KEY, list);
   return list;
 };
-/* custom 프리셋에 사용자가 만든 패턴을 끼워 넣은 사본 (없으면 기본 = 모두 휴무) */
+/* 새 근무의 기본 출퇴근 시각 — 이름에 '야간·심야'가 들어 있으면 밤 근무로 시작한다
+   (급여·근태가 시각으로 낮/밤을 가르기 때문. 만든 뒤 편집기에서 언제든 바꿀 수 있다) */
+const ammkGuessShiftTimes = label => {
+  const t = String(label || "");
+  if (/야간|심야|야근|나이트/.test(t)) return {
+    start: "22:00",
+    end: "06:00"
+  };
+  if (/오후|늦/.test(t)) return {
+    start: "14:00",
+    end: "22:00"
+  };
+  if (/오전|주간|조간|아침|출근|특근|잔업|연장/.test(t)) return {
+    start: "08:00",
+    end: "20:00"
+  };
+  return {
+    start: "09:00",
+    end: "18:00"
+  };
+};
+/* 새 근무 종류 추가 → 만들어진(또는 되살린) 코드를 돌려준다 */
+const ammkAddCustomType = (label, colorId) => {
+  const text = String(label || "").trim().slice(0, 8);
+  if (!text) return "";
+  const map = ammkReadCustom();
+  const order = ammkCustomOrder();
+  // 같은 이름으로 지워 둔 근무가 있으면 새로 만들지 않고 되살린다
+  const hiddenSame = ammkCustomTypes().find(t => t.hidden && t.label.trim() === text);
+  if (hiddenSame) {
+    map[hiddenSame.code] = Object.assign({}, map[hiddenSame.code] || {}, {
+      label: text,
+      colorId: colorId || hiddenSame.colorId,
+      hidden: false
+    });
+    ammkWriteJson(AMMK_CUSTOM_KEY, map);
+    return hiddenSame.code;
+  }
+  const code = AMMK_CUSTOM_POOL.find(c => !map[c] && order.indexOf(c) < 0);
+  if (!code) return "";
+  const workCount = ammkCustomVisibleTypes().filter(t => !t.rest).length;
+  const guess = ammkGuessShiftTimes(text);
+  map[code] = {
+    label: text,
+    colorId: colorId || AMMK_WORK_COLORS[workCount % AMMK_WORK_COLORS.length],
+    start: guess.start,
+    end: guess.end,
+    accepted: 0
+  };
+  const at = order.indexOf("휴");
+  order.splice(at < 0 ? order.length : at, 0, code);
+  ammkWriteJson(AMMK_CUSTOM_KEY, map);
+  ammkWriteCustomOrder(order);
+  return code;
+};
+/* 근무 종류 지우기 — 목록에서만 감추고, 달력에 찍힌 지난 날짜는 이름을 남긴다 */
+const ammkRemoveCustomType = code => {
+  if (!code || code === "휴") return false;
+  const map = ammkReadCustom();
+  const cur = ammkCustomTypes().find(t => t.code === code);
+  map[code] = Object.assign({}, map[code] || {}, {
+    label: (cur && cur.label) || code,
+    hidden: true
+  });
+  ammkWriteJson(AMMK_CUSTOM_KEY, map);
+  ammkWriteCustomPattern(ammkReadCustomPattern());
+  ammkApplyShiftMeta(svActiveProfile(), map);
+  return true;
+};
+/* custom 프리셋 사본 — 근무 종류(이름·색·시간)와 내가 쌓은 패턴을 함께 싣는다 */
 const ammkCustomProfile = () => {
   const base = AMMK_PROFILES.custom;
-  const days = ammkReadCustomPattern();
-  if (!days.length) return base;
-  return Object.assign({}, base, {
-    patterns: [{
-      label: `내가 만든 패턴 ${days.length}일 순환`,
-      days: days.slice()
-    }],
-    customDays: days.slice()
-  });
-};
-const ammkProfileOf = id => id === "custom" ? ammkCustomProfile() : (AMMK_PROFILES[id] || AMMK_PROFILES[AMMK_DEFAULT_PRESET]);
-/* 직접 만든 근무 이름·색·시간을 프리셋 위에 덮어쓴다 */
-const ammkMergeCustomMeta = (prof, custom) => {
-  const base = Object.assign({}, prof.shiftMeta || {});
-  if (prof.id !== "custom") return base;
-  const c = custom || {};
-  Object.keys(base).forEach(code => {
-    const item = c[code];
-    if (!item) return;
-    const pal = ammkPaletteOf(item.colorId);
-    const badgeText = code === "휴" ? (item.label || "휴무") : String(item.label || base[code].label).slice(0, 2);
-    base[code] = Object.assign({}, base[code], {
-      label: item.label || base[code].label,
+  const types = ammkCustomTypes();
+  const visible = types.filter(t => !t.hidden);
+  const shiftMeta = {};
+  const shiftTimes = {};
+  types.forEach(t => {
+    const pal = ammkPaletteOf(t.rest ? AMMK_REST_COLOR : t.colorId);
+    shiftMeta[t.code] = {
+      label: t.label,
       badgeBg: pal.bg,
       badgeText: pal.text,
       hex: pal.hex,
       textHex: pal.text === "text-white" ? "#ffffff" : "#0f172a",
-      badge: badgeText
+      badge: t.label
+    };
+    shiftTimes[t.code] = {
+      start: t.rest ? "" : t.start,
+      end: t.rest ? "" : t.end,
+      accepted: t.accepted,
+      title: t.label
+    };
+  });
+  const days = ammkReadCustomPattern();
+  return Object.assign({}, base, {
+    codes: visible.map(t => t.code),
+    shiftMeta: shiftMeta,
+    shiftTimes: shiftTimes,
+    customTypes: types,
+    customDays: days.slice(),
+    patterns: days.length ? [{
+      label: `내가 만든 패턴 ${days.length}일 순환`,
+      days: days.slice()
+    }] : base.patterns
+  });
+};
+const ammkProfileOf = id => id === "custom" ? ammkCustomProfile() : (AMMK_PROFILES[id] || AMMK_PROFILES[AMMK_DEFAULT_PRESET]);
+/* 직접 만든 근무 이름·색·시간을 프리셋 위에 덮어쓴다 (지운 근무도 이름은 남긴다) */
+const ammkMergeCustomMeta = (prof, custom) => {
+  const base = Object.assign({}, prof.shiftMeta || {});
+  if (prof.id !== "custom") return base;
+  ammkCustomTypes().forEach(t => {
+    const pal = ammkPaletteOf(t.rest ? AMMK_REST_COLOR : t.colorId);
+    base[t.code] = Object.assign({}, base[t.code] || {}, {
+      label: t.label,
+      badgeBg: pal.bg,
+      badgeText: pal.text,
+      hex: pal.hex,
+      textHex: pal.text === "text-white" ? "#ffffff" : "#0f172a",
+      badge: t.label
     });
   });
   return base;
@@ -2185,7 +2375,16 @@ ammkApplyShiftMeta(SV_ACTIVE_PROFILE);
 const svActiveProfile = () => SV_ACTIVE_PROFILE || AMMK_PROFILES[AMMK_DEFAULT_PRESET];
 const svShiftCodes = () => svActiveProfile().codes.slice();
 const svShiftWorkCodes = () => svActiveProfile().codes.filter(code => code !== "휴");
-const svFirstWorkCode = () => svShiftWorkCodes()[0] || "주";
+/* 지금 적용된 근무표(ammk_v1_pattern) — 근태 요약·알람 기본값이 실제로 쓰는 근무를 먼저 고른다 */
+const ammkAppliedDays = () => {
+  const raw = ammkReadJson("ammk_v1_pattern", null);
+  return Array.isArray(raw) ? raw : [];
+};
+const svFirstWorkCode = () => {
+  const codes = svShiftWorkCodes();
+  const days = ammkAppliedDays();
+  return codes.find(code => days.indexOf(code) >= 0) || codes[0] || "주";
+};
 const svShiftBadge = code => {
   const prof = svActiveProfile();
   const meta = SHIFT_META[code] || {};
@@ -2199,7 +2398,25 @@ const svShiftBadge = code => {
 const svShiftLong = code => (SHIFT_META[code] && SHIFT_META[code].label) || code;
 /* 배지 글자가 길면(직접 만든 이름·'오전') 동그라미 안에 들어가게 글자를 줄인다 */
 const svShiftBadgeFont = code => svShiftBadge(code).length >= 3 ? "text-[8.5px] leading-none tracking-tighter" : "text-xs";
-const svIsDayCode = code => ["주", "오", "출", "재", "외"].indexOf(code) >= 0;
+/* 근무를 시간으로 구분한다 — 직접 만든 근무(예: 야간잔업)도 급여·근태가 맞게 계산된다 */
+const svIsRestCode = code => code === "휴" || code === "비";
+const svShiftStartHour = code => {
+  const st = svProfileShiftTimes()[code] || {};
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(st.start || ""));
+  return m ? parseInt(m[1], 10) : -1;
+};
+const svIsNightCode = code => {
+  if (code === "야") return true;
+  const h = svShiftStartHour(code);
+  return h >= 20 || h >= 0 && h < 6;
+};
+const svIsDayCode = code => !svIsRestCode(code) && !svIsNightCode(code);
+/* 근태 요약·급여에서 '야간' 줄에 붙일 이름 — 지금 근무 형태의 밤 근무 첫 번째 */
+const svFirstNightCode = () => {
+  const nights = svShiftCodes().filter(code => code !== "휴" && svIsNightCode(code));
+  const days = ammkAppliedDays();
+  return nights.find(code => days.indexOf(code) >= 0) || nights[0] || "야";
+};
 
 /* 같은 근무가 이어지는 최대 길이(며칠째까지 있는지) — 직접 만든 근무·비번처럼 1일짜리도 있다 */
 const ammkRunLength = (days, code) => {
@@ -2314,7 +2531,10 @@ const ammkGroupMeta = (grp, code) => {
    빈 배열([])은 '반복 없음(완전 불규칙)' — 계산할 때는 무조건 휴무(1일)로 본다 */
 const ammkGroupCustomDays = grp => {
   if (ammkGroupPresetId(grp) !== "custom") return null;
-  return grp && Array.isArray(grp.pattern) ? grp.pattern.slice() : [];
+  if (!grp || !Array.isArray(grp.pattern)) return [];
+  // 지운 근무 종류는 패턴에서도 뺀다
+  const codes = ammkCustomCodes();
+  return grp.pattern.filter(c => codes.indexOf(c) >= 0);
 };
 const ammkGroupPlanDays = grp => {
   const days = ammkGroupCustomDays(grp);
@@ -2442,22 +2662,21 @@ const ammkHideDefaultBadge = (grp, shift, baseShift) => {
   // 패턴 그대로인 날(오버라이드가 같은 값이어도)은 숨긴다
   return baseShift === shift;
 };
-const svIsNightCode = code => code === "야";
 const svProfileShiftTimes = () => {
   const prof = svActiveProfile();
   const merged = Object.assign({}, AMMK_SHIFT_TIMES_DEFAULT, prof.shiftTimes || {});
   if (prof.id === "custom") {
-    const custom = ammkReadCustom();
-    Object.keys(custom).forEach(code => {
-      const item = custom[code] || {};
-      merged[code] = Object.assign({}, merged[code] || {
+    ammkCustomTypes().forEach(t => {
+      merged[t.code] = Object.assign({
         start: "",
         end: "",
-        title: code
-      }, {
-        start: item.start || "",
-        end: item.end || "",
-        title: item.label || (merged[code] && merged[code].title) || code
+        accepted: 0,
+        title: t.label
+      }, merged[t.code] || {}, {
+        start: t.rest ? "" : t.start,
+        end: t.rest ? "" : t.end,
+        accepted: t.accepted,
+        title: t.label
       });
     });
   }
@@ -2499,16 +2718,23 @@ const svShiftClock = st => {
     night: Math.round(night * 100) / 100
   };
 };
-/* 그 근무의 이름·색을 바꿀 때 쓰는 값 (프로필 설정 화면) */
+/* 그 근무의 이름·색·시간을 바꿀 때 쓰는 값 (프로필 설정 화면) */
 const svUpdateShiftLabel = (code, patch) => {
   const custom = ammkReadCustom();
-  custom[code] = Object.assign({
-    label: svShiftLong(code),
-    colorId: "blue",
-    start: (svProfileShiftTimes()[code] || {}).start || "",
-    end: (svProfileShiftTimes()[code] || {}).end || "",
-    accepted: 0
+  const cur = ammkCustomTypes().find(t => t.code === code) || {};
+  const times = svProfileShiftTimes()[code] || {};
+  const next = Object.assign({
+    label: cur.label || svShiftLong(code),
+    colorId: cur.colorId || AMMK_CUSTOM_DEFAULT_COLOR[code] || "blue",
+    start: cur.start !== undefined ? cur.start : String(times.start || ""),
+    end: cur.end !== undefined ? cur.end : String(times.end || ""),
+    accepted: Number(cur.accepted) || 0
   }, custom[code] || {}, patch || {});
+  // 이름을 비우면 예전 이름으로 되돌린다 (배지가 빈칸이 되지 않게)
+  if (patch && Object.prototype.hasOwnProperty.call(patch, "label")) {
+    next.label = String(patch.label || "").trim().slice(0, 8) || cur.label || code;
+  }
+  custom[code] = next;
   ammkWriteJson(AMMK_CUSTOM_KEY, custom);
   ammkApplyShiftMeta(svActiveProfile(), custom);
   return custom;
@@ -2832,7 +3058,7 @@ const normalizeAlarm = raw => {
   const timeMatch = /^([0-9]{1,2}):([0-9]{2})$/.exec(String(out.time || "").trim());
   out.time = timeMatch ? String(Math.min(23, parseInt(timeMatch[1], 10))).padStart(2, "0") + ":" + timeMatch[2] : "07:00";
   let shifts = Array.isArray(out.shifts) ? out.shifts.slice() : [];
-  shifts = shifts.map(s => s === "주특" ? "주" : s === "야특" ? "야" : s).filter(s => ["주", "야", "오", "비", "휴", "출", "재", "외"].includes(s));
+  shifts = shifts.map(s => s === "주특" ? "주" : s === "야특" ? "야" : s === "오" ? "비" : s).filter(s => svShiftCodes().includes(s) || ["주", "야", "오", "비", "휴", "출", "재", "외"].includes(s));
   out.shifts = shifts.length ? Array.from(new Set(shifts)) : ["주"];
   if (out.gameType === "order") out.gameType = "numbers";
   if (out.gameType === "compare") out.gameType = "math";
@@ -5303,6 +5529,8 @@ const ammkBadgeOf = (prof, code) => {
   }
   return ((prof && prof.badge) || {})[code] || ammkMetaOf(prof, code).label || code;
 };
+/* 버튼·안내처럼 자리가 넉넉한 곳은 이름을 줄이지 않는다 */
+const ammkLabelOf = (prof, code) => (ammkMetaOf(prof, code) || {}).label || code;
 
 const AmmkPresetPicker = p => {
   const value = p.value;
@@ -5326,9 +5554,9 @@ const AmmkPresetPicker = p => {
     }, svEl("p", {
       className: `text-[13px] font-extrabold ${active ? "text-blue-800" : "text-slate-900"}`
     }, prof.name), svEl("p", {
-      className: "text-[10.5px] text-slate-500 leading-snug mt-0.5"
+      className: "text-[10.5px] text-slate-500 leading-snug mt-0.5 break-keep"
     }, prof.desc)), svEl("span", {
-      className: `shrink-0 text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full ${active ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-400"}`
+      className: `shrink-0 whitespace-nowrap text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full ${active ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-400"}`
     }, prof.cycle)), svEl("div", {
       className: "mt-1.5 flex flex-wrap gap-1"
     }, prof.codes.map(code => {
@@ -5432,7 +5660,7 @@ const AmmkCalibrate = p => {
       className: `px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border ${active ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-slate-50 text-slate-700"}`
     }, svEl("span", {
       className: `inline-block w-2 h-2 rounded-full mr-1 align-middle ${meta.badgeBg || "bg-slate-300"}`
-    }), ammkBadgeOf(prof, code));
+    }), meta.label || code);
   })), p.code ? svEl("div", {
     "data-testid": (p.testPrefix || "ammk") + "-nth-list"
   }, svEl("p", {
@@ -5481,101 +5709,224 @@ const AmmkPreviewStrip = p => {
   })));
 };
 
-const AmmkCustomShiftEditor = p => {
-  // 직접 만들기는 휴무 이름·색도 바꿀 수 있다 (시각은 근무에만)
-  const codes = (p.profile.codes || []).slice();
-  const times = svProfileShiftTimes();
+/* ────────── ✏️ 근무 색 고르기 — 6가지 뚜렷한 색(파랑·주황·남색·초록·보라·청록) ──────────
+   휴무는 연분홍 고정이라 여기에 넣지 않는다. */
+const AmmkColorDots = p => {
   const prefix = p.testPrefix || "ammk";
+  const value = p.value || "";
+  const size = p.size === "sm" ? "w-5 h-5" : "w-6 h-6";
+  return svEl("div", {
+    className: "flex items-center gap-1.5",
+    "data-testid": prefix + "-color-dots"
+  }, AMMK_WORK_COLORS.map(id => {
+    const pal = ammkPaletteOf(id);
+    return svEl("button", {
+      key: id,
+      type: "button",
+      onClick: () => p.onPick(id),
+      "aria-label": id,
+      title: id,
+      "data-testid": prefix + "-color-" + id,
+      "aria-pressed": value === id ? "true" : "false",
+      className: `${size} rounded-full ${pal.bg} border border-black/10 transition ${value === id ? "ring-2 ring-offset-1 ring-slate-900" : "active:scale-95"}`
+    });
+  }));
+};
+
+/* ────────── ＋ 새 근무 직접 추가 — 이름을 쓰고 색을 고르면 바로 버튼이 생긴다 ──────────
+   설정 · 온보딩 · 타 근무조 어디서든 같은 줄을 쓴다. */
+const AmmkCustomAddRow = p => {
+  const prefix = p.testPrefix || "ammk";
+  const [name, setName] = React.useState("");
+  const [color, setColor] = React.useState(() => p.defaultColor || AMMK_WORK_COLORS[0]);
+  const text = String(name || "").trim();
+  const submit = () => {
+    if (!text) return;
+    const code = p.onAdd ? p.onAdd(text, color) : "";
+    if (!code) return;
+    setName("");
+    setColor(p.nextColor || color);
+    if (p.onAdded) p.onAdded(code);
+  };
+  return svEl("div", {
+    className: "rounded-xl bg-indigo-50/70 border border-dashed border-indigo-300 p-2 space-y-1.5",
+    "data-testid": prefix + "-add-type"
+  }, svEl("p", {
+    className: "text-[10.5px] font-extrabold text-indigo-800"
+  }, "＋ 새 근무 직접 추가"), svEl("input", {
+    type: "text",
+    value: name,
+    maxLength: 8,
+    onChange: e => setName(e.target.value),
+    onKeyDown: e => {
+      if (e.key === "Enter") submit();
+    },
+    placeholder: p.placeholder || "근무 이름 (예: 주간잔업)",
+    enterKeyHint: "done",
+    "data-testid": prefix + "-add-type-name",
+    className: "w-full px-2.5 py-1.5 rounded-lg bg-white border border-indigo-200 text-[12px] font-extrabold text-slate-900 placeholder:font-bold placeholder:text-slate-400"
+  }), svEl("div", {
+    className: "flex items-center justify-between gap-1.5"
+  }, svEl(AmmkColorDots, {
+    value: color,
+    onPick: setColor,
+    size: "sm",
+    testPrefix: prefix + "-add-type"
+  }), svEl("button", {
+    type: "button",
+    onClick: submit,
+    disabled: !text,
+    "data-testid": prefix + "-add-type-submit",
+    className: `shrink-0 px-3 py-1.5 rounded-lg text-[11.5px] font-extrabold transition ${text ? "bg-indigo-600 text-white active:bg-indigo-700" : "bg-slate-200 text-slate-400"}`
+  }, "추가")));
+};
+
+/* ────────── ✏️ 내 근무 직접 만들기 — 이름·색·출퇴근 시간·지우기 ──────────
+   여기서 만든 이름·색은 달력 배지 · 전체 조 · 알람 · 급여가 그대로 쓴다. */
+const AmmkCustomShiftEditor = p => {
+  const prefix = p.testPrefix || "ammk";
+  const types = p.types || ammkCustomVisibleTypes();
+  const [openColor, setOpenColor] = React.useState("");
+  const [confirmCode, setConfirmCode] = React.useState("");
+  const add = (label, colorId) => p.onAddType ? p.onAddType(label, colorId) : "";
   return svEl("div", {
     className: "space-y-2",
     "data-testid": prefix + "-custom-editor"
-  }, svEl("p", {
-    className: "text-[11px] font-extrabold text-slate-700"
-  }, "내 근무 직접 만들기", svEl("span", {
-    className: "text-slate-400 font-normal"
-  }, " — 근무 이름·색·출퇴근 시간·인정 근무시간")), codes.map(code => {
-    const meta = SHIFT_META[code] || {};
-    const time = times[code] || {};
-    const custom = (p.custom || {})[code] || {};
+  }, svEl("div", null, svEl("p", {
+    className: "text-[12px] font-extrabold text-slate-700"
+  }, "내 근무 직접 만들기"), svEl("p", {
+    className: "text-[11px] text-slate-400 leading-relaxed mt-0.5"
+  }, "이름·색·출퇴근 시간을 정합니다. 여기서 만든 근무는 달력·전체 조·알람·급여에 그대로 쓰입니다.")), types.map(t => {
+    const pal = ammkPaletteOf(t.rest ? AMMK_REST_COLOR : t.colorId);
     return svEl("div", {
-      key: code,
-      className: "p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5"
+      key: t.code,
+      className: "p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5",
+      "data-testid": prefix + "-custom-row-" + t.code
     }, svEl("div", {
       className: "flex items-center gap-1.5"
-    }, svEl("span", {
-      className: `w-6 h-6 rounded-lg flex items-center justify-center text-[9px] font-extrabold ${meta.badgeBg || "bg-slate-300"} ${meta.badgeText || "text-white"}`
-    }, ammkBadgeOf(p.profile, code)), svEl("input", {
+    }, svEl("button", {
+      type: "button",
+      onClick: () => t.rest ? null : setOpenColor(openColor === t.code ? "" : t.code),
+      "aria-label": "색 고르기",
+      "data-testid": prefix + "-custom-colorbtn-" + t.code,
+      className: `w-6 h-6 shrink-0 rounded-full ${pal.bg} border border-black/10 ${t.rest ? "" : "active:scale-95"}`
+    }), svEl("input", {
       type: "text",
-      value: meta.label || code,
-      maxLength: 6,
-      onChange: e => p.onCustom(code, {
+      value: t.label,
+      maxLength: 8,
+      onChange: e => p.onCustom(t.code, {
         label: e.target.value
       }),
-      "data-testid": prefix + "-custom-label-" + code,
-      className: "flex-1 min-w-0 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11.5px] font-extrabold text-slate-900"
-    })), code === "휴" ? null : svEl("div", {
-      className: "flex items-center gap-2"
+      "data-testid": prefix + "-custom-label-" + t.code,
+      className: "flex-1 min-w-0 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[12.5px] font-extrabold text-slate-900"
+    }), t.rest ? svEl("span", {
+      className: "shrink-0 text-[10.5px] font-bold text-rose-400"
+    }, "휴무") : confirmCode === t.code ? svEl("div", {
+      className: "flex items-center gap-1 shrink-0"
+    }, svEl("button", {
+      type: "button",
+      onClick: () => {
+        setConfirmCode("");
+        if (p.onRemoveType) p.onRemoveType(t.code);
+      },
+      "data-testid": prefix + "-custom-remove-yes-" + t.code,
+      className: "px-2 py-1 rounded-md bg-rose-500 text-white text-[10.5px] font-extrabold"
+    }, "삭제"), svEl("button", {
+      type: "button",
+      onClick: () => setConfirmCode(""),
+      className: "px-2 py-1 rounded-md bg-white border border-slate-200 text-[10.5px] font-bold text-slate-500"
+    }, "취소")) : svEl("button", {
+      type: "button",
+      onClick: () => setConfirmCode(t.code),
+      "aria-label": "이 근무 지우기",
+      "data-testid": prefix + "-custom-remove-" + t.code,
+      className: "shrink-0 w-6 h-6 rounded-full bg-white border border-slate-200 text-[11px] font-extrabold text-slate-400"
+    }, "✕")), !t.rest && openColor === t.code ? svEl("div", {
+      className: "flex items-center gap-1.5 flex-wrap"
+    }, svEl(AmmkColorDots, {
+      value: t.colorId,
+      size: "sm",
+      testPrefix: prefix + "-pick-" + t.code,
+      onPick: id => {
+        p.onCustom(t.code, {
+          colorId: id
+        });
+        setOpenColor("");
+      }
+    }), svEl("span", {
+      className: "text-[10px] font-bold text-slate-400"
+    }, "이 색으로")) : null, t.rest ? null : svEl("div", {
+      className: "space-y-1"
+    }, svEl("div", {
+      className: "flex items-center gap-1"
     }, svEl("label", {
-      className: "text-[9.5px] font-bold text-slate-500 shrink-0"
+      className: "text-[10.5px] font-bold text-slate-500 shrink-0"
     }, "출근"), svEl("input", {
       type: "time",
-      value: time.start || "",
-      onChange: e => p.onCustom(code, {
+      value: t.start || "",
+      onChange: e => p.onCustom(t.code, {
         start: e.target.value
       }),
-      className: "px-1 py-0.5 rounded-md bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700"
+      "data-testid": prefix + "-custom-start-" + t.code,
+      className: "flex-1 min-w-0 px-1 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-700"
     }), svEl("label", {
-      className: "text-[9.5px] font-bold text-slate-500 shrink-0"
+      className: "text-[10.5px] font-bold text-slate-500 shrink-0"
     }, "퇴근"), svEl("input", {
       type: "time",
-      value: time.end || "",
-      onChange: e => p.onCustom(code, {
+      value: t.end || "",
+      onChange: e => p.onCustom(t.code, {
         end: e.target.value
       }),
-      className: "px-1 py-0.5 rounded-md bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700"
-    }), svEl("label", {
-      className: "text-[9.5px] font-bold text-slate-500 shrink-0 ml-auto"
+      "data-testid": prefix + "-custom-end-" + t.code,
+      className: "flex-1 min-w-0 px-1 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-700"
+    })), svEl("div", {
+      className: "flex items-center gap-1"
+    }, svEl("label", {
+      className: "text-[10.5px] font-bold text-slate-500 shrink-0"
     }, "인정"), svEl("input", {
       type: "number",
       inputMode: "decimal",
       step: "0.5",
       min: "0",
-      value: Number(custom.accepted) > 0 ? custom.accepted : "",
+      value: Number(t.accepted) > 0 ? t.accepted : "",
       placeholder: "자동",
-      onChange: e => p.onCustom(code, {
+      onChange: e => p.onCustom(t.code, {
         accepted: Number(e.target.value) || 0
       }),
-      "data-testid": prefix + "-custom-accepted-" + code,
-      className: "w-11 px-1 py-0.5 rounded-md bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 text-right"
+      "data-testid": prefix + "-custom-accepted-" + t.code,
+      className: "w-16 px-1 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-700 text-right"
     }), svEl("span", {
-      className: "text-[9px] font-bold text-slate-400"
-    }, "h")), svEl("div", {
-      className: "flex items-center gap-1"
-    }, AMMK_COLOR_PALETTE.map(pal => svEl("button", {
-      key: pal.id,
-      type: "button",
-      onClick: () => p.onCustom(code, {
-        colorId: pal.id
-      }),
-      "aria-label": pal.id,
-      className: `w-5 h-5 rounded-full ${pal.bg} ${(custom.colorId || "") === pal.id ? "ring-2 ring-offset-1 ring-slate-900" : ""}`
-    }))));
+      className: "text-[10px] font-bold text-slate-400 shrink-0"
+    }, "h"), svEl("span", {
+      className: "ml-auto text-[10px] font-bold text-slate-400 truncate"
+    }, "비우면 출퇴근 시간대로 자동"))));
+  }), svEl(AmmkCustomAddRow, {
+    testPrefix: prefix + "-custom",
+    defaultColor: p.nextColor,
+    nextColor: p.nextColor,
+    onAdd: add
   }));
 };
 
 /* ─────────────── 🔁 나만의 반복 패턴 만들기 (승현 님 11-28 요청) ───────────────
-   [+ 근무1] [+ 근무2] [+ 근무3] [+ 휴무] 를 누른 순서대로 패턴이 쌓인다.
+   근무 버튼을 누른 순서대로 패턴이 쌓인다. 버튼은 사용자가 만든 근무 종류를 그대로
+   쓰므로 '+ 주간' '+ 야간' '+ 특근' '+ 주간잔업' '+ 휴무' 처럼 얼마든지 늘어난다.
    칩을 누르면 그 자리만 지우고, ⌫·초기화·반복 없음으로 바로 되돌린다.
-   쌓은 배열은 그대로 그 근무 형태의 plan.days 가 되어 '며칠째?'·미리보기·달력에 쓰인다. */
+   withEditor 를 주면 이 카드 안에서 근무 이름·색·시간까지 직접 만들고 지울 수 있다
+   (타 근무조·온보딩처럼 설정 > 근무 형태 설정 밖에서도 같은 자리에서 만들 수 있게). */
 const AmmkCustomPatternBuilder = p => {
-  const prof = p.profile || AMMK_PROFILES.custom;
+  const prof = p.profile || ammkCustomProfile();
   const days = Array.isArray(p.days) ? p.days : [];
   const prefix = p.testPrefix || "ammk";
   const codes = (prof.codes || []).slice();
-  const labelOf = code => ammkBadgeOf(prof, code);
+  const types = prof.customTypes || ammkCustomVisibleTypes();
+  // 버튼·칩은 이름을 줄이지 않고 그대로 (작은 배지만 세 글자로 줄인다)
+  const labelOf = code => ammkLabelOf(prof, code);
   const metaOf = code => ammkMetaOf(prof, code);
   const push = code => p.onChange(days.concat([code]));
   const removeAt = idx => p.onChange(days.filter((_, k) => k !== idx));
+  const usedColors = types.filter(t => !t.rest).map(t => t.colorId);
+  const nextColor = AMMK_WORK_COLORS.find(c => usedColors.indexOf(c) < 0) || AMMK_WORK_COLORS[0];
   const counted = {};
   days.forEach(code => {
     counted[code] = (counted[code] || 0) + 1;
@@ -5586,21 +5937,37 @@ const AmmkCustomPatternBuilder = p => {
     onClick: onClick,
     disabled: enabled === false,
     "data-testid": testId,
-    className: `flex-1 py-1.5 rounded-lg text-[10.5px] font-extrabold border transition ${enabled === false ? "bg-slate-50 border-slate-100 text-slate-300" : extra || "bg-white border-slate-200 text-slate-600 active:bg-slate-50"}`
+    className: `flex-1 py-1.5 rounded-lg text-[11px] font-extrabold border transition ${enabled === false ? "bg-slate-50 border-slate-100 text-slate-300" : extra || "bg-white border-slate-200 text-slate-600 active:bg-slate-50"}`
   }, text);
+  const editorEl = p.withEditor ? svEl("div", {
+    className: "rounded-xl bg-white border border-slate-200 p-2"
+  }, svEl(AmmkCustomShiftEditor, {
+    testPrefix: prefix + "-editor",
+    types: types,
+    nextColor: nextColor,
+    onCustom: p.onCustom,
+    onAddType: p.onAddType,
+    onRemoveType: p.onRemoveType
+  })) : null;
+  const addRowEl = p.withAdd === false ? null : svEl(AmmkCustomAddRow, {
+    testPrefix: prefix + "-newtype",
+    defaultColor: nextColor,
+    nextColor: nextColor,
+    onAdd: p.onAddType
+  });
   return svEl("div", {
     className: "p-2.5 rounded-2xl bg-white border border-slate-200 space-y-2",
     "data-testid": prefix + "-cpat"
   }, svEl("div", {
     className: "flex items-center justify-between gap-2"
   }, svEl("p", {
-    className: "text-[11px] font-extrabold text-slate-800"
+    className: "text-[12px] font-extrabold text-slate-800"
   }, "🔁 나만의 반복 패턴 만들기"), svEl("span", {
     "data-testid": prefix + "-cpat-total",
-    className: `shrink-0 px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold ${days.length ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-500"}`
-  }, days.length ? `총 ${days.length}일 순환` : "반복 없음")), svEl("p", {
-    className: "text-[9.5px] text-slate-400 leading-relaxed"
-  }, "근무를 누른 순서대로 패턴이 쌓입니다. 예) ", labelOf("주"), " 3일 + ", labelOf("휴"), " 2일 → 5일마다 같은 근무가 돌아옵니다."), svEl("div", {
+    className: `shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${days.length ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-500"}`
+  }, days.length ? `총 ${days.length}일 순환` : "반복 없음")), editorEl, addRowEl, svEl("p", {
+    className: "text-[10.5px] text-slate-400 leading-relaxed"
+  }, "근무를 누른 순서대로 패턴이 쌓입니다. 예) ", labelOf(codes[0] || "주"), " 3일 + ", labelOf("휴"), " 2일 → 5일마다 같은 근무가 돌아옵니다."), svEl("div", {
     className: "flex flex-wrap gap-1",
     "data-testid": prefix + "-cpat-add"
   }, codes.map(code => {
@@ -5610,7 +5977,7 @@ const AmmkCustomPatternBuilder = p => {
       type: "button",
       onClick: () => push(code),
       "data-testid": prefix + "-cpat-add-" + code,
-      className: `px-2 py-1 rounded-lg text-[11px] font-extrabold ${meta.badgeBg || "bg-slate-700"} ${meta.badgeText || "text-white"} active:opacity-80`
+      className: `px-2.5 py-1.5 rounded-lg text-[11.5px] font-extrabold ${meta.badgeBg || "bg-slate-700"} ${meta.badgeText || "text-white"} active:opacity-80`
     }, "+ " + labelOf(code));
   })), days.length ? svEl("div", {
     className: "flex flex-wrap gap-1",
@@ -5625,20 +5992,20 @@ const AmmkCustomPatternBuilder = p => {
       "data-testid": prefix + "-cpat-chip-" + i,
       className: "inline-flex items-center gap-0.5 pl-1 pr-1.5 py-1 rounded-lg border border-slate-200 bg-slate-50 active:bg-slate-100"
     }, svEl("span", {
-      className: "text-[8.5px] font-extrabold text-slate-400"
+      className: "text-[9.5px] font-extrabold text-slate-400"
     }, i + 1), svEl("span", {
-      className: `px-1 py-0.5 rounded text-[9.5px] font-extrabold ${meta.badgeBg || "bg-slate-700"} ${meta.badgeText || "text-white"}`
+      className: `px-1 py-0.5 rounded text-[10px] font-extrabold ${meta.badgeBg || "bg-slate-700"} ${meta.badgeText || "text-white"}`
     }, labelOf(code)));
   })) : svEl("p", {
     "data-testid": prefix + "-cpat-empty",
-    className: "text-[10px] font-bold text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-2 py-1.5 leading-relaxed"
+    className: "text-[11px] font-bold text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-2 py-1.5 leading-relaxed"
   }, "아직 패턴이 없습니다 — 반복 없이 달력에서 날짜를 눌러 직접 찍는 방식으로 씁니다."), svEl("div", {
     className: "flex gap-1"
   }, smallBtn(prefix + "-cpat-undo", "⌫ 마지막 지우기", () => p.onChange(days.slice(0, -1)), days.length > 0), smallBtn(prefix + "-cpat-reset", "초기화", () => p.onChange([]), days.length > 0), smallBtn(prefix + "-cpat-none", "반복 없음", () => p.onChange([]), true, days.length ? "bg-white border-slate-200 text-slate-600" : "bg-amber-50 border-amber-300 text-amber-700")), summary ? svEl("p", {
     "data-testid": prefix + "-cpat-cycle",
-    className: "text-[9.5px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-lg px-2 py-1"
+    className: "text-[10.5px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-lg px-2 py-1"
   }, days.length, "일 순환 · ", summary) : null, p.hint ? svEl("p", {
-    className: "text-[9px] text-slate-400 leading-relaxed"
+    className: "text-[10px] text-slate-400 leading-relaxed"
   }, "패턴을 다 만들었으면 아래 ", svEl("b", {
     className: "text-slate-600"
   }, "\uC774 \uADFC\uBB34 \uD615\uD0DC\uB85C \uC801\uC6A9"), "\uC744 \uB204\uB974\uBA74 \uB2EC\uB825\u00B7\uC804\uCCB4 \uC870\u00B7\uC54C\uB78C\uC5D0 \uBC18\uC601\uB429\uB2C8\uB2E4.") : null);
@@ -5754,6 +6121,28 @@ const AmmkGroupManager = p => {
     setCalCode(keepCode);
     setCalNth(keepNth);
   };
+  /* ✏️ 근무 종류 직접 만들기 — 타 근무조 패널에서도 그 자리에서 만들고 지운다 */
+  const addType = (label, colorId) => {
+    const code = ammkAddCustomType(label, colorId);
+    if (code && p.onTypesChanged) p.onTypesChanged();
+    return code;
+  };
+  const removeType = code => {
+    ammkRemoveCustomType(code);
+    // 이 조의 패턴에서도 뺀다
+    otherGroups.forEach(g => {
+      if (ammkGroupPresetId(g) === "custom" && (g.pattern || []).indexOf(code) >= 0) {
+        p.onPatch(g.id, {
+          pattern: (g.pattern || []).filter(c => c !== code)
+        });
+      }
+    });
+    if (calCode === code) {
+      setCalCode("");
+      setCalNth(1);
+    }
+    if (p.onTypesChanged) p.onTypesChanged();
+  };
   const submitAdd = () => {
     const name = String(addName || "").trim() || "새 근무조";
     const newId = "G" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -5808,7 +6197,7 @@ const AmmkGroupManager = p => {
     const sched = own ? ammkGroupSchedule(g, plan.days) : null;
     const watching = visibleIds.indexOf(g.id) >= 0;
     // 라벨과 14일 미리보기·달력이 같은 근무표에서 나오도록 오늘 근무로 표기를 만든다
-    const caption = !sched ? "" : plan.profile.weekday ? "요일 기준" : `${ammkBadgeOf(plan.profile, sched.todayCode)} ${sched.todayNth}일째 기준`;
+    const caption = !sched ? "" : plan.profile.weekday ? "요일 기준" : `${ammkLabelOf(plan.profile, sched.todayCode)} ${sched.todayNth}일째 기준`;
     return svEl("div", {
       key: g.id,
       className: "rounded-2xl bg-white border border-slate-200 px-2.5 py-2 space-y-2",
@@ -5908,13 +6297,21 @@ const AmmkGroupManager = p => {
       testPrefix: "ammk-group-" + g.id,
       onChange: nextReverse => patchDirection(g, own, sched, nextReverse)
     }) : null, own === "custom" ? svEl("div", {
-      className: "space-y-1"
+      className: "space-y-2"
     }, svEl("p", {
-      className: "text-[9.5px] text-slate-400 leading-relaxed"
-    }, "근무 이름·색은 위 🧭 근무 형태 설정 > 직접 만들기를 그대로 씁니다. 이 조만의 순서를 쌓아 주세요."), svEl(AmmkCustomPatternBuilder, {
+      className: "text-[10.5px] text-slate-400 leading-relaxed"
+    }, "근무 이름·색·시간은 모든 조가 함께 씁니다 — 여기서 새 근무를 만들면 내 근무·다른 조에도 같이 생깁니다. 이 조만의 순서를 쌓아 주세요."), svEl(AmmkCustomShiftEditor, {
+      testPrefix: "ammk-group-" + g.id + "-editor",
+      types: plan.profile.customTypes || ammkCustomVisibleTypes(),
+      nextColor: AMMK_WORK_COLORS[(plan.profile.customTypes || []).filter(t => !t.rest).length % AMMK_WORK_COLORS.length],
+      onCustom: p.onCustom,
+      onAddType: addType,
+      onRemoveType: removeType
+    }), svEl(AmmkCustomPatternBuilder, {
       profile: plan.profile,
       days: ammkGroupCustomDays(g) || [],
       testPrefix: "ammk-group-" + g.id,
+      withAdd: false,
       onChange: list => patchGroupDays(g, list)
     })) : null, sched ? svEl(AmmkPreviewStrip, {
       preview: sched.preview,
@@ -5992,6 +6389,19 @@ const AmmkShiftPanel = p => {
     setCustomDays(saved);
     if (p.onCustomDays) p.onCustomDays(saved);
   };
+  /* ✏️ 새 근무 종류 추가·지우기 — 화면 전체(달력·알람·전체 조)가 바로 따라온다 */
+  const addType = (label, colorId) => {
+    const code = ammkAddCustomType(label, colorId);
+    if (code && p.onTypesChanged) p.onTypesChanged();
+    return code;
+  };
+  const removeType = code => {
+    ammkRemoveCustomType(code);
+    const left = ammkReadCustomPattern();
+    setCustomDays(left);
+    if (p.onCustomDays) p.onCustomDays(left);
+    if (p.onTypesChanged) p.onTypesChanged();
+  };
   const pickPreset = id => {
     setPreset(id);
     setPIdx(0);
@@ -6026,14 +6436,17 @@ const AmmkShiftPanel = p => {
   }), preset === "custom" ? svEl("div", {
     className: "space-y-2"
   }, svEl(AmmkCustomShiftEditor, {
-    profile: prof,
-    custom: p.custom,
-    onCustom: p.onCustom
+    types: prof.customTypes || ammkCustomVisibleTypes(),
+    nextColor: AMMK_WORK_COLORS[(prof.customTypes || []).filter(t => !t.rest).length % AMMK_WORK_COLORS.length],
+    onCustom: p.onCustom,
+    onAddType: addType,
+    onRemoveType: removeType
   }), svEl(AmmkCustomPatternBuilder, {
     profile: prof,
     days: customDays,
     testPrefix: "ammk",
     hint: true,
+    withAdd: false,
     onChange: changeCustomDays
   })) : svEl(AmmkPatternPicker, {
     profile: prof,
@@ -6056,7 +6469,7 @@ const AmmkShiftPanel = p => {
   }), svEl(AmmkPreviewStrip, {
     preview: plan.preview,
     profile: prof,
-    caption: code ? `${ammkBadgeOf(prof, code)} ${nth}일째 기준` : reverse ? "역순 · 패턴 첫날 기준" : preset === "custom" && customDays.length ? `${customDays.length}일 순환 · 패턴 첫날 기준` : "패턴 첫날 기준"
+    caption: code ? `${ammkLabelOf(prof, code)} ${nth}일째 기준` : reverse ? "역순 · 패턴 첫날 기준" : preset === "custom" && customDays.length ? `${customDays.length}일 순환 · 패턴 첫날 기준` : "패턴 첫날 기준"
   }), svEl("button", {
     type: "button",
     onClick: apply,
@@ -6137,6 +6550,18 @@ const OnboardingScreen = p => {
   }), [preset, pIdx, code, nth, reverse, customDays]);
   const changeCustomDays = list => setCustomDays(ammkWriteCustomPattern(list));
   const changeCustomShift = (code2, patch) => setCustomMeta(Object.assign({}, svUpdateShiftLabel(code2, patch)));
+  /* ✏️ 새 근무 종류 추가·지우기 — 온보딩 1단계에서도 그 자리에서 만든다 */
+  const refreshTypes = () => setCustomMeta(Object.assign({}, ammkReadCustom()));
+  const addType = (label, colorId) => {
+    const code = ammkAddCustomType(label, colorId);
+    refreshTypes();
+    return code;
+  };
+  const removeType = code => {
+    ammkRemoveCustomType(code);
+    setCustomDays(ammkReadCustomPattern());
+    refreshTypes();
+  };
   const groups = plan.groups;
 
   const nameOk = name.trim().length > 0;
@@ -6208,14 +6633,17 @@ const OnboardingScreen = p => {
   }, preset === "custom" ? svEl("div", {
     className: "space-y-2"
   }, svEl(AmmkCustomShiftEditor, {
-    profile: prof,
-    custom: customMeta,
+    types: prof.customTypes || ammkCustomVisibleTypes(),
+    nextColor: AMMK_WORK_COLORS[(prof.customTypes || []).filter(t => !t.rest).length % AMMK_WORK_COLORS.length],
     testPrefix: "onboarding",
-    onCustom: changeCustomShift
+    onCustom: changeCustomShift,
+    onAddType: addType,
+    onRemoveType: removeType
   }), svEl(AmmkCustomPatternBuilder, {
     profile: prof,
     days: customDays,
     testPrefix: "onboarding",
+    withAdd: false,
     onChange: changeCustomDays
   })) : svEl(AmmkPatternPicker, {
     profile: prof,
@@ -9743,7 +10171,8 @@ function App() {
     },
     onCustom: (code, patch) => {
       setShiftCustom(Object.assign({}, svUpdateShiftLabel(code, patch)));
-    }
+    },
+    onTypesChanged: () => setShiftCustom(Object.assign({}, ammkReadCustom()))
   }));
   // 👥 AMMK — 설정 > 같이 보기 · 타 근무조 관리 (승현 님 11-28)
   const ammkGroupManagerEl = svEl(SettingsAccordion, {
@@ -9761,7 +10190,11 @@ function App() {
     onAdd: ammkAddGroup,
     onRemove: ammkRemoveGroup,
     onSetVisible: ammkToggleOtherVisible,
-    visibleIds: visibleOtherGroups
+    visibleIds: visibleOtherGroups,
+    onCustom: (code, patch) => {
+      setShiftCustom(Object.assign({}, svUpdateShiftLabel(code, patch)));
+    },
+    onTypesChanged: () => setShiftCustom(Object.assign({}, ammkReadCustom()))
   }));
   const attendanceCompareEl = /*#__PURE__*/React.createElement(AttendanceComparePanel, {
     statement: salaryStatement,
@@ -9986,7 +10419,7 @@ function App() {
     className: "p-3 rounded-2xl bg-slate-100/90 border border-slate-200 flex flex-col items-center text-center active:scale-98 transition"
   }, /*#__PURE__*/React.createElement("span", {
     className: "px-2.5 py-0.5 rounded-full bg-slate-800 text-white text-xs font-extrabold mb-1.5"
-  }, svShiftLong("야") + " (\uD2B9\uADFC)"), /*#__PURE__*/React.createElement("span", {
+  }, svShiftLong(svFirstNightCode()) + " (\uD2B9\uADFC)"), /*#__PURE__*/React.createElement("span", {
     className: "text-sm font-extrabold text-slate-900"
   }, monthSummary.nightTotal, "\uC77C(", monthSummary.nightOvertime.length, "\uC77C)"), /*#__PURE__*/React.createElement("span", {
     className: "text-[10px] text-slate-500 mt-0.5"
@@ -10021,7 +10454,7 @@ function App() {
     className: "flex items-center justify-between mb-2"
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-bold text-slate-800"
-  }, summaryDetailType === "주" ? svShiftLong(svFirstWorkCode()) + " 특근 해당일" : svShiftLong("야") + " 특근 해당일"), /*#__PURE__*/React.createElement("button", {
+  }, summaryDetailType === "주" ? svShiftLong(svFirstWorkCode()) + " 특근 해당일" : svShiftLong(svFirstNightCode()) + " 특근 해당일"), /*#__PURE__*/React.createElement("button", {
     onClick: () => setSummaryDetailType(null),
     className: "text-xs text-slate-400"
   }, "\uB2EB\uAE30")), (summaryDetailType === "주" ? monthSummary.dayOvertime : monthSummary.nightOvertime).length === 0 ? /*#__PURE__*/React.createElement("p", {
@@ -10421,7 +10854,7 @@ function App() {
       size: 13
     })) : null)))) : null);
   })(), activeTab === "settings" && /*#__PURE__*/React.createElement("div", {
-    className: "p-4 space-y-5"
+    className: "p-4 space-y-5 ammk-settings"
   }, /*#__PURE__*/React.createElement("section", {
     className: "p-4 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-700 text-white space-y-2.5"
   }, /*#__PURE__*/React.createElement("div", {
