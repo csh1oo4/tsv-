@@ -87,7 +87,7 @@ main{flex:1;overflow:auto;padding:0 12px 12px}h3{margin:14px 6px 6px;font-size:1
 .wnote{margin-top:16px;padding:11px 13px;border-radius:13px;background:var(--ac2);color:var(--ac);font-size:12px;line-height:1.5}
 </style></head><body>
 <header><div><h1 id="hd"></h1><small id="sb"></small></div><div class="ring" id="rg"><b></b></div><button class="hbtn" onclick="wgo()" aria-label="위젯 미리보기"><em>🧩</em>위젯</button></header>
-<div class="tabs" id="tb"></div><div class="chips" id="ch"></div><input class="sr" id="sr" placeholder="검색" oninput="V.q=this.value;list()">
+<div class="tabs" id="tb"></div><div class="chips" id="ch"></div><input class="sr" id="sr" placeholder="검색" oninput="V.q=this.value;render()">
 <main id="mn"></main>
 <div class="add"><div id="pv"></div><div><input id="qi" placeholder="예: 내일 오후 3시 회의 !!! #업무 매주" oninput="pv()" onkeydown="if(event.key=='Enter')add()"><button onclick="add()">＋</button></div></div>
 <div id="bk" hidden onclick="V.id=null;sh()"></div><div id="sh" hidden></div><div id="sn" hidden></div>
@@ -176,7 +176,7 @@ function tglCal(){const t=S.T.find(x=>x.id==V.id);if(!t)return;t.cal=t.cal?0:1;i
 function cmv(d){const y=+V.cm.slice(0,4),m=+V.cm.slice(5,7),x=new Date(y,m-1+d,1);V.cm=x.getFullYear()+'-'+pad(x.getMonth()+1);render()}
 function calView(){const now=new Date();if(!V.cm)V.cm=now.getFullYear()+'-'+pad(now.getMonth()+1);if(!V.cd)V.cd=TD();
 const y=+V.cm.slice(0,4),m=+V.cm.slice(5,7),dim=new Date(y,m,0).getDate(),st=new Date(y,m-1,1).getDay();
-const all=S.T.filter(t=>t.cal&&t.d),by={};all.forEach(t=>{(by[t.d]=by[t.d]||[]).push(t)});
+const all=S.T.filter(t=>t.cal&&t.d&&(!V.q||(t.t+t.n).includes(V.q))),by={};all.forEach(t=>{(by[t.d]=by[t.d]||[]).push(t)});
 let cells='';for(let i=0;i<st;i++)cells+='<div class="cd out"></div>';
 for(let d=1;d<=dim;d++){const k=key(new Date(y,m-1,d)),its=by[k]||[];
 cells+=`<div class="cd${k==TD()?' td':''}${k==V.cd?' sel':''}${its.length?' has':''}" onclick="V.cd='${k}';render()"><b>${d}</b>${its.length?'<i></i>':''}</div>`}
