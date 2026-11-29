@@ -57,9 +57,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // Firebase·Open-Meteo 등은 그대로 통과
 
-  // 미리보기(/preview/)·AMMK 달력(/ammk-preview/)은 이 SW가 가로채지 않는다
+  // 미리보기(/preview/)·AMMK 달력(/ammk-preview/)·할 일 미리보기(/todo-preview/)는 이 SW가 가로채지 않는다
   // — 각 페이지는 자기 폴더의 SW(scope ./preview/, ./ammk-preview/)를 쓴다
-  if (url.pathname.includes("/preview/") || url.pathname.includes("/ammk-preview/")) return;
+  if (url.pathname.includes("/preview/") || url.pathname.includes("/ammk-preview/") || url.pathname.includes("/todo-preview/")) return;
 
   // 화면(문서) 요청은 항상 index.html 하나로 수렴 (해시 라우팅 앱)
   if (request.mode === "navigate") {
