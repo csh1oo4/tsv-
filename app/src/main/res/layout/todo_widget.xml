@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tw_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg"
+    android:padding="14dp">
+
+    <TextView
+        android:id="@+id/tw_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="📋 할 일"
+        android:textColor="#1A1D29"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <TextView
+        android:id="@+id/tw_empty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="오늘 할 일이 없어요"
+        android:textColor="#8B90A3"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <TextView android:id="@+id/tw_r1" style="@style/WidgetRow" />
+    <TextView android:id="@+id/tw_r2" style="@style/WidgetRow" />
+    <TextView android:id="@+id/tw_r3" style="@style/WidgetRow" />
+    <TextView android:id="@+id/tw_r4" style="@style/WidgetRow" />
+    <TextView android:id="@+id/tw_r5" style="@style/WidgetRow" />
+    <TextView android:id="@+id/tw_r6" style="@style/WidgetRow" />
+</LinearLayout>
