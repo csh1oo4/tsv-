@@ -309,7 +309,8 @@ h3.od,.od{color:var(--p3)}
 /* ── 메모 ── */
 .mcard{display:flex;flex-direction:column;gap:6px;background:var(--cd);backdrop-filter:var(--cd-blur);-webkit-backdrop-filter:var(--cd-blur);border:1px solid var(--cd-bd);border-radius:18px;padding:12px 14px;margin-bottom:9px;box-shadow:var(--cd-sh)}
 .mcard.pn{box-shadow:var(--cd-sh),inset 3px 0 0 var(--ac)}
-.mt{flex:1;border:0;background:none;outline:0;resize:none;line-height:1.55;min-width:0;font-size:14.5px;user-select:text;-webkit-user-select:text;color:var(--tx)}
+.mt{flex:1;border:0;background:none;outline:0;resize:none;line-height:1.55;min-width:0;font-size:14.5px;user-select:text;-webkit-user-select:text;color:var(--tx);touch-action:pan-y}
+.mcard,.r{touch-action:pan-y}
 .ma{display:flex;align-items:center;gap:4px;flex:none;padding-top:1px}
 .ma button{font-size:11.5px;color:var(--sub);padding:4px 8px;border-radius:8px;background:var(--ac2);line-height:1;white-space:nowrap}
 .em2{color:var(--sub);font-size:13px;padding:4px 8px 8px}
@@ -724,7 +725,7 @@ function list(){
     if(g!=last){if(g)h+=`<h3 class="${k=='o'?'od':''}">${g}</h3>`;last=g}
     h+=row(t);
   }
-  $('#mn').innerHTML=h||`<div class="em">${V.v=='done'?'완료한 일이 아직 없어요':'모두 끝냈어요 🎉<br>아래에서 새 할 일을 추가해 보세요'}</div>`;
+  $('#mn').innerHTML=h+(a.length?'':`<div class="em">${V.v=='done'?'완료한 일이 아직 없어요':V.q?'검색 결과가 없어요':S.T.filter(t=>t.x).length?'모두 끝냈어요 🎉<br>아래에서 새 할 일을 추가해 보세요':'아직 할 일이 없어요<br>아래에서 첫 할 일을 추가해 보세요'}</div>`);
   if(V.v=='done'&&a.length)$('#mn').innerHTML+='<button class="x" style="width:100%" onclick="mut(()=>S.T=S.T.filter(t=>!t.x),`완료 항목을 비웠어요`)">완료 항목 비우기</button>';
 }
 function render(){
@@ -782,26 +783,46 @@ function memoBtn(){switchScreenSlide(V.v!='memo')}
 
 (function initSwipe(){
   const mn=$('#mn'),badge=$('#swp-badge');
-  let sx=0,sy=0,st=0,dx=0,lock='',active=false;
-  const blocked=()=>!$('#sh').hidden||!$('#wg').hidden||!$('#cfg').hidden||!$('#pop').hidden||!$('#lb').hidden;
+  let sx=0,sy=0,st=0,dx=0,lock='',active=false,field=null;
+  const blocked=()=>!$('#sh').hidden||!$('#wg').hidden||!$('#cfg').hidden||!$('#pop').hidden||!$('#lb').hidden||!!($('#side-menu')&&!$('#side-menu').hidden)||!!($('#wbk')&&!$('#wbk').hidden);
+  /* 스와이프를 시작하면 안 되는 곳: 하단 입력 독·검색창·배너/토스트·오버레이·시트, 그리고 버튼·링크 같은 조작 요소 */
+  const skip=el=>{
+    if(!el||!el.closest)return false;
+    if(el.closest('.add,#sw,#bn,#sn,#side-menu,#menu-backdrop,#pop,#pbk,#bk,#sh,#lb,#wg,#wbk,#cfg,#cbk,#swp-badge'))return true;
+    return !!el.closest('button,a,label,summary,.dd,.ib,.ck,.pi,.menu-item,select');
+  };
   const resetMn=()=>{
     badge.classList.remove('show');
     mn.style.transition='transform .2s cubic-bezier(.22,1,.36,1),opacity .2s ease';
     mn.style.transform='translateX(0)';
     mn.style.opacity='1';
   };
-  const onStart=(cx,cy,target)=>{
-    if(blocked())return;
-    if(target&&target.closest('textarea,input,select'))return;
-    sx=cx;sy=cy;st=Date.now();dx=0;lock='';active=true;
+  const onStart=(cx,cy,target,touch)=>{
+    field=null;active=false;lock='';
+    if(blocked()||skip(target))return;
+    /* 메모칸·입력창 위에서 시작해도 스와이프 후보로 잡는다(탭이면 그대로 포커스·입력) */
+    const f=target&&target.closest?target.closest('textarea,input'):null;
+    if(f){
+      /* 마우스로 입력창의 글자를 드래그 선택하는 동작은 건드리지 않는다 */
+      if(touch===false)return;
+      /* 이미 편집 중인 입력창에서 글자를 블록 지정해 둔 상태면 건드리지 않는다 */
+      if(document.activeElement===f){try{if(f.selectionStart!==f.selectionEnd)return}catch(e){}}
+      field=f;
+    }
+    sx=cx;sy=cy;st=Date.now();dx=0;active=true;
     mn.style.transition='none';
   };
   const onMove=(cx,cy,ev)=>{
     if(!active)return;
     dx=cx-sx;const dy=cy-sy;
     if(!lock){
-      if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){lock='v';active=false;return}
-      if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.3){lock='h';dragged=true}
+      if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){lock='v';active=false;field=null;return}
+      if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.3){
+        /* 입력창을 길게 눌러 글자를 선택하려던 동작은 화면 전환으로 가져가지 않는다 */
+        if(field&&Date.now()-st>420){active=false;field=null;return}
+        lock='h';dragged=true;
+        if(field){try{if(field.selectionStart!==field.selectionEnd)f.setSelectionRange(f.selectionStart,f.selectionStart)}catch(e){}field.blur();field=null}
+      }
       else return;
     }
     if(lock==='h'){
@@ -820,6 +841,7 @@ function memoBtn(){switchScreenSlide(V.v!='memo')}
     }
   };
   const onEnd=()=>{
+    field=null;
     if(!active){badge.classList.remove('show');return}
     active=false;
     badge.classList.remove('show');
@@ -835,11 +857,12 @@ function memoBtn(){switchScreenSlide(V.v!='memo')}
     }
     setTimeout(()=>{dragged=false},60);
   };
-  mn.addEventListener('touchstart',e=>{if(e.touches.length===1)onStart(e.touches[0].clientX,e.touches[0].clientY,e.target)},{passive:true});
-  mn.addEventListener('touchmove',e=>{if(e.touches.length===1)onMove(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
-  mn.addEventListener('touchend',onEnd,{passive:true});
-  mn.addEventListener('touchcancel',onEnd,{passive:true});
-  mn.addEventListener('mousedown',e=>{if(e.button===0)onStart(e.clientX,e.clientY,e.target)});
+  /* 목록(#mn)뿐 아니라 본문 어디를 터치해도(메모칸·카드·하단 빈 여백) 전환이 먹도록 document에서 잡는다 */
+  document.addEventListener('touchstart',e=>{if(e.touches.length===1)onStart(e.touches[0].clientX,e.touches[0].clientY,e.target,true)},{passive:true,capture:true});
+  document.addEventListener('touchmove',e=>{if(e.touches.length===1)onMove(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false,capture:true});
+  document.addEventListener('touchend',onEnd,{passive:true,capture:true});
+  document.addEventListener('touchcancel',onEnd,{passive:true,capture:true});
+  document.addEventListener('mousedown',e=>{if(e.button===0)onStart(e.clientX,e.clientY,e.target,false)});
   window.addEventListener('mousemove',e=>{if(active)onMove(e.clientX,e.clientY,e)});
   window.addEventListener('mouseup',()=>{if(active)onEnd()});
 })();
@@ -1005,7 +1028,7 @@ function lbHide(){const b=$('#lb');b.hidden=true;b.innerHTML=''}
 /* ══ 확장 5: 설정 ══ */
 const SK='td1_sort',SORTS=[['default','기본값 (마감일+우선순위)'],['due','마감일 빠른순'],['prio','우선순위 높은순'],['new','최신 등록순'],['name','이름순(가나다)']];
 let SO='default';try{const sv=localStorage.getItem(SK);if(SORTS.some(x=>x[0]==sv))SO=sv}catch(e){}
-const WEB_URL='https://csh1oo4.github.io/tsv-/todo-preview/',APK_URL='https://github.com/csh1oo4/tsv-/releases/tag/todo-v1.0.1',APP_VER=(()=>{try{const v=window.AndroidBridge&&window.AndroidBridge.getAppVersion&&window.AndroidBridge.getAppVersion();if(v&&/^\d+\.\d+/.test(String(v)))return String(v)}catch(e){}return '1.0.1'})();
+const WEB_URL='https://csh1oo4.github.io/tsv-/todo-preview/',APK_URL='https://github.com/csh1oo4/tsv-/releases/tag/todo-v1.0.2',APP_VER=(()=>{try{const v=window.AndroidBridge&&window.AndroidBridge.getAppVersion&&window.AndroidBridge.getAppVersion();if(v&&/^\d+\.\d+/.test(String(v)))return String(v)}catch(e){}return '1.0.2'})();
 const REL_API='https://api.github.com/repos/csh1oo4/tsv-/releases?per_page=20';
 let UCTXT='';
 const vnum=v=>String(v||'').replace(/^todo-v/i,'').replace(/^v/i,'').split('.').map(x=>parseInt(x,10)||0);
