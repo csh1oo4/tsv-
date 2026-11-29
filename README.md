@@ -1,10 +1,19 @@
 # 할 일 · 메모 (todo-android)
 
-`com.choi.todomemo` · versionCode 2 · versionName 1.0.1
+`com.choi.todomemo` · versionCode 3 · versionName 1.0.2
 
 웹 프리뷰(`https://csh1oo4.github.io/tsv-/todo-preview/`)의 `index.html`을 **바이트 그대로**
 `app/src/main/assets/index.html`에 넣고, 안드로이드 WebView로 감싼 앱입니다. 웹과 앱이 같은 파일을
 쓰므로 기능이 갈라지지 않습니다.
+
+## v1.0.2 (2026-11-29)
+
+- 할일↔메모 **전 영역 스와이프**: 리스너를 `#mn` 목록에서 `document` 캡처 단계로 넓혀 메모칸·카드·하단 빈 여백
+  어디를 밀어도 화면이 넘어갑니다. 버튼·링크·시트·오버레이·하단 입력 독에서는 시작하지 않습니다.
+- 메모칸 위에서도 전환되지만 **짧게 누르면 커서·키보드가 그대로** 살아 있고, 420ms 넘게 누른 뒤 끌면
+  글자 선택이 유지됩니다(마우스 드래그 선택도 화면 전환 없음).
+- 검색 결과 없음 / 할 일이 하나도 없을 때 안내 문구를 구분했습니다.
+- `APK_URL`·폴백 버전을 1.0.2로 동기화했습니다.
 
 ## v1.0.1 (2026-11-29)
 
