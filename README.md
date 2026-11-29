@@ -45,3 +45,15 @@
 서명: `apksigner verify --print-certs` → SHA-256
 `ff64a1f317e3bae094dd19538b7776368094eba11113dc087117af40c08c4372` (CN=Todo Memo).
 같은 키로 계속 빌드하므로 새 버전은 기존 앱 위에 덮어쓰기 설치됩니다.
+
+## 이 작업 공간에서 빌드한 방법
+
+    JDK 17   /workspace/toolchain/jdk-17.0.21.1+2
+    SDK      /workspace/toolchain/sdk  (platforms;android-34, build-tools;34.0.0)
+    Gradle   /workspace/toolchain/gradle-8.7/bin/gradle
+
+    JAVA_HOME=/workspace/toolchain/jdk-17.0.21.1+2 \
+    ANDROID_HOME=/workspace/toolchain/sdk \
+    /workspace/toolchain/gradle-8.7/bin/gradle assembleDebug
+
+결과: `app/build/outputs/apk/debug/app-debug.apk` → `downloads/TodoMemo-v1.0.0.apk`
