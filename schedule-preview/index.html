@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TSV 근무표</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafd;
+      --border: #dfe7f3;
+      --text: #0f172a;
+      --text-muted: #5b6b84;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --accent-text: #1d4ed8;
+      --header-grad: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 55%, #60a5fa 100%);
+      --break-bg: #d1fae5;
+      --break-solid: #10b981;
+      --break-border: #34d399;
+      --break-text: #065f46;
+      --work-view-bg: #f4f7fc;
+      --work-view-text: #334155;
+      --team-a-bg: #eef5ff;
+      --team-a-border: #bfd8fe;
+      --team-a-text: #1e40af;
+      --team-b-bg: #ecfeff;
+      --team-b-border: #a5f3fc;
+      --team-b-text: #0e7490;
+      --team-c-bg: #f5f3ff;
+      --team-c-border: #ddd6fe;
+      --team-c-text: #5b21b6;
+      --team-d-bg: #fff1f2;
+      --team-d-border: #fecdd3;
+      --team-d-text: #9f1239;
+      --team-e-bg: #f1f5f9;
+      --team-e-border: #cbd5e1;
+      --team-e-text: #334155;
+      --down-bg: #fef3c7;
+      --down-border: #fbbf24;
+      --down-solid: #f59e0b;
+      --down-text: #92400e;
+      --down-soft: #fffbeb;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --trad-gold: #d97706;
+    }
+
+    /* Bright, high-readability Night theme (Soft Lavender / Violet) */
+    body.night {
+      --bg: #f3f0ff;
+      --surface: #ffffff;
+      --surface-2: #f8f6ff;
+      --border: #e4ddfb;
+      --text: #1e1b4b;
+      --text-muted: #5b5480;
+      --accent: #7c3aed;
+      --accent-soft: #ede9fe;
+      --accent-text: #6d28d9;
+      --header-grad: linear-gradient(135deg, #6d28d9 0%, #7c3aed 55%, #a78bfa 100%);
+      --break-bg: #d1fae5;
+      --break-solid: #10b981;
+      --break-border: #34d399;
+      --break-text: #065f46;
+      --work-view-bg: #f7f5ff;
+      --work-view-text: #3b3363;
+      --team-a-bg: #f3f0ff;
+      --team-a-border: #d8ccfe;
+      --team-a-text: #5b21b6;
+      --team-b-bg: #fdf2f8;
+      --team-b-border: #fbcfe8;
+      --team-b-text: #9d174d;
+      --team-c-bg: #eef2ff;
+      --team-c-border: #c7d2fe;
+      --team-c-text: #3730a3;
+      --team-d-bg: #ecfeff;
+      --team-d-border: #a5f3fc;
+      --team-d-text: #0e7490;
+      --team-e-bg: #f1f5f9;
+      --team-e-border: #cbd5e1;
+      --team-e-text: #334155;
+      --down-bg: #fef3c7;
+      --down-border: #fbbf24;
+      --down-solid: #f59e0b;
+      --down-text: #92400e;
+      --down-soft: #fffbeb;
+      --shadow: 0 8px 24px rgba(91, 33, 182, 0.08);
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --trad-gold: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      padding-bottom: 94px;
+      position: relative;
+    }
+
+    body.view-mode::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%2364748b' stroke-opacity='0.07' stroke-width='1'%3E%3Cpath d='M48 0 L96 48 L48 96 L0 48 Z'/%3E%3Ccircle cx='48' cy='48' r='18'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .app-shell {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .top-header {
+      background: var(--header-grad);
+      color: #ffffff;
+      border-radius: 26px;
+      padding: 18px 18px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-trad-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.06;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.2'%3E%3Ccircle cx='60' cy='60' r='26'/%3E%3Cpath d='M0 60 Q30 30 60 60 T120 60'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .header-wave {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 18px;
+      pointer-events: none;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+      flex-wrap: nowrap;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .icon-btn:active {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .current-title-bar {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 2;
+    }
+
+    .schedule-pill {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-lock-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .status-edit-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .status-down-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fbbf24;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #78350f;
+      white-space: nowrap;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      opacity: 0.94;
+      white-space: nowrap;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 13px;
+      transition: background 0.25s, border-color 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.view-mode .card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 28px;
+      right: 28px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--trad-gold), transparent);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .trad-ornament {
+      color: var(--trad-gold);
+      font-size: 12px;
+      margin-right: 4px;
+    }
+
+    /* Controls Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .seg-group {
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+    }
+
+    .seg-btn.seg-break.active {
+      background: var(--break-solid);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.24);
+    }
+
+    .seg-btn.seg-down.active {
+      background: var(--down-solid);
+      color: #422006;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.26);
+    }
+
+    .input-box {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 12px;
+      outline: none;
+    }
+
+    .input-box:focus {
+      border-color: var(--accent);
+    }
+
+    .team-count-hint {
+      margin-top: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Team Inputs & Summary */
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .teams-grid.two-cols {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .teams-grid.multi {
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+
+    @media (max-width: 520px) {
+      .teams-grid,
+      .teams-grid.two-cols,
+      .teams-grid.multi {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 330px) {
+      .teams-grid,
+      .teams-grid.two-cols,
+      .teams-grid.multi {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .team-card {
+      border-radius: 18px;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      min-width: 0;
+    }
+
+    .team-card.team-a { border-color: var(--team-a-border); background: var(--team-a-bg); }
+    .team-card.team-b { border-color: var(--team-b-border); background: var(--team-b-bg); }
+    .team-card.team-c { border-color: var(--team-c-border); background: var(--team-c-bg); }
+    .team-card.team-d { border-color: var(--team-d-border); background: var(--team-d-bg); }
+    .team-card.team-e { border-color: var(--team-e-border); background: var(--team-e-bg); }
+
+    .team-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+
+    .team-tag {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .team-a .team-tag { color: var(--team-a-text); }
+    .team-b .team-tag { color: var(--team-b-text); }
+    .team-c .team-tag { color: var(--team-c-text); }
+    .team-d .team-tag { color: var(--team-d-text); }
+    .team-e .team-tag { color: var(--team-e-text); }
+
+    .team-member-display {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 7px;
+      word-break: keep-all;
+    }
+
+    .team-member-display.empty {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .team-name-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 9px;
+      border-radius: 10px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    .team-name-input:focus {
+      border-color: var(--accent);
+    }
+
+    .team-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .stat-work {
+      color: var(--text-muted);
+      flex: 1 0 100%;
+      white-space: nowrap;
+    }
+
+    .stat-break {
+      color: var(--break-text);
+      background: var(--break-bg);
+      border: 1px solid var(--break-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .stat-down {
+      color: var(--down-text);
+      background: var(--down-bg);
+      border: 1px solid var(--down-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .break-ranges-wrap {
+      margin-top: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .break-chip {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--break-text);
+      background: var(--surface);
+      border: 1px solid var(--break-border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .down-chip {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--down-text);
+      background: var(--surface);
+      border: 1px solid var(--down-border);
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-variant-numeric: tabular-nums;
+      max-width: 100%;
+      white-space: normal;
+      word-break: keep-all;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Quick Hint */
+    .hint-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mini-btn:active {
+      opacity: 0.75;
+    }
+
+    /* Brush selector (edit mode) */
+    .brush-bar {
+      margin-bottom: 10px;
+    }
+
+    .brush-bar .brush-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .brush-bar .seg-btn {
+      font-size: 12.5px;
+      padding: 8px 4px;
+    }
+
+    /* Edit Timetable */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    table.timetable {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    table.timetable th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    table.timetable th.time-col {
+      width: 96px;
+      color: var(--text-muted);
+    }
+
+    table.timetable td {
+      border-bottom: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      padding: 4px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    table.timetable tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.timetable td.time-cell {
+      border-left: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 8px 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slot-btn {
+      width: 100%;
+      min-height: 38px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.08s ease, background 0.15s ease;
+      user-select: none;
+      padding: 0 2px;
+      overflow: hidden;
+    }
+
+    .slot-btn:active {
+      transform: scale(0.97);
+    }
+
+    .slot-btn.work.team-a { background: var(--team-a-bg); border-color: var(--team-a-border); color: var(--team-a-text); }
+    .slot-btn.work.team-b { background: var(--team-b-bg); border-color: var(--team-b-border); color: var(--team-b-text); }
+    .slot-btn.work.team-c { background: var(--team-c-bg); border-color: var(--team-c-border); color: var(--team-c-text); }
+    .slot-btn.work.team-d { background: var(--team-d-bg); border-color: var(--team-d-border); color: var(--team-d-text); }
+    .slot-btn.work.team-e { background: var(--team-e-bg); border-color: var(--team-e-border); color: var(--team-e-text); }
+
+    .slot-btn.break {
+      background: var(--break-bg);
+      border: 1.5px dashed var(--break-border);
+      color: var(--break-text);
+    }
+
+    .slot-btn.down {
+      background: var(--down-bg);
+      border: 1.5px solid var(--down-border);
+      color: var(--down-text);
+    }
+
+    .slot-btn.has-memo::after {
+      content: '•';
+      font-size: 14px;
+      line-height: 1;
+      color: var(--down-solid);
+      margin-left: 1px;
+    }
+
+    /* Compact table for 4~5 teams (390px) */
+    table.timetable.compact th {
+      font-size: 11px;
+      padding: 8px 2px;
+    }
+
+    table.timetable.compact th.time-col,
+    table.timetable.compact td.time-cell {
+      width: 52px;
+    }
+
+    table.timetable.compact td {
+      padding: 3px 2px;
+    }
+
+    table.timetable.compact td.time-cell {
+      font-size: 10px;
+      padding: 6px 1px;
+      letter-spacing: -0.02em;
+    }
+
+    table.timetable.compact .slot-btn {
+      font-size: 10.5px;
+      min-height: 34px;
+      border-radius: 9px;
+      gap: 0;
+      letter-spacing: -0.03em;
+    }
+
+    /* View-only timetable */
+    .view-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .dot-box {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .dot-work { background: var(--work-view-bg); border: 1px solid var(--border); }
+    .dot-break { background: var(--break-solid); }
+    .dot-down { background: var(--down-solid); }
+
+    table.view-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 5px 5px;
+      table-layout: fixed;
+      padding: 4px;
+    }
+
+    table.view-table th {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 6px 6px;
+      text-align: center;
+    }
+
+    table.view-table th.time-col {
+      width: 92px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    table.view-table td {
+      padding: 0;
+      height: 36px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    table.view-table td.time-cell {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      padding: 0 2px;
+    }
+
+    table.view-table td.view-td-work {
+      background: var(--work-view-bg);
+      color: var(--work-view-text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    table.view-table td.view-td-break {
+      background: var(--break-bg);
+      color: var(--break-text);
+      border: 1.5px solid var(--break-border);
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.14);
+    }
+
+    table.view-table td.view-td-down {
+      background: var(--down-bg);
+      color: var(--down-text);
+      border: 1.5px solid var(--down-border);
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.18);
+    }
+
+    .vt-in {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      line-height: 1.12;
+    }
+
+    .vt-ico { font-size: 12px; }
+    .vt-txt { font-size: 11px; font-weight: 800; }
+    .vt-dur { font-size: 9.5px; font-weight: 700; opacity: 0.82; }
+
+    table.view-table.compact th {
+      font-size: 11.5px;
+      padding: 6px 2px;
+    }
+
+    table.view-table.compact th.time-col {
+      width: 50px;
+      font-size: 10.5px;
+    }
+
+    table.view-table.compact {
+      border-spacing: 4px 4px;
+      padding: 3px;
+    }
+
+    table.view-table.compact td {
+      height: 32px;
+    }
+
+    table.view-table.compact td.time-cell {
+      font-size: 9.5px;
+      letter-spacing: -0.03em;
+    }
+
+    table.view-table.compact td.view-td-work {
+      font-size: 10.5px;
+      border-radius: 9px;
+      letter-spacing: -0.03em;
+    }
+
+    table.view-table.compact td.view-td-break,
+    table.view-table.compact td.view-td-down {
+      border-radius: 10px;
+    }
+
+    table.view-table.compact .vt-ico { font-size: 11px; }
+    table.view-table.compact .vt-txt { font-size: 10px; letter-spacing: -0.03em; }
+    table.view-table.compact .vt-dur { font-size: 8.5px; }
+
+    /* Downtime summary (view) */
+    .down-summary {
+      margin-bottom: 12px;
+      border: 1px solid var(--down-border);
+      background: var(--down-soft);
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+
+    .down-summary-head {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--down-text);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .down-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 12px;
+      padding: 5px 0;
+      border-top: 1px dashed rgba(146, 64, 14, 0.25);
+      flex-wrap: wrap;
+    }
+
+    .down-row:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .down-team {
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--down-border);
+      color: var(--down-text);
+      flex-shrink: 0;
+    }
+
+    .down-time {
+      font-weight: 800;
+      color: var(--down-text);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .down-text {
+      color: var(--text);
+      font-weight: 600;
+      flex: 1;
+      min-width: 80px;
+      word-break: keep-all;
+    }
+
+    .down-text.empty {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Downtime memo editor (edit) */
+    .down-memo-section {
+      margin-bottom: 12px;
+      border: 1px solid var(--down-border);
+      background: var(--down-soft);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .down-memo-section .section-label {
+      color: var(--down-text);
+      margin-bottom: 8px;
+    }
+
+    .memo-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+
+    .memo-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .memo-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .memo-head .down-team {
+      background: var(--down-bg);
+    }
+
+    .memo-time {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--down-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .memo-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .memo-input:focus {
+      border-color: var(--down-solid);
+      background: var(--surface);
+    }
+
+    .memo-empty-hint {
+      font-size: 12px;
+      color: var(--down-text);
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    /* Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: center;
+      z-index: 40;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .bottom-inner {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary, .btn-secondary {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .saved-item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .saved-item.active-item {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .saved-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .saved-name {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 3px;
+      word-break: keep-all;
+    }
+
+    .saved-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .saved-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-sm.del {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: transparent;
+    }
+
+    .share-box {
+      width: 100%;
+      min-height: 78px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      padding: 10px;
+      border-radius: 12px;
+      resize: vertical;
+      margin-bottom: 8px;
+    }
+
+    .share-section {
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .share-section:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .share-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 90;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      max-width: calc(100% - 28px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-trad-bg"></div>
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="brand-title">
+            <span id="shiftEmoji">☀️</span>
+            <span>TSV 근무표</span>
+          </div>
+          <span class="brand-badge" id="modeBadge">주간</span>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" onclick="openSavedModal()">📂 목록(<span id="savedCount">0</span>)</button>
+          <button class="icon-btn" onclick="openShareModal()">🔗 공유</button>
+        </div>
+      </div>
+      <div class="current-title-bar">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <div class="schedule-pill" id="headerTitlePill">주간 · 평일 근무표</div>
+          <span id="editStateBadge" class="status-edit-badge">✏️ 편집 중</span>
+          <span id="downBadge" class="status-down-badge hidden">🛠 설비 비가동 0건</span>
+        </div>
+        <div class="header-sub" id="timeRangeLabel">07:00 ~ 18:00 · 3개조 · 30분 단위</div>
+      </div>
+      <svg class="header-wave" viewBox="0 0 1200 40" preserveAspectRatio="none">
+        <path d="M0,25 C300,45 450,5 750,25 C950,38 1100,12 1200,22 L1200,40 L0,40 Z" fill="rgba(255,255,255,0.16)"/>
+      </svg>
+    </header>
+
+    <!-- Settings Card (Visible ONLY in Edit Mode) -->
+    <section class="card" id="settingsCard">
+      <div class="section-label">
+        <span><span class="trad-ornament">❖</span>근무 설정</span>
+        <span>총 11시간 (22구간)</span>
+      </div>
+      <div class="controls-grid">
+        <div>
+          <div class="section-label" style="margin-bottom:5px;">근무 시간대</div>
+          <div class="seg-group">
+            <button class="seg-btn active" id="btnDay" onclick="setShift('day')">☀️ 주간 (07~18시)</button>
+            <button class="seg-btn" id="btnNight" onclick="setShift('night')">🌙 야간 (19~06시)</button>
+          </div>
+        </div>
+        <div>
+          <div class="section-label" style="margin-bottom:5px;">근무일 구분</div>
+          <div class="seg-group">
+            <button class="seg-btn active" id="btnWeekday" onclick="setDayType('평일')">평일</button>
+            <button class="seg-btn" id="btnWeekend" onclick="setDayType('주말')">주말</button>
+            <button class="seg-btn" id="btnSunday" onclick="setDayType('일요일')">일요일</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-grid" style="margin-top:10px;">
+        <div>
+          <div class="section-label" style="margin-bottom:5px;">운영 근무조</div>
+          <div class="seg-group">
+            <button class="seg-btn" id="btn2Teams" onclick="setTeamCount(2)">2개조</button>
+            <button class="seg-btn active" id="btn3Teams" onclick="setTeamCount(3)">3개조</button>
+            <button class="seg-btn" id="btn4Teams" onclick="setTeamCount(4)">4개조</button>
+            <button class="seg-btn" id="btn5Teams" onclick="setTeamCount(5)">5개조</button>
+          </div>
+          <div class="team-count-hint" id="teamCountHint">A · B · C 조</div>
+        </div>
+        <div>
+          <div class="section-label" style="margin-bottom:5px;">제목 메모 (선택)</div>
+          <input class="input-box" id="customNoteInput" type="text" placeholder="예: 11월 4주차 / 1라인" oninput="updateNote(this.value)" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Teams & Break Totals -->
+    <section class="card">
+      <div class="section-label">
+        <span><span class="trad-ornament">❖</span>조별 근무자 · 근무/휴식/비가동</span>
+        <span>30분 단위 자동 합산</span>
+      </div>
+      <div class="teams-grid" id="teamsGrid">
+        <div class="team-card team-a" id="teamCardA">
+          <div class="team-head">
+            <span class="team-tag">A조</span>
+          </div>
+          <input class="team-name-input" id="nameA" type="text" placeholder="A조 근무자 이름" oninput="updateMember('A', this.value)" />
+          <div class="team-member-display hidden" id="viewNameA"></div>
+          <div class="team-stats">
+            <span class="stat-work" id="workA">근무 11시간</span>
+            <span class="stat-break" id="breakA">휴식 0분</span>
+            <span class="stat-down hidden" id="downA">🛠 0분</span>
+          </div>
+          <div class="break-ranges-wrap hidden" id="rangesA"></div>
+        </div>
+
+        <div class="team-card team-b" id="teamCardB">
+          <div class="team-head">
+            <span class="team-tag">B조</span>
+          </div>
+          <input class="team-name-input" id="nameB" type="text" placeholder="B조 근무자 이름" oninput="updateMember('B', this.value)" />
+          <div class="team-member-display hidden" id="viewNameB"></div>
+          <div class="team-stats">
+            <span class="stat-work" id="workB">근무 11시간</span>
+            <span class="stat-break" id="breakB">휴식 0분</span>
+            <span class="stat-down hidden" id="downB">🛠 0분</span>
+          </div>
+          <div class="break-ranges-wrap hidden" id="rangesB"></div>
+        </div>
+
+        <div class="team-card team-c" id="teamCardC">
+          <div class="team-head">
+            <span class="team-tag">C조</span>
+          </div>
+          <input class="team-name-input" id="nameC" type="text" placeholder="C조 근무자 이름" oninput="updateMember('C', this.value)" />
+          <div class="team-member-display hidden" id="viewNameC"></div>
+          <div class="team-stats">
+            <span class="stat-work" id="workC">근무 11시간</span>
+            <span class="stat-break" id="breakC">휴식 0분</span>
+            <span class="stat-down hidden" id="downC">🛠 0분</span>
+          </div>
+          <div class="break-ranges-wrap hidden" id="rangesC"></div>
+        </div>
+
+        <div class="team-card team-d hidden" id="teamCardD">
+          <div class="team-head">
+            <span class="team-tag">D조</span>
+          </div>
+          <input class="team-name-input" id="nameD" type="text" placeholder="D조 근무자 이름" oninput="updateMember('D', this.value)" />
+          <div class="team-member-display hidden" id="viewNameD"></div>
+          <div class="team-stats">
+            <span class="stat-work" id="workD">근무 11시간</span>
+            <span class="stat-break" id="breakD">휴식 0분</span>
+            <span class="stat-down hidden" id="downD">🛠 0분</span>
+          </div>
+          <div class="break-ranges-wrap hidden" id="rangesD"></div>
+        </div>
+
+        <div class="team-card team-e hidden" id="teamCardE">
+          <div class="team-head">
+            <span class="team-tag">E조</span>
+          </div>
+          <input class="team-name-input" id="nameE" type="text" placeholder="E조 근무자 이름" oninput="updateMember('E', this.value)" />
+          <div class="team-member-display hidden" id="viewNameE"></div>
+          <div class="team-stats">
+            <span class="stat-work" id="workE">근무 11시간</span>
+            <span class="stat-break" id="breakE">휴식 0분</span>
+            <span class="stat-down hidden" id="downE">🛠 0분</span>
+          </div>
+          <div class="break-ranges-wrap hidden" id="rangesE"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timetable Card -->
+    <section class="card">
+      <div class="hint-bar" id="editHintBar">
+        <span>칸을 누르면 <strong>아래에서 고른 상태</strong>로 바뀝니다</span>
+        <button class="mini-btn" onclick="resetAllToWork()">전체 근무로 초기화</button>
+      </div>
+
+      <div class="brush-bar hidden" id="brushBar">
+        <span class="brush-label">찍을 상태 고르기</span>
+        <div class="seg-group">
+          <button class="seg-btn active" id="brushWork" onclick="setBrush('work')">근무</button>
+          <button class="seg-btn seg-break" id="brushBreak" onclick="setBrush('break')">☕ 휴식</button>
+          <button class="seg-btn seg-down" id="brushDown" onclick="setBrush('down')">🛠 설비 비가동</button>
+        </div>
+      </div>
+
+      <div class="view-legend hidden" id="viewLegendBar">
+        <div class="legend-items">
+          <span class="legend-dot"><span class="dot-box dot-work"></span> 근무</span>
+          <span class="legend-dot"><span class="dot-box dot-break"></span> 휴식</span>
+          <span class="legend-dot"><span class="dot-box dot-down"></span> 설비 비가동</span>
+        </div>
+        <span>수정하려면 아래 <strong>수정하기</strong>를 누르세요</span>
+      </div>
+
+      <!-- 설비 비가동 메모 (편집 모드) -->
+      <div class="down-memo-section hidden" id="downMemoSection">
+        <div class="section-label">
+          <span><span class="trad-ornament">❖</span>설비 비가동 메모</span>
+          <span>사유·점검 내용</span>
+        </div>
+        <div id="downMemoList"></div>
+      </div>
+
+      <!-- 설비 비가동 요약 (보기 모드) -->
+      <div class="down-summary hidden" id="downSummary">
+        <div class="down-summary-head">
+          <span>🛠 설비 비가동</span>
+          <span id="downSummaryCount"></span>
+        </div>
+        <div id="downSummaryList"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="timetable" id="timetable">
+          <thead>
+            <tr id="tableHeadRow"></tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Action Bar -->
+  <div class="bottom-bar">
+    <div class="bottom-inner" id="editBottomBar">
+      <button class="btn-secondary" onclick="cancelEdit()">취소 / 새로고침</button>
+      <button class="btn-primary" onclick="saveCurrentSchedule()">💾 저장 완료</button>
+    </div>
+    <div class="bottom-inner hidden" id="viewBottomBar">
+      <button class="btn-secondary" onclick="createNewSchedule()">＋ 새로 만들기</button>
+      <button class="btn-primary" onclick="enterEditMode()">✏️ 수정하기</button>
+    </div>
+  </div>
+
+  <!-- Saved Schedules Modal -->
+  <div class="modal-backdrop" id="savedModal" onclick="if(event.target===this) closeSavedModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">📂 저장된 근무표 목록</div>
+        <button class="close-btn" onclick="closeSavedModal()">✕</button>
+      </div>
+      <div id="savedListContainer"></div>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div class="modal-backdrop" id="shareModal" onclick="if(event.target===this) closeShareModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">🔗 근무표 공유하기</div>
+        <button class="close-btn" onclick="closeShareModal()">✕</button>
+      </div>
+
+      <div class="share-section">
+        <div class="section-label">1. 공유 코드로 보내기 / 받기</div>
+        <div class="share-desc">현재 근무표를 공유 코드로 복사해 카톡·문자로 보내세요. 같은 앱을 쓰는 분이 아래에 붙여넣고 불러오면 그대로 열립니다.</div>
+        <textarea class="share-box" id="shareCodeOutput" readonly></textarea>
+        <div class="btn-row">
+          <button class="btn-primary" style="padding:10px;" onclick="copyShareCode()">📋 공유 코드 복사</button>
+          <button class="btn-secondary" style="padding:10px;" onclick="downloadImage()">🖼️ 이미지로 저장</button>
+        </div>
+      </div>
+
+      <div class="share-section">
+        <div class="section-label">2. 받은 공유 코드 불러오기</div>
+        <textarea class="share-box" id="shareCodeInput" placeholder="여기에 전달받은 공유 코드를 붙여넣으세요"></textarea>
+        <div class="btn-row">
+          <button class="btn-primary" style="padding:10px;" onclick="importShareCode()">📥 코드 불러오기</button>
+        </div>
+      </div>
+
+      <div class="share-section">
+        <div class="section-label">3. 파일(.json)로 내보내기 / 가져오기</div>
+        <div class="share-desc">저장된 모든 근무표를 파일 하나로 백업하거나 다른 기기로 옮길 수 있습니다.</div>
+        <div class="btn-row">
+          <button class="btn-secondary" style="padding:10px;" onclick="exportJsonFile()">📤 파일 내보내기</button>
+          <label class="btn-secondary" style="padding:10px; cursor:pointer;">
+            📥 파일 가져오기
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importJsonFile(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ====== 데이터 모델 ======
+       칸 상태: 'work' | 'break' | 'down'
+       state = { id, shift, dayType, note, teamCount,
+                 members:{A..E}, slots:{A..E:[22]}, memos:{A..E:[22]}, updatedAt }
+       - v1(boolean breaks) 저장분은 normalizeSchedule()에서 자동 변환한다. */
+    const STORAGE_KEY = 'tsv_secret_schedules_v2';
+    const LEGACY_KEYS = ['tsv_secret_schedules_v1'];
+    const TEAM_KEYS = ['A', 'B', 'C', 'D', 'E'];
+    const SLOT_COUNT = 22;
+    const MIN_TEAMS = 2;
+    const MAX_TEAMS = 5;
+
+    let state = createEmptyState();
+    let savedList = [];
+    let isEditing = true;
+    let backupBeforeEdit = null;
+    let brush = 'work';
+
+    function newId() {
+      return 'sch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function generateSlots(shift) {
+      const slots = [];
+      const startHour = shift === 'day' ? 7 : 19;
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        const totalMin1 = (startHour * 60 + i * 30) % (24 * 60);
+        const totalMin2 = (startHour * 60 + (i + 1) * 30) % (24 * 60);
+        const h1 = String(Math.floor(totalMin1 / 60)).padStart(2, '0');
+        const m1 = String(totalMin1 % 60).padStart(2, '0');
+        const h2 = String(Math.floor(totalMin2 / 60)).padStart(2, '0');
+        const m2 = String(totalMin2 % 60).padStart(2, '0');
+        slots.push(`${h1}:${m1}~${h2}:${m2}`);
+      }
+      return slots;
+    }
+
+    function createEmptyState() {
+      const members = {};
+      const slots = {};
+      const memos = {};
+      TEAM_KEYS.forEach(t => {
+        members[t] = '';
+        slots[t] = Array(SLOT_COUNT).fill('work');
+        memos[t] = Array(SLOT_COUNT).fill('');
+      });
+      return {
+        id: newId(),
+        shift: 'day',
+        dayType: '평일',
+        note: '',
+        teamCount: 3,
+        members,
+        slots,
+        memos,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    /* 이전 버전(breaks: boolean[])·공유 코드·백업 파일을 모두 받아 준다 */
+    function normalizeSchedule(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const src = raw;
+      const parsedCount = parseInt(src.teamCount, 10);
+      const teamCount = Math.min(MAX_TEAMS, Math.max(MIN_TEAMS, isNaN(parsedCount) ? 3 : parsedCount));
+      const out = {
+        id: (typeof src.id === 'string' && src.id) ? src.id : newId(),
+        shift: src.shift === 'night' ? 'night' : 'day',
+        dayType: ['평일', '주말', '일요일'].indexOf(src.dayType) >= 0 ? src.dayType : '평일',
+        note: typeof src.note === 'string' ? src.note : '',
+        teamCount,
+        members: {},
+        slots: {},
+        memos: {},
+        updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : new Date().toISOString()
+      };
+      TEAM_KEYS.forEach(t => {
+        out.members[t] = (src.members && typeof src.members[t] === 'string') ? src.members[t] : '';
+
+        let arr = null;
+        if (src.slots && Array.isArray(src.slots[t])) {
+          arr = src.slots[t].map(v => (v === 'break' || v === 'down') ? v : 'work');
+        } else if (src.breaks && Array.isArray(src.breaks[t])) {
+          arr = src.breaks[t].map(v => v ? 'break' : 'work');
+        }
+        if (!arr) arr = [];
+        while (arr.length < SLOT_COUNT) arr.push('work');
+        out.slots[t] = arr.slice(0, SLOT_COUNT);
+
+        let mem = (src.memos && Array.isArray(src.memos[t])) ? src.memos[t].map(x => typeof x === 'string' ? x : '') : [];
+        while (mem.length < SLOT_COUNT) mem.push('');
+        out.memos[t] = mem.slice(0, SLOT_COUNT);
+
+        out.slots[t].forEach((s, i) => { if (s !== 'down') out.memos[t][i] = ''; });
+      });
+      return out;
+    }
+
+    function loadSavedList() {
+      savedList = [];
+      let raw = null;
+      try {
+        raw = localStorage.getItem(STORAGE_KEY);
+      } catch (e) {
+        raw = null;
+      }
+      let migrated = false;
+      if (!raw) {
+        for (let i = 0; i < LEGACY_KEYS.length && !raw; i++) {
+          try {
+            const legacy = localStorage.getItem(LEGACY_KEYS[i]);
+            if (legacy) {
+              raw = legacy;
+              migrated = true;
+            }
+          } catch (e) { /* ignore */ }
+        }
+      }
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          const list = Array.isArray(parsed) ? parsed : [];
+          savedList = list.map(normalizeSchedule).filter(Boolean);
+        } catch (e) {
+          savedList = [];
+        }
+      }
+      updateSavedCount();
+      if (migrated && savedList.length > 0) {
+        // v1 데이터는 그대로 두고 v2에 복사해 둔다(원본 보존)
+        persistSavedList();
+      }
+    }
+
+    function updateSavedCount() {
+      document.getElementById('savedCount').textContent = savedList.length;
+    }
+
+    function persistSavedList() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedList));
+      } catch (e) { /* 저장 공간 초과 등 */ }
+      updateSavedCount();
+    }
+
+    function activeTeams() {
+      return TEAM_KEYS.slice(0, state.teamCount);
+    }
+
+    function formatMinutes(mins) {
+      if (mins === 0) return '0분';
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h > 0 && m > 0) return `${h}시간 ${m}분`;
+      if (h > 0) return `${h}시간`;
+      return `${m}분`;
+    }
+
+    function getStatusRanges(team, kind) {
+      const slots = generateSlots(state.shift);
+      const arr = state.slots[team] || [];
+      const ranges = [];
+      let start = null;
+      for (let i = 0; i < arr.length; i++) {
+        if (arr[i] === kind) {
+          if (start === null) start = i;
+        } else if (start !== null) {
+          ranges.push({ start, end: i - 1 });
+          start = null;
+        }
+      }
+      if (start !== null) ranges.push({ start, end: arr.length - 1 });
+      return ranges.map(r => ({
+        start: r.start,
+        end: r.end,
+        len: r.end - r.start + 1,
+        label: `${slots[r.start].split('~')[0]}~${slots[r.end].split('~')[1]}`
+      }));
+    }
+
+    function blockMemo(team, range) {
+      const memos = state.memos[team] || [];
+      for (let i = range.start; i <= range.end; i++) {
+        const m = memos[i];
+        if (m && m.trim()) return m.trim();
+      }
+      return '';
+    }
+
+    function setBlockMemo(team, start, end, text) {
+      const memos = state.memos[team];
+      if (!memos) return;
+      for (let i = start; i <= end && i < SLOT_COUNT; i++) {
+        if (state.slots[team][i] === 'down') memos[i] = text;
+      }
+    }
+
+    function teamsLabel(count) {
+      return { 2: 'A·B조', 3: 'A·B·C조', 4: 'A·B·C·D조', 5: 'A·B·C·D·E조' }[count] || 'A·B·C조';
+    }
+
+    function getScheduleTitle(item) {
+      const shiftLabel = item.shift === 'day' ? '주간' : '야간';
+      const base = `${shiftLabel} · ${item.dayType}`;
+      return item.note && item.note.trim() ? `${base} (${item.note.trim()})` : `${base} 근무표`;
+    }
+
+    /* ====== 상태 변경 ====== */
+    function setShift(shift) {
+      if (!isEditing) return;
+      state.shift = shift;
+      render();
+    }
+
+    function setDayType(dayType) {
+      if (!isEditing) return;
+      state.dayType = dayType;
+      render();
+    }
+
+    function setTeamCount(count) {
+      if (!isEditing) return;
+      const next = Math.min(MAX_TEAMS, Math.max(MIN_TEAMS, count));
+      if (next === state.teamCount) return;
+      state.teamCount = next;
+      render();
+      showToast(`${next}개조 (${teamsLabel(next)})로 바꿨어요`);
+    }
+
+    function updateNote(val) {
+      if (!isEditing) return;
+      state.note = val;
+      document.getElementById('headerTitlePill').textContent = getScheduleTitle(state);
+    }
+
+    function updateMember(team, val) {
+      if (!isEditing) return;
+      state.members[team] = val;
+      renderTableHeaders();
+    }
+
+    function setBrush(next) {
+      brush = next;
+      renderBrush();
+    }
+
+    function setSlot(team, idx) {
+      if (!isEditing) return;
+      const current = state.slots[team][idx];
+      if (brush === 'down' && current === 'down') {
+        // 이미 비가동인 칸을 한 번 더 누르면 그 구간 메모 입력으로 이동
+        const range = getStatusRanges(team, 'down').find(r => idx >= r.start && idx <= r.end);
+        if (range) focusMemo(team, range.start);
+        return;
+      }
+      state.slots[team][idx] = brush;
+      if (brush !== 'down') state.memos[team][idx] = '';
+      renderAfterSlotChange();
+    }
+
+    function resetAllToWork() {
+      if (!isEditing) return;
+      activeTeams().forEach(t => {
+        state.slots[t] = Array(SLOT_COUNT).fill('work');
+        state.memos[t] = Array(SLOT_COUNT).fill('');
+      });
+      renderAfterSlotChange();
+      showToast('모든 시간을 근무로 초기화했어요');
+    }
+
+    function enterEditMode() {
+      backupBeforeEdit = clone(state);
+      isEditing = true;
+      brush = 'work';
+      render();
+      showToast('편집 모드로 전환했어요');
+    }
+
+    function cancelEdit() {
+      if (backupBeforeEdit) {
+        state = clone(backupBeforeEdit);
+        backupBeforeEdit = null;
+        isEditing = false;
+        render();
+        showToast('수정을 취소했어요');
+      } else {
+        createNewSchedule();
+      }
+    }
+
+    /* ====== 렌더 ====== */
+    function renderBrush() {
+      document.getElementById('brushWork').classList.toggle('active', brush === 'work');
+      document.getElementById('brushBreak').classList.toggle('active', brush === 'break');
+      document.getElementById('brushDown').classList.toggle('active', brush === 'down');
+    }
+
+    function renderStats() {
+      const teams = activeTeams();
+      TEAM_KEYS.forEach(t => {
+        const active = teams.indexOf(t) >= 0;
+        const card = document.getElementById('teamCard' + t);
+        card.classList.toggle('hidden', !active);
+        if (!active) return;
+
+        const arr = state.slots[t];
+        const breakCount = arr.filter(s => s === 'break').length;
+        const downCount = arr.filter(s => s === 'down').length;
+        const workMins = (SLOT_COUNT - breakCount - downCount) * 30;
+
+        document.getElementById('work' + t).textContent = `근무 ${formatMinutes(workMins)}`;
+        document.getElementById('break' + t).textContent = `휴식 ${formatMinutes(breakCount * 30)}`;
+
+        const downEl = document.getElementById('down' + t);
+        if (downCount > 0) {
+          downEl.classList.remove('hidden');
+          downEl.textContent = `🛠 ${formatMinutes(downCount * 30)}`;
+        } else {
+          downEl.classList.add('hidden');
+        }
+
+        const rangesEl = document.getElementById('ranges' + t);
+        const chips = [];
+        if (!isEditing) {
+          getStatusRanges(t, 'break').forEach(r => {
+            chips.push(`<span class="break-chip">☕ ${r.label}</span>`);
+          });
+          getStatusRanges(t, 'down').forEach(r => {
+            const memo = blockMemo(t, r);
+            chips.push(`<span class="down-chip" title="${escapeHtml(memo)}">🛠 ${r.label}${memo ? ' · ' + escapeHtml(memo) : ''}</span>`);
+          });
+        }
+        if (chips.length > 0) {
+          rangesEl.classList.remove('hidden');
+          rangesEl.innerHTML = chips.join('');
+        } else {
+          rangesEl.classList.add('hidden');
+          rangesEl.innerHTML = '';
+        }
+      });
+    }
+
+    function isCompact() {
+      return state.teamCount >= 4;
+    }
+
+    function timeCellText(slot) {
+      return isCompact() ? slot.split('~')[0] : slot;
+    }
+
+    function renderTableHeaders() {
+      const headRow = document.getElementById('tableHeadRow');
+      const teams = activeTeams();
+      let html = '<th class="time-col">시간</th>';
+      teams.forEach(t => {
+        const name = state.members[t] ? state.members[t].trim() : '';
+        html += `<th class="team-${t.toLowerCase()}">${t}조${name ? `<br><span style="font-weight:600;font-size:11px;color:var(--text-muted);">${escapeHtml(name)}</span>` : ''}</th>`;
+      });
+      headRow.innerHTML = html;
+    }
+
+    function renderTableBody() {
+      const tbody = document.getElementById('tableBody');
+      const slots = generateSlots(state.shift);
+      const teams = activeTeams();
+      const table = document.getElementById('timetable');
+      const compact = isCompact();
+
+      table.classList.toggle('view-table', !isEditing);
+      table.classList.toggle('timetable', isEditing);
+      table.classList.toggle('compact', compact);
+
+      if (isEditing) {
+        let html = '';
+        slots.forEach((slot, idx) => {
+          html += `<tr><td class="time-cell">${timeCellText(slot)}</td>`;
+          teams.forEach(t => {
+            const st = state.slots[t][idx];
+            let cls = 'slot-btn ';
+            let label = '근무';
+            if (st === 'break') {
+              cls += 'break';
+              label = compact ? '휴식' : '☕ 휴식';
+            } else if (st === 'down') {
+              cls += 'down';
+              label = compact ? '비가동' : '🛠 비가동';
+              const r = getStatusRanges(t, 'down').find(rr => idx >= rr.start && idx <= rr.end);
+              if (r && blockMemo(t, r)) cls += ' has-memo';
+            } else {
+              cls += 'work team-' + t.toLowerCase();
+            }
+            html += `<td><button type="button" class="${cls}" data-team="${t}" data-idx="${idx}" onclick="setSlot('${t}', ${idx})" aria-label="${t}조 ${slot} ${label}">${label}</button></td>`;
+          });
+          html += '</tr>';
+        });
+        tbody.innerHTML = html;
+      } else {
+        // 칸을 상태별 구간으로 묶어 rowspan으로 그린다
+        const runsByTeam = {};
+        teams.forEach(t => { runsByTeam[t] = computeRuns(state.slots[t]); });
+
+        let html = '';
+        for (let r = 0; r < slots.length; r++) {
+          html += `<tr><td class="time-cell">${timeCellText(slots[r])}</td>`;
+          teams.forEach(t => {
+            const runs = runsByTeam[t];
+            const here = runs.find(run => run.start === r);
+            if (here) {
+              if (here.kind === 'work') {
+                html += '<td class="view-td-work">근무</td>';
+                return;
+              }
+              const memo = blockMemo(t, { start: here.start, end: here.start + here.len - 1 });
+              const dur = here.len >= 2 ? `<span class="vt-dur">${formatMinutes(here.len * 30)}</span>` : '';
+              if (here.kind === 'break') {
+                html += `<td rowspan="${here.len}" class="view-td-break"><div class="vt-in"><span class="vt-ico">☕</span><span class="vt-txt">휴식</span>${dur}</div></td>`;
+              } else {
+                const memoAttr = memo ? ` title="${escapeHtml(memo)}"` : '';
+                html += `<td rowspan="${here.len}" class="view-td-down"${memoAttr}><div class="vt-in"><span class="vt-ico">🛠</span><span class="vt-txt">비가동</span>${dur}</div></td>`;
+              }
+            } else if (!isCovered(runs, r)) {
+              html += '<td class="view-td-work">근무</td>';
+            }
+          });
+          html += '</tr>';
+        }
+        tbody.innerHTML = html;
+      }
+    }
+
+    /* 같은 상태가 이어지는 구간 계산 (근무는 칸마다 따로 그린다) */
+    function computeRuns(arr) {
+      const runs = [];
+      let i = 0;
+      while (i < arr.length) {
+        if (arr[i] === 'work') {
+          runs.push({ start: i, len: 1, kind: 'work' });
+          i++;
+          continue;
+        }
+        let len = 1;
+        while (i + len < arr.length && arr[i + len] === arr[i]) len++;
+        runs.push({ start: i, len, kind: arr[i] });
+        i += len;
+      }
+      return runs;
+    }
+
+    function isCovered(runs, r) {
+      return runs.some(run => run.kind !== 'work' && r > run.start && r < run.start + run.len);
+    }
+
+    function allDownBlocks() {
+      const blocks = [];
+      activeTeams().forEach(t => {
+        getStatusRanges(t, 'down').forEach(r => {
+          blocks.push({ team: t, start: r.start, end: r.end, label: r.label, memo: blockMemo(t, r) });
+        });
+      });
+      return blocks;
+    }
+
+    function renderDownSections() {
+      const blocks = allDownBlocks();
+
+      // 헤더 배지
+      const badge = document.getElementById('downBadge');
+      if (blocks.length > 0) {
+        badge.classList.remove('hidden');
+        badge.textContent = `🛠 설비 비가동 ${blocks.length}건`;
+        badge.title = blocks.map(b => `${b.team}조 ${b.label}${b.memo ? ' · ' + b.memo : ''}`).join('\n');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const memoSection = document.getElementById('downMemoSection');
+      const summary = document.getElementById('downSummary');
+
+      if (isEditing) {
+        summary.classList.add('hidden');
+        memoSection.classList.remove('hidden');
+        const list = document.getElementById('downMemoList');
+        if (blocks.length === 0) {
+          list.innerHTML = '<div class="memo-empty-hint">아직 설비 비가동 구간이 없어요.<br>위에서 <strong>🛠 설비 비가동</strong>을 고르고 칸을 누르면, 그 구간의 사유를 여기에 적을 수 있어요.</div>';
+        } else {
+          list.innerHTML = blocks.map(b => `
+            <div class="memo-block">
+              <div class="memo-head">
+                <span class="down-team">${b.team}조</span>
+                <span class="memo-time">${b.label}</span>
+              </div>
+              <input class="memo-input" id="memo-${b.team}-${b.start}" type="text"
+                value="${escapeAttr(b.memo)}" placeholder="예: 1라인 압출기 점검 / 원자재 입고 대기"
+                oninput="onMemoInput('${b.team}', ${b.start}, ${b.end}, this.value)" />
+            </div>
+          `).join('');
+        }
+      } else {
+        memoSection.classList.add('hidden');
+        if (blocks.length === 0) {
+          summary.classList.add('hidden');
+        } else {
+          summary.classList.remove('hidden');
+          document.getElementById('downSummaryCount').textContent = `${blocks.length}건`;
+          document.getElementById('downSummaryList').innerHTML = blocks.map(b => `
+            <div class="down-row">
+              <span class="down-team">${b.team}조</span>
+              <span class="down-time">${b.label}</span>
+              <span class="down-text${b.memo ? '' : ' empty'}">${b.memo ? escapeHtml(b.memo) : '메모 없음'}</span>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function onMemoInput(team, start, end, value) {
+      setBlockMemo(team, start, end, value);
+      // 입력 중에는 표를 다시 그리지 않고, 칸의 메모 점과 헤더 배지만 갱신
+      markMemoDots();
+      renderDownBadgeOnly();
+    }
+
+    function markMemoDots() {
+      const memoMap = {};
+      activeTeams().forEach(t => {
+        memoMap[t] = {};
+        getStatusRanges(t, 'down').forEach(r => {
+          const has = !!blockMemo(t, r);
+          for (let i = r.start; i <= r.end; i++) memoMap[t][i] = has;
+        });
+      });
+      document.querySelectorAll('#tableBody .slot-btn.down').forEach(btn => {
+        const t = btn.getAttribute('data-team');
+        const i = btn.getAttribute('data-idx');
+        const has = !!(memoMap[t] && memoMap[t][i]);
+        btn.classList.toggle('has-memo', has);
+      });
+    }
+
+    function renderDownBadgeOnly() {
+      const blocks = allDownBlocks();
+      const badge = document.getElementById('downBadge');
+      if (blocks.length > 0) {
+        badge.classList.remove('hidden');
+        badge.textContent = `🛠 설비 비가동 ${blocks.length}건`;
+        badge.title = blocks.map(b => `${b.team}조 ${b.label}${b.memo ? ' · ' + b.memo : ''}`).join('\n');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function focusMemo(team, start) {
+      const el = document.getElementById('memo-' + team + '-' + start);
+      if (el) {
+        el.focus();
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
+
+    function renderAfterSlotChange() {
+      renderStats();
+      renderTableBody();
+      renderDownSections();
+    }
+
+    function render() {
+      const isNight = state.shift === 'night';
+      document.body.classList.toggle('night', isNight);
+      document.body.classList.toggle('view-mode', !isEditing);
+
+      document.getElementById('shiftEmoji').textContent = isNight ? '🌙' : '☀️';
+      document.getElementById('modeBadge').textContent = isNight ? '야간' : '주간';
+      document.getElementById('timeRangeLabel').textContent = (isNight
+        ? '19:00 ~ 06:00'
+        : '07:00 ~ 18:00') + ` · ${state.teamCount}개조 · 30분 단위`;
+      document.getElementById('headerTitlePill').textContent = getScheduleTitle(state);
+
+      const badge = document.getElementById('editStateBadge');
+      if (isEditing) {
+        badge.className = 'status-edit-badge';
+        badge.textContent = '✏️ 편집 중';
+      } else {
+        badge.className = 'status-lock-badge';
+        badge.textContent = '🔒 저장 완료';
+      }
+
+      document.getElementById('settingsCard').classList.toggle('hidden', !isEditing);
+      document.getElementById('editHintBar').classList.toggle('hidden', !isEditing);
+      document.getElementById('brushBar').classList.toggle('hidden', !isEditing);
+      document.getElementById('viewLegendBar').classList.toggle('hidden', isEditing);
+      document.getElementById('editBottomBar').classList.toggle('hidden', !isEditing);
+      document.getElementById('viewBottomBar').classList.toggle('hidden', isEditing);
+
+      document.getElementById('btnDay').classList.toggle('active', !isNight);
+      document.getElementById('btnNight').classList.toggle('active', isNight);
+      document.getElementById('btnWeekday').classList.toggle('active', state.dayType === '평일');
+      document.getElementById('btnWeekend').classList.toggle('active', state.dayType === '주말');
+      document.getElementById('btnSunday').classList.toggle('active', state.dayType === '일요일');
+      document.getElementById('btn2Teams').classList.toggle('active', state.teamCount === 2);
+      document.getElementById('btn3Teams').classList.toggle('active', state.teamCount === 3);
+      document.getElementById('btn4Teams').classList.toggle('active', state.teamCount === 4);
+      document.getElementById('btn5Teams').classList.toggle('active', state.teamCount === 5);
+      document.getElementById('teamCountHint').textContent = `${teamsLabel(state.teamCount)} (${state.teamCount}개조)`;
+
+      document.getElementById('customNoteInput').value = state.note || '';
+
+      TEAM_KEYS.forEach(t => {
+        const inputEl = document.getElementById('name' + t);
+        const viewEl = document.getElementById('viewName' + t);
+        inputEl.value = state.members[t] || '';
+        inputEl.classList.toggle('hidden', !isEditing);
+        viewEl.classList.toggle('hidden', isEditing);
+        const trimmed = (state.members[t] || '').trim();
+        viewEl.textContent = trimmed ? trimmed : '근무자 미지정';
+        viewEl.classList.toggle('empty', !trimmed);
+      });
+
+      const teamsGrid = document.getElementById('teamsGrid');
+      teamsGrid.classList.remove('two-cols', 'multi');
+      if (state.teamCount === 2) {
+        teamsGrid.classList.add('two-cols');
+      } else if (state.teamCount >= 4) {
+        teamsGrid.classList.add('multi');
+      }
+
+      renderBrush();
+      renderStats();
+      renderTableHeaders();
+      renderTableBody();
+      renderDownSections();
+    }
+
+    /* ====== 저장 / 불러오기 ====== */
+    function saveCurrentSchedule() {
+      state.updatedAt = new Date().toISOString();
+      const copy = normalizeSchedule(state);
+      const idx = savedList.findIndex(s => s.id === copy.id);
+      if (idx >= 0) {
+        savedList[idx] = copy;
+        showToast('근무표를 저장했어요');
+      } else {
+        savedList.unshift(copy);
+        showToast('새 근무표를 저장했어요');
+      }
+      persistSavedList();
+      backupBeforeEdit = null;
+      isEditing = false;
+      render();
+    }
+
+    function createNewSchedule() {
+      backupBeforeEdit = null;
+      state = createEmptyState();
+      isEditing = true;
+      brush = 'work';
+      render();
+      showToast('새 근무표 작성을 시작했어요');
+    }
+
+    function openSavedModal() {
+      const container = document.getElementById('savedListContainer');
+      if (savedList.length === 0) {
+        container.innerHTML = '<div class="share-desc" style="text-align:center; padding:24px 0;">아직 저장된 근무표가 없어요.<br><strong>저장 완료</strong> 버튼을 눌러 저장해 보세요.</div>';
+      } else {
+        container.innerHTML = savedList.map(item => {
+          const isCurrent = item.id === state.id;
+          const teams = TEAM_KEYS.slice(0, item.teamCount);
+          const names = teams.map(t => item.members && item.members[t] ? `${t}:${item.members[t]}` : t).join(' / ');
+            const downBlocks = teams.reduce((acc, t) => acc + getStatusRangesOf(item, t, 'down'), 0);
+          const downLabel = downBlocks > 0 ? ` · 🛠 ${downBlocks}건` : '';
+          const dateStr = new Date(item.updatedAt).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          return `
+            <div class="saved-item ${isCurrent ? 'active-item' : ''}">
+              <div class="saved-meta">
+                <div class="saved-name">${item.shift === 'day' ? '☀️' : '🌙'} ${escapeHtml(getScheduleTitle(item))}</div>
+                <div class="saved-sub">${teamsLabel(item.teamCount)} (${escapeHtml(names)})${downLabel} · ${dateStr}</div>
+              </div>
+              <div class="saved-actions">
+                <button class="btn-sm" onclick="loadSchedule('${item.id}')">보기</button>
+                <button class="btn-sm del" onclick="deleteSchedule('${item.id}')">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('savedModal').classList.add('open');
+    }
+
+    function getStatusRangesOf(item, team, kind) {
+      const arr = (item.slots && item.slots[team]) || [];
+      let count = 0;
+      let prev = false;
+      arr.forEach(s => {
+        const isKind = s === kind;
+        if (isKind && !prev) count++;
+        prev = isKind;
+      });
+      return count;
+    }
+
+    function closeSavedModal() {
+      document.getElementById('savedModal').classList.remove('open');
+    }
+
+    function loadSchedule(id) {
+      const found = savedList.find(s => s.id === id);
+      if (!found) return;
+      state = normalizeSchedule(found);
+      backupBeforeEdit = null;
+      isEditing = false;
+      render();
+      closeSavedModal();
+      showToast('저장된 근무표를 불러왔어요');
+    }
+
+    function deleteSchedule(id) {
+      savedList = savedList.filter(s => s.id !== id);
+      persistSavedList();
+      openSavedModal();
+      showToast('삭제했어요');
+    }
+
+    /* ====== 공유 ====== */
+    function encodeSharePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return 'TSV1:' + btoa(bin);
+    }
+
+    function decodeSharePayload(code) {
+      const trimmed = code.trim();
+      const raw = trimmed.startsWith('TSV1:') ? trimmed.slice(5) : trimmed;
+      const bin = atob(raw);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      const json = new TextDecoder().decode(bytes);
+      return JSON.parse(json);
+    }
+
+    function openShareModal() {
+      document.getElementById('shareCodeOutput').value = encodeSharePayload(state);
+      document.getElementById('shareCodeInput').value = '';
+      document.getElementById('shareModal').classList.add('open');
+    }
+
+    function closeShareModal() {
+      document.getElementById('shareModal').classList.remove('open');
+    }
+
+    async function copyShareCode() {
+      const text = document.getElementById('shareCodeOutput').value;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('공유 코드를 복사했어요');
+      } catch (e) {
+        const el = document.getElementById('shareCodeOutput');
+        el.select();
+        document.execCommand('copy');
+        showToast('공유 코드를 복사했어요');
+      }
+    }
+
+    function importShareCode() {
+      const raw = document.getElementById('shareCodeInput').value;
+      if (!raw.trim()) {
+        showToast('공유 코드를 먼저 붙여넣어 주세요');
+        return;
+      }
+      try {
+        const parsed = decodeSharePayload(raw);
+        const normalized = normalizeSchedule(parsed);
+        if (!normalized || !parsed.shift || (!parsed.slots && !parsed.breaks) || !parsed.members) throw new Error('invalid');
+        normalized.id = newId();
+        normalized.updatedAt = new Date().toISOString();
+        state = normalized;
+        savedList.unshift(clone(normalized));
+        persistSavedList();
+        backupBeforeEdit = null;
+        isEditing = false;
+        render();
+        closeShareModal();
+        showToast('공유받은 근무표를 저장했어요!');
+      } catch (e) {
+        showToast('올바른 공유 코드가 아니에요');
+      }
+    }
+
+    function exportJsonFile() {
+      const payload = {
+        app: 'TSV 근무표',
+        schema: 2,
+        exportedAt: new Date().toISOString(),
+        current: state,
+        savedList: savedList
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `TSV-근무표-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('근무표 파일을 저장했어요');
+    }
+
+    function importJsonFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.savedList)) {
+            const existingIds = new Set(savedList.map(x => x.id));
+            data.savedList.map(normalizeSchedule).filter(Boolean).forEach(item => {
+              if (!existingIds.has(item.id)) savedList.push(item);
+            });
+            persistSavedList();
+          }
+          if (data.current && (data.current.shift || data.current.breaks || data.current.slots)) {
+            state = normalizeSchedule(data.current);
+            isEditing = false;
+            render();
+          }
+          closeShareModal();
+          showToast('파일에서 근무표를 불러왔어요!');
+        } catch (err) {
+          showToast('파일 형식을 읽을 수 없어요');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /* ====== 이미지 저장 ====== */
+    function downloadImage() {
+      const isNight = state.shift === 'night';
+      const teams = activeTeams();
+      const slots = generateSlots(state.shift);
+      const width = 760;
+      const rowH = 34;
+      const topH = 152;
+
+      const downBlocks = allDownBlocks();
+      const extraH = downBlocks.length ? 24 + downBlocks.length * 22 : 0;
+      const height = topH + slots.length * rowH + 40 + extraH;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width * 2;
+      canvas.height = height * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+
+      ctx.fillStyle = isNight ? '#f3f0ff' : '#f1f5fb';
+      ctx.fillRect(0, 0, width, height);
+
+      const grad = ctx.createLinearGradient(0, 0, width, 110);
+      if (isNight) {
+        grad.addColorStop(0, '#6d28d9');
+        grad.addColorStop(1, '#a78bfa');
+      } else {
+        grad.addColorStop(0, '#1d4ed8');
+        grad.addColorStop(1, '#60a5fa');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(20, 16, width - 40, 82);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(`${isNight ? '🌙' : '☀️'} TSV 근무표 — ${getScheduleTitle(state)}`, 38, 52);
+
+      ctx.font = '600 13px sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      const summaryText = teams.map(t => {
+        const b = state.slots[t].filter(s => s === 'break').length * 30;
+        const d = state.slots[t].filter(s => s === 'down').length * 30;
+        const n = state.members[t] ? `(${state.members[t]})` : '';
+        return `${t}조${n} 휴식 ${formatMinutes(b)}${d ? ` · 비가동 ${formatMinutes(d)}` : ''}`;
+      }).join('   |   ');
+      ctx.fillText(summaryText, 38, 78);
+
+      const startY = 114;
+      const timeColW = 110;
+      const colW = (width - 40 - timeColW) / teams.length;
+
+      ctx.fillStyle = isNight ? '#ede9fe' : '#e2e8f0';
+      ctx.fillRect(20, startY, width - 40, 34);
+      ctx.fillStyle = isNight ? '#1e1b4b' : '#0f172a';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('시간', 20 + timeColW / 2, startY + 22);
+      teams.forEach((t, i) => {
+        const label = state.members[t] ? `${t}조 (${state.members[t]})` : `${t}조`;
+        ctx.fillText(label, 20 + timeColW + colW * i + colW / 2, startY + 22);
+      });
+
+      slots.forEach((slot, r) => {
+        const y = startY + 34 + r * rowH;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(20, y, width - 40, rowH);
+        ctx.strokeStyle = isNight ? '#e4ddfb' : '#dfe7f3';
+        ctx.strokeRect(20, y, width - 40, rowH);
+
+        ctx.fillStyle = isNight ? '#5b5480' : '#5b6b84';
+        ctx.font = '600 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(slot, 20 + timeColW / 2, y + 21);
+
+        teams.forEach((t, i) => {
+          const x = 20 + timeColW + colW * i;
+          const st = state.slots[t][r];
+          let bg = isNight ? '#f7f5ff' : '#f4f7fc';
+          let fg = isNight ? '#3b3363' : '#334155';
+          let label = '근무';
+          if (st === 'break') { bg = '#d1fae5'; fg = '#065f46'; label = '☕ 휴식'; }
+          else if (st === 'down') { bg = '#fef3c7'; fg = '#92400e'; label = '🛠 비가동'; }
+          ctx.fillStyle = bg;
+          ctx.fillRect(x + 2, y + 2, colW - 4, rowH - 4);
+
+          ctx.fillStyle = fg;
+          ctx.font = (st === 'work') ? '600 12px sans-serif' : 'bold 12px sans-serif';
+          ctx.fillText(label, x + colW / 2, y + 21);
+        });
+      });
+
+      if (downBlocks.length) {
+        let ly = startY + 34 + slots.length * rowH + 26;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = isNight ? '#1e1b4b' : '#0f172a';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText('🛠 설비 비가동', 24, ly);
+        ly += 20;
+        ctx.font = '600 12px sans-serif';
+        downBlocks.forEach(b => {
+          const text = `${b.team}조 ${b.label}${b.memo ? ' — ' + b.memo : ''}`;
+          ctx.fillStyle = '#92400e';
+          ctx.fillText(text.length > 90 ? text.slice(0, 90) + '…' : text, 24, ly);
+          ly += 20;
+        });
+      }
+
+      const link = document.createElement('a');
+      link.download = `TSV-근무표-${getScheduleTitle(state).replace(/[\\/:*?"<>|]/g, ' ')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('근무표 이미지를 저장했어요');
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/`/g, '&#96;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // Init
+    loadSavedList();
+    if (savedList.length > 0) {
+      state = normalizeSchedule(savedList[0]);
+      isEditing = false;
+    } else {
+      isEditing = true;
+    }
+    brush = 'work';
+    render();
+  </script>
+</body>
+</html>

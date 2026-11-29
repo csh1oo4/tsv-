@@ -1,7 +1,7 @@
 /* TSV 교대달력 — GitHub Pages 웹앱용 Service Worker
    정책: Network-First. 온라인에서는 항상 최신 index.html을 받고,
    네트워크가 없거나 4초 안에 응답이 없을 때만 캐시로 대신 보여 준다. */
-const CACHE = "tsv-duty-calendar-v4";
+const CACHE = "tsv-duty-calendar-v5";
 const CORE = [
   "./index.html",
   "./manifest.webmanifest",
@@ -57,8 +57,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // Firebase·Open-Meteo 등은 그대로 통과
 
-  // 미리보기(/preview/)·AMMK 달력(/ammk-preview/)·할 일 시리즈(/todo-*)·앱 모음(/apps/)은 이 SW가 가로채지 않는다
-  if (url.pathname.includes("/preview/") || url.pathname.includes("/ammk-preview/") || url.pathname.includes("/todo-") || url.pathname.includes("/apps/")) return;
+  // 미리보기(/preview/)·AMMK 달력(/ammk-preview/)·TSV 근무표(/schedule-preview/)·할 일 시리즈(/todo-*)·앱 모음(/apps/)은 이 SW가 가로채지 않는다
+  if (url.pathname.includes("/preview/") || url.pathname.includes("/ammk-preview/") || url.pathname.includes("/schedule-preview/") || url.pathname.includes("/todo-") || url.pathname.includes("/apps/")) return;
 
   // 화면(문서) 요청은 항상 index.html 하나로 수렴 (해시 라우팅 앱)
   if (request.mode === "navigate") {
