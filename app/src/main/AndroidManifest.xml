@@ -8,6 +8,20 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- 설정 → 업데이트 확인: GitHub 릴리스 확인(fetch)과 새 APK 내려받기 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 새 APK 설치: 설치 화면을 띄우려면 필요하다(사용자가 직접 확인해야 설치됨) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- 🎤 음성 입력(AndroidSpeech) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Android 11+ 에서 음성 인식 서비스를 찾을 수 있게 한다. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <!-- 백업 JSON을 내려받는 곳: 안드로이드 9 이하에서만 저장소 권한이 필요하다. -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
@@ -162,6 +176,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+
+        <!-- 새 APK 를 설치 화면에 넘길 때 쓰는 최소 FileProvider (테스트용)
+             → window.AndroidUpdater.downloadAndInstall(url, name) -->
+        <provider
+            android:name=".ApkProvider"
+            android:authorities="com.choi.todomemo.apks"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <!-- Fires at the alarm time and re-arms the stored alarms after a reboot or
              an app update (AlarmManager forgets everything across a reboot). -->

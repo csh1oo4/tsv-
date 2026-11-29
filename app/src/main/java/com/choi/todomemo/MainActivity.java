@@ -1,6 +1,7 @@
 package com.choi.todomemo;
 
 import android.annotation.SuppressLint;
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
@@ -19,6 +20,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.Settings;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.util.Log;
 import android.view.ViewGroup;
 import android.webkit.ConsoleMessage;
@@ -35,11 +40,16 @@ import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+
+import org.json.JSONObject;
 
 /**
  * Full-screen WebView shell for 「할 일 · 메모」.
@@ -56,6 +66,13 @@ import java.util.Locale;
  *   window.AndroidIcon   — 앱 아이콘 선택. Ten activity-aliases (Icon01..Icon10) each
  *   carry one launcher icon; setIcon('icon_04') switches to it.
  *
+ *   window.AndroidSpeech — 음성 입력. startVoiceInput() opens the system recognizer in
+ *   Korean and returns what was said through window.onNativeVoiceResult(text).
+ *
+ *   window.AndroidUpdater — 설정 → 업데이트 확인. downloadAndInstall(url, name) fetches
+ *   the new APK and opens the installer; progress goes to window.onUpdateProgress(pct,msg)
+ *   and failures to window.onUpdateError(msg).
+ *
  * The page only calls these when the bridge exists, so the same index.html also runs
  * as a plain web app.
  */
@@ -66,6 +83,7 @@ public class MainActivity extends Activity {
 
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_NOTIFICATIONS = 1002;
+    private static final int REQ_MIC = 1003;
 
     private static final String ICON_PREFS = "todo_icon_prefs";
 
@@ -90,6 +108,11 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingOpenId;
+
+    /** 🎤 음성 입력 상태 */
+    private SpeechRecognizer recognizer;
+    private boolean micStartPending;
+    private boolean listening;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -139,6 +162,8 @@ public class MainActivity extends Activity {
 
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
         webView.addJavascriptInterface(new IconBridge(), "AndroidIcon");
+        webView.addJavascriptInterface(new SpeechBridge(), "AndroidSpeech");
+        webView.addJavascriptInterface(new UpdaterBridge(), "AndroidUpdater");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -386,6 +411,286 @@ public class MainActivity extends Activity {
         requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIFICATIONS);
     }
 
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_MIC && micStartPending) {
+            micStartPending = false;
+            boolean granted = grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted) {
+                startRecognizer();
+            } else {
+                toast("마이크 권한을 허용해 주세요");
+                sendVoiceResult("");
+            }
+        }
+    }
+
+    /* ────────────────────────── 🎤 음성 입력 ────────────────────────── */
+
+    private void sendVoiceResult(String text) {
+        String js = "try{window.onNativeVoiceResult&&window.onNativeVoiceResult("
+                + JSONObject.quote(text == null ? "" : text) + ")}catch(e){}";
+        webView.evaluateJavascript(js, null);
+    }
+
+    private void startRecognizer() {
+        if (listening) {
+            return;
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            toast("이 기기에는 음성 인식 앱이 없어요 · 키보드 음성 입력을 써 주세요");
+            sendVoiceResult("");
+            return;
+        }
+        try {
+            if (recognizer == null) {
+                recognizer = SpeechRecognizer.createSpeechRecognizer(this);
+                recognizer.setRecognitionListener(new RecognitionListener() {
+                    @Override
+                    public void onReadyForSpeech(Bundle params) {
+                    }
+
+                    @Override
+                    public void onBeginningOfSpeech() {
+                    }
+
+                    @Override
+                    public void onRmsChanged(float rmsdB) {
+                    }
+
+                    @Override
+                    public void onBufferReceived(byte[] buffer) {
+                    }
+
+                    @Override
+                    public void onEndOfSpeech() {
+                    }
+
+                    @Override
+                    public void onError(int error) {
+                        listening = false;
+                        String message;
+                        switch (error) {
+                            case SpeechRecognizer.ERROR_NO_MATCH:
+                            case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
+                                message = "말소리를 듣지 못했어요 · 다시 눌러 주세요";
+                                break;
+                            case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
+                                message = "마이크 권한을 허용해 주세요";
+                                break;
+                            case SpeechRecognizer.ERROR_NETWORK:
+                            case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
+                                message = "음성 인식 서버에 연결하지 못했어요 · 다시 눌러 주세요";
+                                break;
+                            default:
+                                message = "음성 입력을 쓰지 못했어요 · 잠시 뒤 다시 눌러 주세요";
+                                break;
+                        }
+                        toast(message);
+                        sendVoiceResult("");
+                    }
+
+                    @Override
+                    public void onResults(Bundle results) {
+                        listening = false;
+                        String text = "";
+                        if (results != null) {
+                            ArrayList<String> list = results.getStringArrayList(
+                                    SpeechRecognizer.RESULTS_RECOGNITION);
+                            if (list != null && !list.isEmpty() && list.get(0) != null) {
+                                text = list.get(0);
+                            }
+                        }
+                        sendVoiceResult(text);
+                    }
+
+                    @Override
+                    public void onPartialResults(Bundle partialResults) {
+                    }
+
+                    @Override
+                    public void onEvent(int eventType, Bundle params) {
+                    }
+                });
+            }
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR");
+            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+            listening = true;
+            recognizer.startListening(intent);
+        } catch (Exception e) {
+            listening = false;
+            Log.w(TAG, "startRecognizer failed", e);
+            toast("음성 입력을 시작하지 못했어요");
+            sendVoiceResult("");
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (recognizer != null) {
+            try {
+                recognizer.destroy();
+            } catch (Exception ignored) {
+            }
+            recognizer = null;
+        }
+        super.onDestroy();
+    }
+
+    /* ─────────────────────── 🔄 업데이트(APK) 설치 ─────────────────────── */
+
+    private void updateProgress(int percent, String message) {
+        String js = "try{window.onUpdateProgress&&window.onUpdateProgress("
+                + percent + "," + JSONObject.quote(message == null ? "" : message) + ")}catch(e){}";
+        runOnUiThread(() -> webView.evaluateJavascript(js, null));
+    }
+
+    private void updateError(String message) {
+        String js = "try{window.onUpdateError&&window.onUpdateError("
+                + JSONObject.quote(message == null ? "" : message) + ")}catch(e){}";
+        runOnUiThread(() -> {
+            toast(message == null ? "업데이트에 실패했어요" : message);
+            webView.evaluateJavascript(js, null);
+        });
+    }
+
+    /**
+     * Downloads the release APK into cacheDir/apk and hands it to the package installer.
+     * A file already downloaded at the same size is reused, so a second tap does not
+     * download it again after the user grants the install permission.
+     */
+    private void downloadAndInstall(final String rawUrl, final String rawName) {
+        final String url = rawUrl == null ? "" : rawUrl.trim();
+        if (!url.startsWith("https://") && !url.startsWith("http://")) {
+            updateError("내려받을 주소가 올바르지 않아요");
+            return;
+        }
+        String name = rawName == null ? "" : rawName.replaceAll("[\\\\/:*?\"<>| ]", "_");
+        if (name.isEmpty() || !name.toLowerCase(Locale.US).endsWith(".apk")) {
+            name = "TodoMemo-update.apk";
+        }
+        final String fileName = name;
+        updateProgress(0, "다운로드 준비 중…");
+        new Thread(() -> {
+            HttpURLConnection connection = null;
+            File part = new File(ApkProvider.dir(this), fileName + ".part");
+            File target = new File(ApkProvider.dir(this), fileName);
+            try {
+                URL parsed = new URL(url);
+                String current = url;
+                int redirects = 0;
+                while (true) {
+                    connection = (HttpURLConnection) new URL(current).openConnection();
+                    connection.setInstanceFollowRedirects(true);
+                    connection.setConnectTimeout(15000);
+                    connection.setReadTimeout(30000);
+                    connection.setRequestProperty("User-Agent", "TodoMemo-Updater/" + appVersion());
+                    int code = connection.getResponseCode();
+                    if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                        String location = connection.getHeaderField("Location");
+                        connection.disconnect();
+                        connection = null;
+                        if (location == null || redirects++ >= 5) {
+                            throw new IllegalStateException("redirect");
+                        }
+                        current = new URL(parsed, location).toString();
+                        continue;
+                    }
+                    if (code != 200) {
+                        updateError("다운로드에 실패했어요 · HTTP " + code);
+                        return;
+                    }
+                    break;
+                }
+                long total = connection.getContentLengthLong();
+
+                if (target.exists() && target.length() > 0
+                        && (total <= 0 || target.length() == total)) {
+                    updateProgress(100, "설치 화면을 여는 중…");
+                    runOnUiThread(() -> installApk(target));
+                    return;
+                }
+
+                long done = 0;
+                int lastPercent = -1;
+                try (InputStream in = connection.getInputStream();
+                     FileOutputStream out = new FileOutputStream(part)) {
+                    byte[] buffer = new byte[64 * 1024];
+                    int read;
+                    while ((read = in.read(buffer)) > 0) {
+                        out.write(buffer, 0, read);
+                        done += read;
+                        int percent = total > 0 ? (int) (done * 100 / total)
+                                : (int) Math.min(99, done / (512 * 1024));
+                        if (percent != lastPercent) {
+                            lastPercent = percent;
+                            updateProgress(percent, total > 0
+                                    ? "새 버전 내려받는 중… " + percent + "%"
+                                    : "새 버전 내려받는 중… " + (done / 1048576) + "MB");
+                        }
+                    }
+                }
+                if (part.length() <= 0) {
+                    throw new IllegalStateException("empty download");
+                }
+                //noinspection ResultOfMethodCallIgnored
+                target.delete();
+                if (!part.renameTo(target)) {
+                    throw new IllegalStateException("rename failed");
+                }
+                updateProgress(100, "설치 화면을 여는 중…");
+                runOnUiThread(() -> installApk(target));
+            } catch (Exception e) {
+                Log.w(TAG, "downloadAndInstall failed", e);
+                //noinspection ResultOfMethodCallIgnored
+                part.delete();
+                updateError("업데이트에 실패했어요 · 네트워크를 확인한 뒤 다시 눌러 주세요");
+            } finally {
+                if (connection != null) {
+                    connection.disconnect();
+                }
+            }
+        }, "todo-update").start();
+    }
+
+    private void installApk(File apk) {
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            toast("설치를 허용한 뒤 업데이트 확인을 다시 눌러 주세요");
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())));
+            } catch (Exception e) {
+                Log.w(TAG, "open install settings failed", e);
+            }
+            return;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(ApkProvider.uriFor(this, apk),
+                    "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception e) {
+            Log.w(TAG, "install intent failed", e);
+            toast("설치 화면을 열지 못했어요");
+        }
+    }
+
+    private String appVersion() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "1.0.1";
+        }
+    }
+
     /**
      * Writes a text file into Downloads/할일 and tells the user where it went.
      * API 29+ uses MediaStore (no permission); older devices write the public folder.
@@ -508,7 +813,40 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "1.0.0";
+            return appVersion();
+        }
+    }
+
+    /** JS-facing API: window.AndroidSpeech.* */
+    public class SpeechBridge {
+
+        /** 🎤 버튼: 마이크 권한이 있으면 바로 듣고, 없으면 먼저 권한을 묻는다. */
+        @JavascriptInterface
+        public void startVoiceInput() {
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    micStartPending = true;
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+                    return;
+                }
+                startRecognizer();
+            });
+        }
+
+        @JavascriptInterface
+        public boolean isAvailable() {
+            return SpeechRecognizer.isRecognitionAvailable(MainActivity.this);
+        }
+    }
+
+    /** JS-facing API: window.AndroidUpdater.* */
+    public class UpdaterBridge {
+
+        /** 새 APK 를 내려받아 설치 화면을 연 뒤, 진행률을 window.onUpdateProgress 로 보낸다. */
+        @JavascriptInterface
+        public void downloadAndInstall(final String url, final String name) {
+            MainActivity.this.downloadAndInstall(url, name);
         }
     }
 

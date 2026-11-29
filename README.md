@@ -1,10 +1,19 @@
 # 할 일 · 메모 (todo-android)
 
-`com.choi.todomemo` · versionCode 1 · versionName 1.0.0
+`com.choi.todomemo` · versionCode 2 · versionName 1.0.1
 
 웹 프리뷰(`https://csh1oo4.github.io/tsv-/todo-preview/`)의 `index.html`을 **바이트 그대로**
 `app/src/main/assets/index.html`에 넣고, 안드로이드 WebView로 감싼 앱입니다. 웹과 앱이 같은 파일을
 쓰므로 기능이 갈라지지 않습니다.
+
+## v1.0.1 (2026-11-29)
+
+- 승현 님이 직접 입력한 할 일·메모를 지우고 **샘플 할 일 3건**만 기본값(`def()`)에 남겼습니다
+  (`오후 3시 팀 회의 준비` / `마트 장보기 (우유, 계란)` / `주간 운동 루틴 체크`, 메모 0건).
+- 🎤 **음성 입력**(`AndroidSpeech`)과 🔄 **업데이트 확인·설치**(`AndroidUpdater`)를 네이티브에 붙였습니다.
+- 앱 버전은 HTML 상수가 아니라 `AndroidBridge.getAppVersion()`(패키지 versionName)에서 읽습니다.
+- 웜 파스텔·에디토리얼 테마에서 `메모` 버튼 글자가 두 줄로 쪼개지던 CSS, 설정 시트에서 제목보다
+  위에 붙던 업데이트 카드 순서를 고쳤습니다.
 
 ## 구성
 
@@ -12,7 +21,8 @@
 | --- | --- |
 | `app/src/main/assets/index.html` | 웹 프리뷰와 같은 앱 화면(수정은 프리뷰에서 하고 그대로 복사) |
 | `app/src/main/assets/icons/icon_01~10.png` | 설정의 🎨 앱 아이콘 변경 썸네일(160px) |
-| `app/src/main/java/com/choi/todomemo/MainActivity.java` | WebView 셸 · `AndroidBridge` · `AndroidIcon` |
+| `app/src/main/java/com/choi/todomemo/MainActivity.java` | WebView 셸 · `AndroidBridge` · `AndroidIcon` · `AndroidSpeech` · `AndroidUpdater` |
+| `app/src/main/java/com/choi/todomemo/ApkProvider.java` | 업데이트 APK를 설치 화면에 넘기는 최소 FileProvider |
 | `app/src/main/java/com/choi/todomemo/TodoAlarmReceiver.java` | 완료 시간 알람(AlarmManager + NotificationChannel) |
 | `app/src/main/java/com/choi/todomemo/TodoWidgetProvider.java` | 홈 화면 위젯 |
 | `app/todo-fixed.p12` | 고정 디버그 서명 키(별칭 `todomemo`, 비밀번호 `todomemo123`) |
@@ -20,11 +30,23 @@
 ### JS 브리지
 
 - `AndroidBridge.saveBackupJson(json, name)` / `saveTextFile(text, name, mime)` → `다운로드/할일/`
-- `AndroidBridge.copyToClipboard(text)`, `toast(msg)`, `getAppVersion()`
+- `AndroidBridge.copyToClipboard(text)`, `toast(msg)`, `getAppVersion()` → 실제 versionName
 - `AndroidBridge.scheduleTodoAlarm(json)` / `cancelTodoAlarm(id)` → 알람 예약·취소
 - `AndroidBridge.updateTodoWidget(json)` → 홈 위젯 데이터
 - `AndroidIcon.setIcon('icon_01'~'icon_10')` / `getCurrentIcon()`
   → `Icon01~Icon10` activity-alias를 **켜고 나서** 나머지를 끄는 순서(아이콘 소실 방지)
+- `AndroidSpeech.startVoiceInput()` / `isAvailable()` → 결과는 `window.onNativeVoiceResult(text)`
+  (RECORD_AUDIO 런타임 권한, `ko-KR` 인식, 실패 시 빈 문자열로 마이크 표시를 되돌림)
+- `AndroidUpdater.downloadAndInstall(url, name)` → `cacheDir/apk/`에 내려받아 설치 화면 실행
+  (진행률 `window.onUpdateProgress(pct,msg)`, 실패 `window.onUpdateError(msg)`,
+  '출처를 알 수 없는 앱' 권한이 없으면 설정 화면을 열고, 같은 크기로 이미 받아 둔 파일은 다시 받지 않음)
+
+### 권한
+
+`INTERNET`(릴리스 확인·APK 다운로드) · `REQUEST_INSTALL_PACKAGES`(설치 화면) · `RECORD_AUDIO`(음성 입력) ·
+`POST_NOTIFICATIONS` · `SCHEDULE_EXACT_ALARM` · `RECEIVE_BOOT_COMPLETED` · `VIBRATE` · `WAKE_LOCK` ·
+`WRITE_EXTERNAL_STORAGE(maxSdk 28)`. Android 11+ 음성 인식을 위해 `<queries>`에
+`android.speech.RecognitionService`를 선언합니다.
 
 ## 빌드
 
@@ -56,4 +78,4 @@
     ANDROID_HOME=/workspace/toolchain/sdk \
     /workspace/toolchain/gradle-8.7/bin/gradle assembleDebug
 
-결과: `app/build/outputs/apk/debug/app-debug.apk` → `downloads/TodoMemo-v1.0.0.apk`
+결과: `app/build/outputs/apk/debug/app-debug.apk` → `downloads/TodoMemo-v1.0.1.apk`
