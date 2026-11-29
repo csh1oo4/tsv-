@@ -568,12 +568,20 @@
       background: var(--surface);
       border: 1px solid var(--down-border);
       padding: 3px 8px;
-      border-radius: 12px;
+      border-radius: 999px;
       font-variant-numeric: tabular-nums;
       max-width: 100%;
-      white-space: normal;
-      word-break: keep-all;
+      white-space: nowrap;
+    }
+
+    .down-memo-text {
+      flex: 1 0 100%;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--down-text);
       line-height: 1.35;
+      word-break: keep-all;
+      padding-left: 2px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -1889,7 +1897,8 @@
           });
           getStatusRanges(t, 'down').forEach(r => {
             const memo = blockMemo(t, r);
-            chips.push(`<span class="down-chip" title="${escapeHtml(memo)}">🛠 ${r.label}${memo ? ' · ' + escapeHtml(memo) : ''}</span>`);
+            chips.push(`<span class="down-chip">🛠 ${r.label}</span>`);
+            if (memo) chips.push(`<span class="down-memo-text" title="${escapeHtml(memo)}">${escapeHtml(memo)}</span>`);
           });
         }
         if (chips.length > 0) {
