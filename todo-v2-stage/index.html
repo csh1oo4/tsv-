@@ -515,11 +515,10 @@ function applyUI(id,silent){
   pv();
   if(!silent){render();if(!$('#cfg').hidden)cRender();toast('디자인을 ‘'+t.name.replace(/^\d+\.\s*/,'')+'’으로 바꿨어요')}
 }
-applyUI(UI,1);
-
 let V={v:'all',l:'',q:'',id:null,nl:0,cm:null,cd:null,pv:'all'},tm0,bn0,dragged=false;
 const VIEWS=[['all','전체'],['today','오늘'],['up','예정'],['cal','달력'],['done','완료']];
 const lab=d=>d==fd(0)?'오늘':d==fd(1)?'내일':d==fd(-1)?'어제':(+d.slice(5,7))+'월 '+(+d.slice(8))+'일 ('+W[new Date(d+'T12:00:00').getDay()]+')';
+applyUI(UI,1);
 function parse(s){const r={t:'',d:'',tm:'',p:0,l:'',rp:''},n=new Date();let t=s;const rx=(re,f)=>{t=t.replace(re,(...a)=>{f(a);return ' '})};
 rx(/#(\S+)/,a=>{const x=S.L.find(l=>l.n==a[1]);if(x)r.l=x.id});rx(/!{1,3}/,a=>r.p=a[0].length);rx(/매(일|주|월)/,a=>r.rp='매'+a[1]);
 rx(/(오늘|내일|모레)/,a=>r.d=fd({오늘:0,내일:1,모레:2}[a[1]]));
