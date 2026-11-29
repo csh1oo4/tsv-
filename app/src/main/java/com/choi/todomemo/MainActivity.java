@@ -432,7 +432,18 @@ public class MainActivity extends Activity {
     private void sendVoiceResult(String text) {
         String js = "try{window.onNativeVoiceResult&&window.onNativeVoiceResult("
                 + JSONObject.quote(text == null ? "" : text) + ")}catch(e){}";
-        webView.evaluateJavascript(js, null);
+        evaluate(js);
+    }
+
+    /** Runs JS in the page; safe after the view is gone (a late download result). */
+    private void evaluate(String js) {
+        try {
+            if (webView != null) {
+                webView.evaluateJavascript(js, null);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "evaluateJavascript failed", e);
+        }
     }
 
     private void startRecognizer() {
@@ -548,7 +559,7 @@ public class MainActivity extends Activity {
     private void updateProgress(int percent, String message) {
         String js = "try{window.onUpdateProgress&&window.onUpdateProgress("
                 + percent + "," + JSONObject.quote(message == null ? "" : message) + ")}catch(e){}";
-        runOnUiThread(() -> webView.evaluateJavascript(js, null));
+        runOnUiThread(() -> evaluate(js));
     }
 
     private void updateError(String message) {
@@ -556,7 +567,7 @@ public class MainActivity extends Activity {
                 + JSONObject.quote(message == null ? "" : message) + ")}catch(e){}";
         runOnUiThread(() -> {
             toast(message == null ? "업데이트에 실패했어요" : message);
-            webView.evaluateJavascript(js, null);
+            evaluate(js);
         });
     }
 
