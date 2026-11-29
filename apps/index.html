@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>앱 프리뷰 모음 · 최승현</title>
+<style>
+:root{
+  --bg:#0b1020;--bg2:#121a33;--card:#161f3a;--card2:#1b2647;
+  --tx:#eef2ff;--sub:#9aa8c7;--ln:#26314f;
+  --ac:#4f8cff;--ac2:#22c55e;--warn:#f59e0b;--pin:#a855f7;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  background:
+    radial-gradient(1100px 500px at 8% -8%, #1b2a5c 0%, transparent 60%),
+    radial-gradient(900px 460px at 100% 0%, #2a1b4d 0%, transparent 55%),
+    var(--bg);
+  color:var(--tx);
+  padding:calc(20px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px));
+  line-height:1.55;
+}
+.wrap{max-width:760px;margin:0 auto}
+header h1{font-size:22px;margin:4px 0 6px;letter-spacing:-.4px}
+header p{margin:0;color:var(--sub);font-size:13.5px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:11.5px;color:var(--sub);background:#0f1730;border:1px solid var(--ln);padding:4px 9px;border-radius:999px}
+.grid{display:grid;gap:14px;margin-top:18px}
+.card{
+  background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);
+  border:1px solid var(--ln);border-radius:18px;padding:16px 15px 14px;
+  box-shadow:0 10px 26px rgba(0,0,0,.28);
+}
+.card-head{display:flex;align-items:flex-start;gap:11px}
+.ico{
+  width:42px;height:42px;flex:0 0 42px;border-radius:12px;display:grid;place-items:center;
+  font-size:21px;background:#0d1730;border:1px solid var(--ln)
+}
+.t{font-size:16.5px;font-weight:700;letter-spacing:-.3px;margin:0}
+.d{font-size:12.5px;color:var(--sub);margin:2px 0 0}
+.ver{
+  margin-left:auto;font-size:11px;font-weight:700;color:#dbe6ff;
+  background:#22315c;border:1px solid #33477d;border-radius:999px;padding:3px 8px;white-space:nowrap
+}
+.ver.live{color:#cfeee0;background:#123a2c;border-color:#1d5c46}
+.ver.prev{color:#fde9c8;background:#3b2a10;border-color:#6b4c16}
+.rows{display:flex;flex-direction:column;gap:8px;margin-top:13px}
+a.btn{
+  display:flex;align-items:center;gap:9px;width:100%;text-decoration:none;
+  font-size:13.5px;font-weight:600;color:var(--tx);
+  background:#0f1a36;border:1px solid var(--ln);border-radius:12px;padding:11px 12px;
+  transition:transform .06s ease, background .15s ease
+}
+a.btn:active{transform:scale(.985)}
+a.btn .k{font-size:11px;font-weight:700;color:var(--sub);min-width:52px}
+a.btn .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.btn .ar{color:var(--sub);font-size:12px}
+a.btn.pri{background:linear-gradient(180deg,#2b56b8,#1f3f8a);border-color:#3a63c9}
+a.btn.apk{background:#152a1f;border-color:#245c3a}
+a.btn.apk .ar{color:#8ee0ae}
+.note{
+  font-size:12px;color:var(--sub);margin-top:9px;padding-top:10px;border-top:1px dashed var(--ln)
+}
+footer{margin-top:22px;text-align:center;font-size:11.5px;color:#6c7a99}
+footer a{color:#8fa8dd;text-decoration:none}
+.gap{height:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>📱 앱 프리뷰 모음</h1>
+  <p>웹 미리보기와 APK 내려받기를 한 곳에 모았습니다. 링크는 모두 그대로 동작합니다.</p>
+  <div class="meta">
+    <span class="chip">최종 정리 2026-11-29</span>
+    <span class="chip">웹앱 4종 · APK 4종</span>
+    <span class="chip">Android 전용 설치</span>
+  </div>
+</header>
+
+<div class="grid">
+
+  <!-- 01 TSV 근무 달력 -->
+  <section class="card">
+    <div class="card-head">
+      <div class="ico">🗓️</div>
+      <div>
+        <h2 class="t">TSV 근무 달력</h2>
+        <p class="d">4조 3교대 근무표 · 급여 근태 요약 · 알람 · 위젯 · 조별 공유</p>
+      </div>
+      <span class="ver live">v2.6.0</span>
+    </div>
+    <div class="rows">
+      <a class="btn pri" href="./../" target="_blank" rel="noopener">
+        <span class="k">정식 웹앱</span><span class="v">TSV 교대달력 — 실제 사용 버전</span><span class="ar">열기 →</span>
+      </a>
+      <a class="btn" href="./../preview/" target="_blank" rel="noopener">
+        <span class="k">미리보기</span><span class="v">v2.6-preview — 새 기능 먼저 보기</span><span class="ar">열기 →</span>
+      </a>
+      <a class="btn apk" href="https://github.com/csh1oo4/tsv-/releases/download/duty-calendar-v2.6.0/TSV-DutyCalendar-v2.6.0.apk">
+        <span class="k">APK 최신</span><span class="v">TSV-근무달력-v2.6.0.apk · 5.5MB</span><span class="ar">⬇</span>
+      </a>
+      <a class="btn" href="https://github.com/csh1oo4/tsv-/releases/download/duty-calendar-v2.5.4/TSV-DutyCalendar-v2.5.4.apk">
+        <span class="k">APK 이전</span><span class="v">TSV-근무달력-v2.5.4.apk · 5.5MB (알람 무음 수정판)</span><span class="ar">⬇</span>
+      </a>
+      <a class="btn" href="https://github.com/csh1oo4/tsv-/releases/tag/duty-calendar-v2.6.0" target="_blank" rel="noopener">
+        <span class="k">릴리스</span><span class="v">v2.6.0 변경 내역 보기</span><span class="ar">→</span>
+      </a>
+    </div>
+    <div class="note">v2.6.0 — 연차·휴가 항목, 첫 실행 설정 마법사, 앱 사용 가이드 추가. 웹앱과 APK는 같은 데이터(급여 규칙·근무표)를 씁니다.</div>
+  </section>
+
+  <!-- 02 AMMK 달력 -->
+  <section class="card">
+    <div class="card-head">
+      <div class="ico">🏭</div>
+      <div>
+        <h2 class="t">AMMK 달력</h2>
+        <p class="d">회사명·근무 형태를 직접 정하는 범용 교대 달력 (조원 공유용)</p>
+      </div>
+      <span class="ver prev">미리보기</span>
+    </div>
+    <div class="rows">
+      <a class="btn pri" href="./../ammk-preview/" target="_blank" rel="noopener">
+        <span class="k">미리보기</span><span class="v">AMMK 달력 — 범용 교대 설정판</span><span class="ar">열기 →</span>
+      </a>
+      <a class="btn" href="https://github.com/csh1oo4/tsv-/tree/gh-pages/ammk-preview" target="_blank" rel="noopener">
+        <span class="k">소스</span><span class="v">ammk-preview 폴더 (단일 HTML)</span><span class="ar">→</span>
+      </a>
+    </div>
+    <div class="note">아직 APK는 없습니다. 미리보기로 먼저 확인하고, 확정되면 APK를 만들어 같은 자리에 올립니다.</div>
+  </section>
+
+  <!-- 03 할 일 · 메모 -->
+  <section class="card">
+    <div class="card-head">
+      <div class="ico">✅</div>
+      <div>
+        <h2 class="t">할 일 · 메모</h2>
+        <p class="d">할 일·메모·고정·검색 · 5가지 UI 테마 · 음성 입력 · JSON 백업</p>
+      </div>
+      <span class="ver prev">v1.0</span>
+    </div>
+    <div class="rows">
+      <a class="btn pri" href="./../todo-preview/" target="_blank" rel="noopener">
+        <span class="k">미리보기</span><span class="v">할 일 · 메모 — 웹에서 바로 쓰기</span><span class="ar">열기 →</span>
+      </a>
+      <a class="btn apk" href="https://github.com/csh1oo4/tsv-/releases/download/todo-v1.0.0/TodoMemo-v1.0.0.apk">
+        <span class="k">APK</span><span class="v">할일메모-v1.0.0.apk · 1.6MB</span><span class="ar">⬇</span>
+      </a>
+      <a class="btn" href="https://github.com/csh1oo4/tsv-/releases/tag/todo-v1.0.0" target="_blank" rel="noopener">
+        <span class="k">릴리스</span><span class="v">v1.0.0 변경 내역 보기</span><span class="ar">→</span>
+      </a>
+    </div>
+    <div class="note">데이터는 폰 안에만 저장됩니다. 기기 변경 전에는 설정 → 백업(JSON)으로 내보내 두세요.</div>
+  </section>
+
+  <!-- 04 SynoFile Pro -->
+  <section class="card">
+    <div class="card-head">
+      <div class="ico">🗂️</div>
+      <div>
+        <h2 class="t">SynoFile Pro</h2>
+        <p class="d">시놀로지 NAS 파일 관리 — WebDAV 연결 · 업로드·다운로드·미리보기</p>
+      </div>
+      <span class="ver live">v1.2</span>
+    </div>
+    <div class="rows">
+      <a class="btn apk" href="https://github.com/csh1oo4/tsv-/releases/download/file-manager-v1.2/SynoFile-Pro-v1.2.apk">
+        <span class="k">APK 최신</span><span class="v">SynoFile-Pro-v1.2.apk · 1.6MB</span><span class="ar">⬇</span>
+      </a>
+      <a class="btn" href="https://github.com/csh1oo4/tsv-/releases/tag/file-manager-v1.2" target="_blank" rel="noopener">
+        <span class="k">릴리스</span><span class="v">v1.2 (WebDAV) 변경 내역</span><span class="ar">→</span>
+      </a>
+      <a class="btn" href="https://github.com/csh1oo4/tsv-/releases" target="_blank" rel="noopener">
+        <span class="k">전체</span><span class="v">GitHub 릴리스 전체 보기 (모든 APK·이전 버전)</span><span class="ar">→</span>
+      </a>
+    </div>
+    <div class="note">APK 설치 시 "출처를 알 수 없는 앱 허용"이 한 번 필요합니다. 설치 후에는 그냥 실행하면 됩니다.</div>
+  </section>
+
+</div>
+
+<footer>
+  csh1oo4/tsv- · GitHub Pages · 2026-11-29 정리<br>
+  <a href="https://drive.google.com/drive/folders/1RMJ5VOW8QbfkH0IuHVSCTp2XOjo2757F" target="_blank" rel="noopener">구글 드라이브 '어플만들기' 폴더에서도 같은 파일을 받을 수 있어요</a>
+</footer>
+</div>
+</body>
+</html>
