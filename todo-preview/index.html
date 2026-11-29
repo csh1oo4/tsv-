@@ -166,26 +166,26 @@ h3.od,.od{color:var(--p3)}
 :root[data-ui=glass] .r{
   background:rgba(255,255,255,.46);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
   border:1px solid rgba(255,255,255,.78);border-radius:18px;padding:13px 14px;margin-bottom:9px;
-  box-shadow:0 6px 20px rgba(99,102,241,.07);
+  box-shadow:0 6px 20px rgba(99,102,241,.07);align-items:flex-start;
 }
-:root[data-ui=glass] .ck{width:24px;height:24px;border-width:1.8px;border-color:#94a3b8;background:rgba(255,255,255,.4)}
+:root[data-ui=glass] .ck{width:24px;height:24px;margin-top:-1px;border-width:1.8px;border-color:#94a3b8;background:rgba(255,255,255,.4)}
 :root[data-ui=glass] .ck.p3{border-color:#f87171;background:#fca5a5}
 :root[data-ui=glass] .ck.p2,:root[data-ui=glass] .ck.p1{border-color:#fb923c;background:#fed7aa}
 :root[data-ui=glass] .dn .ck{background:#9ca3af;border-color:#9ca3af}
 :root[data-ui=glass] .gl-tag{padding:2px 9px;border-radius:999px;color:#fff;font-size:11px;font-weight:700}
-:root[data-ui=glass] .gl-cal{flex:none;color:#475569;opacity:.85}
+:root[data-ui=glass] .gl-cal{flex:none;color:#475569;opacity:.85;margin-top:2px}
 
 /* 2. 미니멀 에디토리얼 행 */
 :root[data-ui=editorial] .r{
   background:transparent;border-bottom:1px solid #eceae4;border-radius:0;padding:12px 2px;margin-bottom:0;align-items:flex-start;
 }
-:root[data-ui=editorial] .ck{width:22px;height:22px;margin-top:16px;border-width:1.8px;border-color:#9ca3af;background:transparent}
+:root[data-ui=editorial] .ck{width:22px;height:22px;margin-top:26px;border-width:1.8px;border-color:#9ca3af;background:transparent}
 :root[data-ui=editorial] .ck.p1{border-color:#7c9a8e;background:rgba(124,154,142,.12)}
 :root[data-ui=editorial] .ck.p2{border-color:#c88a3b;background:rgba(200,138,59,.12)}
 :root[data-ui=editorial] .ck.p3{border-color:#c06c54;background:rgba(192,108,84,.12)}
 :root[data-ui=editorial] .dn .ck{background:#8ea69b;border-color:#8ea69b}
 :root[data-ui=editorial] .ed-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:700;color:#fff;margin-bottom:4px}
-:root[data-ui=editorial] .ed-ico{flex:none;margin-top:18px;color:#8c857b}
+:root[data-ui=editorial] .ed-ico{flex:none;margin-top:29px;color:#8c857b}
 
 /* 3. 미드나잇 OLED 카드 (55808.png) */
 :root[data-ui=oled] .r{
@@ -221,9 +221,9 @@ h3.od,.od{color:var(--p3)}
 /* 5. 벤토 대시보드 카드 (55809.png) */
 :root[data-ui=bento] .r{
   background:#ffffff;border:1px solid #e5e9f2;border-radius:16px;padding:13px 14px;margin-bottom:9px;
-  box-shadow:0 2px 8px rgba(15,23,42,.04);
+  box-shadow:0 2px 8px rgba(15,23,42,.04);align-items:flex-start;
 }
-:root[data-ui=bento] .ck{width:24px;height:24px;border-width:1.8px;border-color:#94a3b8;color:#1e293b;background:#ffffff}
+:root[data-ui=bento] .ck{width:24px;height:24px;margin-top:-1px;border-width:1.8px;border-color:#94a3b8;color:#1e293b;background:#ffffff}
 :root[data-ui=bento] .dn .ck{background:#cbd5e1;border-color:#94a3b8;color:#1e293b}
 :root[data-ui=bento] .bn-pill{padding:2.5px 8px;border-radius:999px;font-size:11px;font-weight:700}
 :root[data-ui=bento] .bn-time{background:#dbeafe;color:#1d4ed8}
@@ -477,15 +477,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const TD=()=>key(new Date()),fd=k=>{const x=new Date();x.setDate(x.getDate()+k);return key(x)};
 const def=()=>({
   L:[{id:'a',n:'개인',c:'#5b6cff'},{id:'b',n:'업무',c:'#9b6bdc'},{id:'c',n:'쇼핑',c:'#2fb7a3'}],
-  T:[
-    {id:'demo1',t:'오후 3시 회의',d:fd(0),tm:'15:00',p:3,l:'b',n:'주간 진행 현황 공유',s:[{t:'자료 정리',x:1},{t:'회의실 예약',x:0}],att:[],r:'매주',x:0,cal:1,al:1,ab:30,afx:0,ts:Date.now()},
-    {id:'demo2',t:'마트 장보기 (우유, 계란)',d:fd(0),tm:'19:00',p:2,l:'c',n:'',s:[],att:[],r:'',x:0,cal:1,al:1,ab:15,afx:0,ts:Date.now()-1000},
-    {id:'demo3',t:'주간 업무 보고서 작성',d:fd(1),tm:'10:00',p:2,l:'b',n:'',s:[],att:[],r:'매주',x:0,cal:1,al:0,ab:0,afx:0,ts:Date.now()-2000},
-    {id:'demo4',t:'운동 및 건강 관리',d:fd(0),tm:'',p:1,l:'a',n:'',s:[{t:'스트레칭 15분',x:0},{t:'러닝 30분',x:0}],att:[{id:'f_demo',name:'식단표.pdf',type:'application/pdf',size:120400}],r:'매일',x:0,cal:0,al:0,ab:0,afx:0,ts:Date.now()-3000}
-  ],
-  M:[
-    {id:'m1',t:'좌우로 화면을 밀면 할 일과 메모를 바로 전환할 수 있어요.\n상단 팔레트 아이콘(🎨)에서 5가지 디자인을 직접 바꿔 보세요!',pin:1,ts:Date.now(),att:[]}
-  ]
+  T:[],
+  M:[]
 });
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||typeof S!=='object')S=def();
@@ -607,14 +600,14 @@ const row=t=>{
     const htag=l?` <span style="color:${l.id=='c'?'#6ee7b7':'#818cf8'}">#${esc(l.n)}</span>`:'';
     const sub=[t.d?`<span>🕒 ${lab(t.d)}${t.tm?' '+t.tm:''}</span>`:'',t.r?`<span>↻ ${t.r}</span>`:''].filter(Boolean).join('');
     const foot=[t.al?`<span>🔔 ${abl(t.ab||0)}</span>`:'',ds?`<span>☑ ${t.s.filter(z=>z.x).length}/${ds}</span>`:'',t.cal?`<span>📅 달력</span>`:'',na?`<span>📎 ${na}</span>`:''].filter(Boolean).join('');
-    return `<div class="r${t.x?' dn':''}" onclick="op('${t.id}')"><div class="ol-top"><button class="ck p${t.p}" onclick="event.stopPropagation();tg('${t.id}')">✓</button><div class="rb"><div class="rt">${esc(t.t)}${bang}${htag}</div>${sub?`<div class="ol-sub">${sub}</div>`:''}</div>${catBadge(l,'oled')}</div>${foot?`<div class="ol-foot">${foot}</div>`:''}</div>`;
+    return `<div class="r${t.x?' dn':''}" onclick="op('${t.id}')"><div class="ol-top"><button class="ck p${t.p}" onclick="event.stopPropagation();tg('${t.id}')">${t.x?'✓':''}</button><div class="rb"><div class="rt">${esc(t.t)}${bang}${htag}</div>${sub?`<div class="ol-sub">${sub}</div>`:''}</div>${catBadge(l,'oled')}</div>${foot?`<div class="ol-foot">${foot}</div>`:''}</div>`;
   }
 
   /* 4. 웜 파스텔 택타일 (55806.png) */
   if(UI=='pastel'){
     const sub=[t.d?`<span class="${isOd?'od':''}">${lab(t.d)}${t.tm?' '+t.tm:''}</span>`:'',t.r?`<span>↻ ${t.r}</span>`:'',na?`<span>📎 ${na}개</span>`:''].filter(Boolean).join('');
     const subsHtml=ds?`<div class="pa-subs">${t.s.slice(0,3).map(z=>`<div class="pa-sub${z.x?' on':''}"><i></i><span>${esc(z.t)}</span></div>`).join('')}</div>`:'';
-    return `<div class="r${t.x?' dn':''}" onclick="op('${t.id}')"><button class="ck p${t.p}" onclick="event.stopPropagation();tg('${t.id}')">${t.p==3&&!t.x?'':(t.x||t.p>0?'✓':'')}</button><div class="rb"><div class="rt">${esc(t.t)}</div>${sub?`<div class="rm">${sub}</div>`:''}${subsHtml}</div>${catBadge(l,'pastel')}</div>`;
+    return `<div class="r${t.x?' dn':''}" onclick="op('${t.id}')"><button class="ck p${t.p}" onclick="event.stopPropagation();tg('${t.id}')">${t.x?'✓':''}</button><div class="rb"><div class="rt">${esc(t.t)}</div>${sub?`<div class="rm">${sub}</div>`:''}${subsHtml}</div>${catBadge(l,'pastel')}</div>`;
   }
 
   /* 5. 벤토 대시보드 프로 (55809.png) */
@@ -654,7 +647,7 @@ function list(){
     if(g!=last){if(g)h+=`<h3 class="${k=='o'?'od':''}">${g}</h3>`;last=g}
     h+=row(t);
   }
-  $('#mn').innerHTML=h||`<div class="em">${V.v=='done'?'완료한 일이 아직 없어요':'모두 끝냈어요 🎉<br>아래에서 새 할 일을 추가해 보세요'}</div>`;
+  $('#mn').innerHTML=h+(a.length?'':`<div class="em">${V.v=='done'?'완료한 일이 아직 없어요':V.q?'검색 결과가 없어요':S.T.filter(t=>t.x).length?'모두 끝냈어요 🎉<br>아래에서 새 할 일을 추가해 보세요':'아직 할 일이 없어요<br>아래에서 첫 할 일을 추가해 보세요'}</div>`);
   if(V.v=='done'&&a.length)$('#mn').innerHTML+='<button class="x" style="width:100%" onclick="mut(()=>S.T=S.T.filter(t=>!t.x),`완료 항목을 비웠어요`)">완료 항목 비우기</button>';
 }
 function render(){
