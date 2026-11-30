@@ -593,7 +593,7 @@ if(!S||typeof S!=='object')S=def();
 S.L=Array.isArray(S.L)&&S.L.length?S.L:def().L;
 S.T=Array.isArray(S.T)?S.T:[];
 S.M=Array.isArray(S.M)?S.M:[];
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(window.AndroidBridge&&window.AndroidBridge.updateTodoWidget)try{wbridge()}catch(e){}};
 
 /* ══ UI 테마 5종 엔진 ══ */
 const UI_KEY='td1_ui_theme';
@@ -1010,7 +1010,17 @@ const WF=[['today','오늘 할 일'],['cal','달력 연동'],['undone','미완�
 function witems(){const td=TD();let a=S.T.filter(t=>!t.x);
 if(WC.filter=='today')a=a.filter(t=>t.d==td);else if(WC.filter=='cal')a=a.filter(t=>t.cal&&t.d);
 const rk=t=>!t.d?3:t.d<td?0:t.d==td?1:2;return a.sort((x,y)=>rk(x)-rk(y)||y.p-x.p||((x.tm||'99')<(y.tm||'99')?-1:1))}
-function wbridge(){try{window.AndroidBridge?.updateTodoWidget?.(JSON.stringify({size:WC.size,filter:WC.filter,theme:WC.theme,uiTheme:UI,font:WC.font,items:witems().map(t=>({id:t.id,title:t.t,done:!!t.x,date:t.d||'',time:t.tm||'',cal:!!t.cal,alarm:!!t.al})),updated:Date.now()}))}catch(e){}}
+function wbridge(){try{window.AndroidBridge?.updateTodoWidget?.(JSON.stringify({size:WC.size,filter:WC.filter,theme:WC.theme,uiTheme:UI,font:WC.font,items:witems().map(t=>({id:t.id,title:t.t,done:!!t.x,date:t.d||'',time:t.tm||'',cal:!!t.cal,alarm:!!t.al})),doneCount:S.T.filter(t=>t.x&&t.d===TD()).length,total:S.T.filter(t=>t.d===TD()).length,updated:Date.now()}))}catch(e){}}
+window.onWidgetToggle=function(id,done,silent){
+ try{const t=S.T.find(x=>String(x.id)===String(id));if(!t)return '0';
+  if((!!t.x)===(!!done))return '1';
+  if(!t.x&&t.r&&t.d)S.T.unshift({...t,id:uid(),d:nxt(t),s:t.s.map(z=>({...z,x:0})),att:(t.att||[]).map(z=>({...z})),afx:0});
+  t.x=t.x?0:1;t.dn=t.x?Date.now():0;save();render();sh();
+  if(!silent)toast(done?'위젯에서 완료로 표시했어요':'위젯에서 완료를 풀었어요');
+  return '1'
+ }catch(e){return '0'}
+};
+window.onWidgetToggles=function(map){try{Object.keys(map||{}).forEach(k=>window.onWidgetToggle(k,map[k],true));return '1'}catch(e){return '0'}};
 function wsave(){try{localStorage.setItem(WK,JSON.stringify(WC))}catch(e){}wbridge()}
 function wgo(){$('#wbk').hidden=false;$('#wg').hidden=false;wgRender();wbridge()}
 function wClose(){$('#wbk').hidden=true;$('#wg').hidden=true}
@@ -1102,7 +1112,7 @@ function lbHide(){const b=$('#lb');b.hidden=true;b.innerHTML=''}
 /* ══ 확장 5: 설정 ══ */
 const SK='td1_sort',SORTS=[['default','기본값 (마감일+우선순위)'],['due','마감일 빠른순'],['prio','우선순위 높은순'],['new','최신 등록순'],['name','이름순(가나다)']];
 let SO='default';try{const sv=localStorage.getItem(SK);if(SORTS.some(x=>x[0]==sv))SO=sv}catch(e){}
-const WEB_URL='https://csh1oo4.github.io/tsv-/todo-preview/',APK_URL='https://github.com/csh1oo4/tsv-/releases/tag/todo-v1.0.2',APP_VER=(()=>{try{const v=window.AndroidBridge&&window.AndroidBridge.getAppVersion&&window.AndroidBridge.getAppVersion();if(v&&/^\d+\.\d+/.test(String(v)))return String(v)}catch(e){}return '1.0.2'})();
+const WEB_URL='https://csh1oo4.github.io/tsv-/todo-preview/',APK_URL='https://github.com/csh1oo4/tsv-/releases/tag/todo-v1.0.3',APP_VER=(()=>{try{const v=window.AndroidBridge&&window.AndroidBridge.getAppVersion&&window.AndroidBridge.getAppVersion();if(v&&/^\d+\.\d+/.test(String(v)))return String(v)}catch(e){}return '1.0.3'})();
 const REL_API='https://api.github.com/repos/csh1oo4/tsv-/releases?per_page=20';
 let UCTXT='';
 const vnum=v=>String(v||'').replace(/^todo-v/i,'').replace(/^v/i,'').split('.').map(x=>parseInt(x,10)||0);
