@@ -388,6 +388,17 @@ h3.od,.od{color:var(--p3)}
 .we{flex:1;display:grid;place-items:center;opacity:.55;font-size:12px;text-align:center}
 .wm{font-size:10px;opacity:.55;font-weight:700}
 .wgsec{margin-top:14px}.wgsec p{margin:0 0 2px;font-size:11px;color:var(--sub)}
+
+.tsv-bar{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:7px 10px;border-radius:12px;background:var(--card);border:1px solid var(--bd);font-size:11px;flex-wrap:wrap}
+.tsv-bar b{font-weight:700;color:var(--tx);margin-right:auto}
+.tsv-bar button{border:1px solid var(--bd);background:transparent;color:var(--sub);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer}
+.tsv-bar button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.cd{gap:2px}
+.tsv-b{font-size:9px;font-weight:800;line-height:1;padding:2px 5px;border-radius:5px;letter-spacing:-.2px}
+.tsv-주{background:#dbeafe;color:#1d4ed8}
+.tsv-야{background:#ede9fe;color:#6d28d9}
+.tsv-휴{background:#f1f5f9;color:#64748b}
+.tsv-day-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle;margin-left:6px}
 .wnote{margin-top:16px;padding:11px 13px;border-radius:13px;background:var(--ac2);color:var(--ac);font-size:12px;line-height:1.5}
 /* ── 다중 선택 삭제 ── */
 .r{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -959,19 +970,27 @@ try{if(window.AndroidBridge&&window.AndroidBridge.saveTextFile){window.AndroidBr
 try{const blob=new Blob([txt],{type:'text/calendar;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('.ics 파일을 내려받았어요 · 달력 앱에서 열어 추가하세요')}catch(e){toast('달력 파일을 만들지 못했어요')}}
 function tglCal(){const t=S.T.find(x=>x.id==V.id);if(!t)return;t.cal=t.cal?0:1;if(t.cal&&!t.d)t.d=TD();save();render();sh();toast(t.cal?'달력 연동을 켰어요 · 달력 탭에 표시돼요':'달력 연동을 껐어요')}
 function cmv(d){const y=+V.cm.slice(0,4),m=+V.cm.slice(5,7),x=new Date(y,m-1+d,1);V.cm=x.getFullYear()+'-'+pad(x.getMonth()+1);render()}
+const TSV_GK='td1_tsv_grp',TSV_PAT=['주','주','주','주','휴','휴','야','야','야','야','휴','휴'],TSV_OFF={A:3,B:7,C:11};
+let TSV_G='B';try{const v=localStorage.getItem(TSV_GK);if(v!==null)TSV_G=v}catch(e){}
+function setTsvG(g){TSV_G=g;try{localStorage.setItem(TSV_GK,g)}catch(e){}render()}
+function tsvShift(dk,g){if(!g||!TSV_OFF.hasOwnProperty(g))return '';const [ay,am,ad]=[2026,11,22];const [ty,tm,td]=dk.split('-').map(Number);const diff=Math.round((Date.UTC(ty,tm-1,td)-Date.UTC(ay,am-1,ad))/86400000);const len=12;return TSV_PAT[((diff+TSV_OFF[g])%len+len)%len]}
+function tsvLabel(s){return s=='주'?'주간 08:00~20:00':s=='야'?'야간 20:00~08:00':s=='휴'?'휴무':''}
 function calView(){const now=new Date();if(!V.cm)V.cm=now.getFullYear()+'-'+pad(now.getMonth()+1);if(!V.cd)V.cd=TD();
 const y=+V.cm.slice(0,4),m=+V.cm.slice(5,7),dim=new Date(y,m,0).getDate(),st=new Date(y,m-1,1).getDay();
 const all=S.T.filter(t=>t.cal&&t.d&&(!V.q||(t.t+t.n).includes(V.q))),by={};all.forEach(t=>{(by[t.d]=by[t.d]||[]).push(t)});
 let cells='';for(let i=0;i<st;i++)cells+='<div class="cd out"></div>';
-for(let d=1;d<=dim;d++){const k=key(new Date(y,m-1,d)),its=by[k]||[];
-cells+=`<div class="cd${k==TD()?' td':''}${k==V.cd?' sel':''}${its.length?' has':''}" onclick="V.cd='${k}';render()"><b>${d}</b>${its.length?'<i></i>':''}</div>`}
+for(let d=1;d<=dim;d++){const k=key(new Date(y,m-1,d)),its=by[k]||[],sh=TSV_G?tsvShift(k,TSV_G):'';
+cells+=`<div class="cd${k==TD()?' td':''}${k==V.cd?' sel':''}${its.length?' has':''}" onclick="V.cd='${k}';render()"><b>${d}</b>${sh?`<span class="tsv-b tsv-${sh}">${sh}</span>`:''}${its.length?'<i></i>':''}</div>`}
 const pads=(7-(st+dim)%7)%7;for(let i=0;i<pads;i++)cells+='<div class="cd out"></div>';
 const its=(by[V.cd]||[]).slice().sort((a,b)=>((a.tm||'99')<(b.tm||'99')?-1:(a.tm||'99')>(b.tm||'99')?1:0));
+const selSh=TSV_G?tsvShift(V.cd,TSV_G):'';
+const gBtns=[['B','B조(승현)'],['A','A조'],['C','C조'],['','끄기']].map(([v,n])=>`<button class="${TSV_G==v?'on':''}" onclick="setTsvG('${v}')">${n}</button>`).join('');
 $('#mn').innerHTML=`<div class="cnav"><button onclick="cmv(-1)" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button onclick="cmv(1)" aria-label="다음 달">›</button><button class="tday" onclick="V.cm=null;V.cd=null;render()">오늘</button></div>
+<div class="tsv-bar"><b>🏭 TSV 근무 순환표</b>${gBtns}</div>
 <div class="cg">${'일월화수목금토'.split('').map(d=>`<div class="cw">${d}</div>`).join('')}${cells}</div>
-<h3>${lab(V.cd)} <span class="hint">${its.length}개</span></h3>
+<h3>${lab(V.cd)} <span class="hint">${its.length}개</span>${selSh?`<span class="tsv-day-pill tsv-${selSh}">${TSV_G}조 ${tsvLabel(selSh)}</span>`:''}</h3>
 ${its.length?its.map(row).join(''):'<div class="em2">이 날짜에 달력 연동된 일정이 없어요</div>'}
-<div class="cnote">달력 탭에는 <b>📅 달력 연동</b>을 켠 항목만 나옵니다. 할 일을 눌러 상세에서 켜고 끌 수 있어요.</div>`}
+<div class="cnote">달력 탭에는 <b>📅 달력 연동</b>을 켠 항목과 <b>TSV 12일 순환 근무표</b>가 함께 표시됩니다.</div>`}
 
 /* ══ 확장 3: 위젯 ══ */
 const WK='td1_widget_cfg',WDEF={size:'4x2',filter:'today',theme:'ui',font:'normal'};
