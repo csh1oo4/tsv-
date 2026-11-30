@@ -390,7 +390,7 @@ h3.od,.od{color:var(--p3)}
 .wm{font-size:10px;opacity:.55;font-weight:700}
 .wgsec{margin-top:14px}.wgsec p{margin:0 0 2px;font-size:11px;color:var(--sub)}
 
-.tsv-bar{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:7px 10px;border-radius:12px;background:var(--card);border:1px solid var(--bd);font-size:11px;flex-wrap:wrap}
+.tsv-bar{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 8px;font-size:11px}
 .tsv-bar b{font-weight:700;color:var(--tx);margin-right:auto}
 .tsv-bar button{border:1px solid var(--bd);background:transparent;color:var(--sub);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer}
 .tsv-bar button.on{background:var(--ac);border-color:var(--ac);color:#fff}
@@ -987,7 +987,7 @@ const its=(by[V.cd]||[]).slice().sort((a,b)=>((a.tm||'99')<(b.tm||'99')?-1:(a.tm
 const selSh=TSV_G?tsvShift(V.cd,TSV_G):'';
 const gBtns=[['B','형부'],['','끄기']].map(([v,n])=>`<button class="${TSV_G==v?'on':''}" onclick="setTsvG('${v}')">${n}</button>`).join('');
 $('#mn').innerHTML=`<div class="cnav"><button onclick="cmv(-1)" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button onclick="cmv(1)" aria-label="다음 달">›</button><button class="tday" onclick="V.cm=null;V.cd=null;render()">오늘</button></div>
-<div class="tsv-bar"><b>🏭 TSV 근무 순환표</b>${gBtns}</div>
+<div class="tsv-bar">${gBtns}</div>
 <div class="cg">${'일월화수목금토'.split('').map(d=>`<div class="cw">${d}</div>`).join('')}${cells}</div>
 <h3>${lab(V.cd)} <span class="hint">${its.length}개</span>${selSh?`<span class="tsv-day-pill tsv-${selSh}">형부 ${tsvLabel(selSh)}</span>`:''}</h3>
 ${its.length?its.map(row).join(''):'<div class="em2">이 날짜에 달력 연동된 일정이 없어요</div>'}
