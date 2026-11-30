@@ -1,10 +1,1 @@
-.gradle/
-build/
-app/build/
-local.properties
-*.iml
-.idea/
-
-# GitHub Actions 워크플로는 GitHub App의 workflows 권한이 없어 저장소에 넣지 않는다
-# (파일은 작업 공간에 그대로 있고, 권한이 생기면 다시 추가한다)
-.github/workflows/
+*.apk
