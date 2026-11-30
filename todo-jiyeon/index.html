@@ -1111,7 +1111,7 @@ function lbHide(){const b=$('#lb');b.hidden=true;b.innerHTML=''}
 const SK='tdj_sort',SORTS=[['default','기본값 (마감일+우선순위)'],['due','마감일 빠른순'],['prio','우선순위 높은순'],['new','최신 등록순'],['name','이름순(가나다)']];
 let SO='default';try{const sv=localStorage.getItem(SK);if(SORTS.some(x=>x[0]==sv))SO=sv}catch(e){}
 const WEB_URL='https://csh1oo4.github.io/tsv-/todo-jiyeon/',APK_URL='https://github.com/csh1oo4/tsv-/releases/tag/todo-jiyeon-v1.0.1',APP_VER=(()=>{try{const v=window.AndroidBridge&&window.AndroidBridge.getAppVersion&&window.AndroidBridge.getAppVersion();if(v&&/^\d+\.\d+/.test(String(v)))return String(v)}catch(e){}return '1.0.1'})();
-const REL_API='https://api.github.com/repos/csh1oo4/tsv-/releases?per_page=20';
+const REL_API='https://api.github.com/repos/csh1oo4/tsv-/releases?per_page=100';
 let UCTXT='';
 const vnum=v=>String(v||'').replace(/^todo-jiyeon-v/i,'').replace(/^v/i,'').split('.').map(x=>parseInt(x,10)||0);
 const vcmp=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0};
