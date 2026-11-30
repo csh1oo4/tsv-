@@ -4501,7 +4501,9 @@ const OnboardingScreen = p => {
    · 어느 페이지에서든 '건너뛰기' 또는 닫기(✕)로 끄면 '1'을 저장해 다시 자동으로 뜨지 않는다.
    · 설정 탭 '👑 마스터 관리자 권한' 바로 위의 '📖 앱 사용 가이드(튜토리얼 다시 보기)' 카드로
      언제든 1페이지부터 다시 볼 수 있다.
-   · 4페이지: ① 달력·전체 조·날씨 ② 교대 알람 ③ 급여 계산기·명세서·근태표 시간 대조 ④ 조원 공유·위젯 */
+   · 5페이지(2026-11-30 확장): ① 달력·근태 요약·날씨 ② 교대 알람·해제 게임 ③ 급여 계산기·명세서·근태표 대조
+     ④ 함께 쓰는 일정·회사 일정 ⑤ 실시간 업데이트·위젯·근무조 자동 알람
+   · 페이지마다 승현 님이 만든 인포그래픽(preview/guide/*.jpg)을 1장씩 넣고, 그림을 누르면 확대(오버레이 z 96) */
 
 const SV_TUTORIAL_KEY = "tsv_duty_tutorial_done_v1";
 
@@ -4518,11 +4520,13 @@ const svSetTutorialDone = () => {
   } catch (e) {}
 };
 
-/* 페이지 4장 — 승현 님이 꼭 넣으라고 한 알람(②)·급여명세서 대조(③)를 가운데에 두었다. */
+/* 페이지 5장 — 승현 님이 꼭 넣으라고 한 알람(②)·급여명세서 대조(③)를 가운데에 두었고,
+   페이지마다 승현 님이 만든 인포그래픽(preview/guide/*.jpg)을 1장씩 붙였다. */
 const SV_TUTORIAL_PAGES = [{
   id: "calendar",
   icon: "📅",
   title: "내 근무 달력 한눈에",
+  img: "./guide/guide-calendar.jpg",
   lead: "A·B·C조 12일 패턴(주4·휴2·야4·휴2)이 달력에 자동으로 그려집니다.",
   points: [{
     icon: "🗓",
@@ -4536,11 +4540,15 @@ const SV_TUTORIAL_PAGES = [{
   }, {
     icon: "🏖",
     text: "연차 잔여 일수 자동 계산 — 연차 1일 / 반차 0.5일만 차감"
+  }, {
+    icon: "📊",
+    text: "급여 기준일(전월 16일~당월 15일) 근태 요약 — 주간·야간·휴무 일수와 연차 사용 현황"
   }]
 }, {
   id: "alarm",
   icon: "⏰",
   title: "놓치지 않는 교대 알람",
+  img: "./guide/guide-alarm.jpg",
   lead: "주간·야간 교대에 맞춰 알람을 미리 예약해 두면 출근 시간을 놓치지 않습니다.",
   must: true,
   points: [{
@@ -4555,11 +4563,15 @@ const SV_TUTORIAL_PAGES = [{
   }, {
     icon: "🔔",
     text: "알람은 휴대폰 알람 서비스로 예약되어 앱을 꺼 두어도 울립니다"
+  }, {
+    icon: "🧩",
+    text: "알람 해제 게임 — 켜 두면 간단한 계산을 풀어야 알람이 꺼져 실수로 끄는 일이 없어요"
   }]
 }, {
   id: "salary",
   icon: "💰",
   title: "자동 월급 계산기 + 근태표 시간 대조",
+  img: "./guide/guide-salary.jpg",
   lead: "전월 16일 ~ 당월 15일 기준으로 예상 급여와 실수령액을 자동 계산합니다.",
   must: true,
   points: [{
@@ -4572,23 +4584,46 @@ const SV_TUTORIAL_PAGES = [{
     icon: "🤖",
     text: "근태표 6가지 시간을 직접 입력하면 계산기와 항목별·금액 차이를 바로 대조"
   }, {
+    icon: "💹",
+    text: "시급이 바뀌면 적용 시작월부터만 반영되고, 지난 달 기록은 확정 잠금으로 그대로 보존"
+  }, {
     icon: "🔐",
     text: "급여·근태 정보는 내 폰 브라우저에만 저장 (서버 전송 없음)"
   }]
 }, {
   id: "share",
-  icon: "👥",
-  title: "조원 공유 · 게시판 · 홈 화면 위젯",
-  lead: "같은 팀 코드(TSV-AMMK)를 쓰는 조원과 일정과 글을 나눌 수 있습니다.",
+  icon: "🗓️",
+  title: "함께 쓰는 일정 · 회사 일정",
+  img: "./guide/guide-share.jpg",
+  lead: "같은 팀 코드(TSV-AMMK)를 쓰는 조원과 일정을 나누고, 회사 공통 일정도 달력에 겹쳐 봅니다.",
   points: [{
+    icon: "🔒",
+    text: "일정 등록할 때 공유 범위 선택 — 개인 일정(비공개) / 휴가 공유 / 회사 공통 일정"
+  }, {
     icon: "📣",
     text: "조원 실시간 공유 — 근무 변경·휴가 일정이 조원 달력에 바로 반영"
   }, {
     icon: "📋",
     text: "게시판 · 설비 공유 — 공지, 근무 교대 요청, 설비 사진을 함께 보기"
   }, {
+    icon: "🏢",
+    text: "오른쪽 위 '회사 일정 보기'를 누르면 회사 공통 일정이 달력에 표시되거나 숨겨집니다"
+  }]
+}, {
+  id: "smart",
+  icon: "📱",
+  title: "실시간 업데이트 · 위젯 · 자동 알람",
+  img: "./guide/guide-smart.jpg",
+  lead: "근무표가 바뀌면 바로 반영되고, 홈 화면 위젯과 근무조 자동 알람은 무료로 쓸 수 있습니다.",
+  points: [{
+    icon: "🔄",
+    text: "실시간 업데이트 — 근무 일정이 바뀌어도 최신 근무표를 바로 확인"
+  }, {
     icon: "📱",
-    text: "홈 화면 위젯 5종 — 오늘 근무·2일·4일·조 전체·팀 4일을 앱 없이 바로"
+    text: "홈 화면 위젯 5종 — 오늘 근무·2일·4일·조 전체·팀 4일을 앱 없이 바로 (무료)"
+  }, {
+    icon: "⏰",
+    text: "근무조 설정만으로 자동 알람 — 주간/야간 자동 구분, 휴무일엔 자동 OFF"
   }, {
     icon: "⚙",
     text: "설정에서 언제든 이 가이드를 다시 볼 수 있어요 (마스터 관리자 권한 바로 위)"
@@ -4605,12 +4640,60 @@ const svTutorialPoint = (pt, key) => svEl("div", {
   className: "text-[12px] leading-relaxed font-bold text-slate-700 break-keep"
 }, pt.text));
 
+/* 페이지 안의 인포그래픽 카드 — 카드를 누르면 확대 보기(화면에 꽉 차게) */
+const svTutorialImageCard = (page, onZoom) => svEl("div", {
+  key: "img-" + page.id,
+  className: "w-full rounded-2xl border border-slate-200 overflow-hidden bg-slate-50"
+}, svEl("button", {
+  type: "button",
+  onClick: onZoom,
+  "data-testid": "tutorial-image-button-" + page.id,
+  "aria-label": page.title + " 안내 이미지 크게 보기",
+  className: "block w-full text-left active:opacity-90"
+}, svEl("img", {
+  src: page.img,
+  alt: page.title + " 안내 인포그래픽",
+  "data-testid": "tutorial-image-" + page.id,
+  className: "block w-full h-auto",
+  draggable: false
+})), svEl("p", {
+  className: "flex items-center justify-center gap-1 px-3 py-2 border-t border-slate-200 bg-white text-[10.5px] font-extrabold text-slate-400"
+}, "\uD83D\uDD0D 이미지를 누르면 크게 볼 수 있어요"));
+
 const TutorialScreen = p => {
   const pages = SV_TUTORIAL_PAGES;
   const [idx, setIdx] = React.useState(p.initialPage || 0);
   const page = pages[idx];
   const last = idx >= pages.length - 1;
   const finish = () => p.onDone();
+  const [zoom, setZoom] = useState(null);
+  /* 확대 보기 — 튜토리얼 모달(z 92)보다 위(z 96)에 띄운다 */
+  const zoomEl = zoom ? svEl("div", {
+    className: "fixed inset-0 bg-slate-950/95 flex flex-col",
+    style: {
+      zIndex: 96
+    },
+    "data-testid": "tutorial-zoom",
+    onClick: () => setZoom(null)
+  }, svEl("div", {
+    className: "flex items-center justify-between gap-2 px-4 pt-4 pb-2 shrink-0"
+  }, svEl("span", {
+    className: "text-[12px] font-extrabold text-white/90 break-keep leading-snug"
+  }, zoom.title), svEl("button", {
+    type: "button",
+    "aria-label": "확대 보기 닫기",
+    "data-testid": "tutorial-zoom-close",
+    className: "w-8 h-8 rounded-full bg-white/15 text-white text-[13px] font-extrabold shrink-0"
+  }, "\u2715")), svEl("div", {
+    className: "flex-1 overflow-auto px-2"
+  }, svEl("img", {
+    src: zoom.src,
+    alt: zoom.title + " 확대 보기",
+    className: "block w-full h-auto max-w-[900px] mx-auto rounded-xl",
+    draggable: false
+  })), svEl("p", {
+    className: "py-3 text-center text-[10.5px] font-bold text-white/60 shrink-0"
+  }, "화면을 누르면 닫혀요")) : null;
   return svEl("div", {
     className: "fixed inset-0 bg-slate-900/55 flex items-center justify-center p-4",
     style: {
@@ -4666,7 +4749,10 @@ const TutorialScreen = p => {
     "data-testid": "tutorial-must"
   }, "\uD83D\uDD11 \uD544\uC218 \uAE30\uB2A5") : null)), svEl("p", {
     className: "text-[12px] leading-relaxed text-slate-500 font-medium break-keep"
-  }, page.lead), svEl("div", {
+  }, page.lead), svTutorialImageCard(page, () => setZoom({
+    src: page.img,
+    title: page.title
+  })), svEl("div", {
     className: "space-y-1.5"
   }, page.points.map((pt, i) => svTutorialPoint(pt, "tp" + idx + "-" + i)))), /* 바닥 — 이전 · 다음/시작하기 */
   svEl("div", {
@@ -4689,7 +4775,7 @@ const TutorialScreen = p => {
     className: "flex-1 py-3 rounded-2xl bg-blue-600 text-white text-[13.5px] font-extrabold active:bg-blue-700"
   }, last ? "\uC2DC\uC791\uD558\uAE30" : "\uB2E4\uC74C")), svEl("p", {
     className: "mt-2 text-center text-[10px] font-bold text-slate-400"
-  }, "\uC5B8\uC81C\uB4E0 \uC124\uC815 \u203A \uC571 \uC0AC\uC6A9 \uAC00\uC774\uB4DC\uC5D0\uC11C \uB2E4\uC2DC \uBCFC \uC218 \uC788\uC5B4\uC694"))));
+  }, "\uC5B8\uC81C\uB4E0 \uC124\uC815 \u203A \uC571 \uC0AC\uC6A9 \uAC00\uC774\uB4DC\uC5D0\uC11C \uB2E4\uC2DC \uBCFC \uC218 \uC788\uC5B4\uC694"))), zoomEl);
 };
 
 // 달력 상단 ‘같이 보기’ 바 — 해제 상태에서도 흰 달력 위에서 잘 보이도록 조 컬러를 은은한 파스텔 칩으로 만든다
