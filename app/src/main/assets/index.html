@@ -60,6 +60,7 @@ body{margin:0 auto;height:100%;max-width:520px;overflow-x:hidden;display:flex;fl
 header{padding:12px 14px 6px;display:flex;flex-direction:column;gap:9px}
 .hd-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .hd-title{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:0;color:var(--tx);line-height:1.15}
+.cal-top{width:auto;min-width:38px;padding:0 9px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:11px;background:var(--cd);border:1px solid var(--cd-bd);font-size:12px;font-weight:700;white-space:nowrap;color:var(--tx);cursor:pointer;height:32px}.cal-top.on,:root[data-ui=custom] .cal-top.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .hd-tools{display:flex;align-items:center;gap:6px;margin-left:auto}
 .hd-pills{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
 
@@ -351,27 +352,74 @@ h3.od,.od{color:var(--p3)}
 #wg{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;max-height:92%;overflow:auto;box-sizing:border-box;background:var(--sheet);color:var(--tx);border-radius:26px 26px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom,0px));z-index:8}
 .wgh{display:flex;align-items:center;gap:10px}.wgh h2{flex:1;margin:0;font-size:18px}
 .wsub{margin:4px 0 0;font-size:12px;color:var(--sub);line-height:1.45}
-.wstage{margin:12px 0 2px;padding:16px;border-radius:22px;background:linear-gradient(150deg,#8ea2ff,#c9a7ff 55%,#ffd0a8);box-shadow:inset 0 0 0 1px #fff3,0 2px 10px #0001}
-.wgt{box-sizing:border-box;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;box-shadow:0 10px 24px #0002;overflow:hidden;font-size:12px;line-height:1.3;color:#1a1d29;background:#fff;height:150px}
-.wgt.s4x4{height:296px;font-size:13px}
+.wstage{margin:12px 0 2px;padding:16px;border-radius:22px;background:linear-gradient(150deg,#e9eef6,#dfe6f3);box-shadow:inset 0 0 0 1px #fff4,0 2px 10px #0001;background-size:cover;background-position:center;transition:all .2s}
+.wstage.st-glass{background:linear-gradient(145deg,#c7d2fe,#e9d5ff 52%,#fbcfe8)}
+.wstage.st-editorial{background:#f5f2eb}
+.wstage.st-oled{background:#020308}
+.wstage.st-pastel{background:#f6ede3}
+.wstage.st-bento{background:#e8ecf4}
+.wgt{box-sizing:border-box;border-radius:20px;padding:13px 15px;display:flex;flex-direction:column;gap:7px;box-shadow:0 10px 26px rgba(15,23,42,.10);overflow:hidden;font-size:12px;line-height:1.3;color:#1a1d29;background:#fff;height:156px;transition:all .2s}
+.wgt.s4x4{height:300px;font-size:13px}
 .wgt.large{font-size:14px}.wgt.s4x4.large{font-size:15px}
 .wgt.dark{background:#1b1e28;color:#eceef6}
 .wgt.glass{background:rgba(255,255,255,.34);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.55);color:#141726}
+.wgt.ui-glass{background:rgba(255,255,255,.56);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.78);color:#1e293b;border-radius:22px}
+.wgt.ui-editorial{background:#faf8f3;border:1px solid #e6dfd3;color:#292524;border-radius:14px;box-shadow:0 6px 18px rgba(41,37,36,.07)}
+.wgt.ui-oled{background:#11131a;border:1px solid #262a3b;color:#f1f5f9;border-radius:20px;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.wgt.ui-pastel{background:#fffaf5;border:1px solid #f0e4d6;color:#3f332c;border-radius:22px;box-shadow:0 8px 20px rgba(120,86,60,.08)}
+.wgt.ui-bento{background:#ffffff;border:1px solid #e2e8f0;color:#0f172a;border-radius:20px;box-shadow:0 8px 22px rgba(15,23,42,.07)}
+.wgt.ui-custom{background:rgba(255,255,255,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.7);color:#111827;border-radius:20px}
 @media(prefers-color-scheme:dark){.wgt.auto{background:#1b1e28;color:#eceef6}}
-.wgt .wh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:10px;opacity:.72;font-weight:700}
+.wgt .wh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:10px;opacity:.76;font-weight:700}
 .wgt.large .wh{font-size:12px}
-.wl{flex:1;display:flex;flex-direction:column;gap:9px;overflow:hidden;min-height:0}
-.wi{display:flex;align-items:center;gap:8px;min-height:26px}
+.wl{flex:1;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0}
+.wi{display:flex;align-items:center;gap:8px;min-height:26px;padding:3px 6px;border-radius:10px}
+.wgt.ui-glass .wi{background:rgba(255,255,255,.42)}
+.wgt.ui-oled .wi{background:rgba(255,255,255,.04)}
+.wgt.ui-pastel .wi{background:#fdf3e9}
+.wgt.ui-bento .wi{background:#f8fafc}
 .wi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .wi small{opacity:.6;font-size:10px;flex:none}
-.wck{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #b9bfd2;display:grid;place-items:center;font-size:10px;color:#fff;line-height:1;padding:0}
-.wgt.dark .wck{border-color:#5b6380}
+.wck{flex:none;width:19px;height:19px;border-radius:50%;border:2px solid #b9bfd2;display:grid;place-items:center;font-size:10px;color:#fff;line-height:1;padding:0;cursor:pointer;background:transparent}
+.wgt.dark .wck,.wgt.ui-oled .wck{border-color:#64748b}
+.wgt.ui-pastel .wck{border-color:#d6b89c}
+.wgt.ui-bento .wck{border-color:#94a3b8}
 .wi.done .wck{background:#4caf7d;border-color:#4caf7d}
 .wi.done span{text-decoration:line-through;opacity:.5}
 .we{flex:1;display:grid;place-items:center;opacity:.55;font-size:12px;text-align:center}
 .wm{font-size:10px;opacity:.55;font-weight:700}
 .wgsec{margin-top:14px}.wgsec p{margin:0 0 2px;font-size:11px;color:var(--sub)}
+
+
+body.cal-mode header,:root[data-ui=custom] body.cal-mode header{min-height:auto!important;padding:10px 14px 6px!important}
+body.cal-mode .hd-subtitle{display:none!important}
+body.cal-mode main{padding-top:4px;padding-bottom:84px}
+body.cal-mode .cnav{margin:2px 2px 6px}
+body.cal-mode .tsv-bar{margin:0 0 6px}
+body.cal-mode .cg{gap:4px}
+body.cal-mode .cd{padding:4px 2px;min-height:38px}
+.tsv-bar{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin:2px 0 10px}
+.tsv-bar button{border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.08)}
+.tsv-bar button.on{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.25)}
+:root[data-ui=custom] .tsv-bar button:not(.on){background:rgba(255,255,255,.90);border-color:rgba(255,255,255,.96);color:#1e293b}
+:root[data-ui=custom] .cg{background:rgba(255,255,255,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px;padding:10px;border:1px solid rgba(255,255,255,.9)}
+:root[data-ui=custom] .cnav b,:root[data-ui=custom] main>h3{text-shadow:0 1px 6px rgba(255,255,255,.9)}
+.cd{gap:2px}
+.tsv-b{font-size:10.5px;font-weight:800;line-height:1.1;padding:2px 6px;border-radius:6px;letter-spacing:-.2px}
+.tsv-주{background:#dbeafe;color:#1d4ed8}
+.tsv-야{background:#ede9fe;color:#6d28d9}
+.tsv-휴{background:#f1f5f9;color:#475569}
+.tsv-day-pill{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;padding:4px 11px;border-radius:999px;vertical-align:middle;margin-left:8px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .wnote{margin-top:16px;padding:11px 13px;border-radius:13px;background:var(--ac2);color:var(--ac);font-size:12px;line-height:1.5}
+/* ── 다중 선택 삭제 ── */
+.r{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.r.sel-on{outline:2px solid #e11d48;background:rgba(225,29,72,.08)!important}
+.r.sel-on .ck{background:#e11d48!important;border-color:#e11d48!important;color:#fff!important}
+#selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:496px;z-index:9;display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:18px;background:#111827;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.28)}
+#selbar[hidden]{display:none}
+#selbar b{flex:1;font-size:13px;font-weight:700}
+#selbar button{border:0;border-radius:11px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+#selbar button.del{background:#e11d48;color:#fff}
 
 /* ── 사진 · 파일 첨부 ── */
 .att{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
@@ -487,12 +535,12 @@ html[data-ui=custom][data-custom-orientation=landscape]::before{display:none}
 /* 커스텀 테마: 그림이 보이는 상단 히어로 */
 :root[data-ui=custom] header{position:relative;isolation:isolate;min-height:235px;box-sizing:border-box;padding:14px 16px 18px;justify-content:flex-start}:root[data-ui=custom] header:before{content:"";position:absolute;z-index:-2;inset:0;background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 52%,rgba(255,255,255,.72)),var(--custom-bg-image,linear-gradient(135deg,#c8e2f8,#f8e6d9));background-size:cover;background-position:center 42%;background-repeat:no-repeat}
 :root[data-ui=custom][data-custom-orientation=portrait] header:before{background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 52%,rgba(255,255,255,.72)),linear-gradient(transparent,transparent)}
-:root[data-ui=custom][data-custom-orientation=landscape] header:before{background-image:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.12)),var(--custom-bg-image);background-position:center;background-size:cover}:root[data-ui=custom] header:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.12),transparent 48%,rgba(255,255,255,.24));pointer-events:none}:root[data-ui=custom] .hd-top{align-items:flex-start}:root[data-ui=custom] .hd-title{font-size:27px;text-shadow:0 1px 8px rgba(255,255,255,.8)}:root[data-ui=custom] .hd-subtitle{display:block;color:#24354b;text-shadow:0 1px 7px rgba(255,255,255,.9)}:root[data-ui=custom] .menu-trigger,:root[data-ui=custom] .memo-top,:root[data-ui=custom] #sbtn{background:rgba(255,255,255,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.88);box-shadow:0 4px 16px rgba(20,35,55,.10)}:root[data-ui=custom] .hd-brand{align-items:flex-start}:root[data-ui=custom] main{padding-top:8px}
+:root[data-ui=custom][data-custom-orientation=landscape] header:before{background-image:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.12)),var(--custom-bg-image);background-position:center;background-size:cover}:root[data-ui=custom] header:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.12),transparent 48%,rgba(255,255,255,.24));pointer-events:none}:root[data-ui=custom] .hd-top{align-items:flex-start}:root[data-ui=custom] .hd-title{font-size:27px;text-shadow:0 1px 8px rgba(255,255,255,.8)}:root[data-ui=custom] .hd-subtitle{display:block;color:#24354b;text-shadow:0 1px 7px rgba(255,255,255,.9)}:root[data-ui=custom] .menu-trigger,:root[data-ui=custom] .memo-top,:root[data-ui=custom] .cal-top,:root[data-ui=custom] #sbtn{background:rgba(255,255,255,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.88);box-shadow:0 4px 16px rgba(20,35,55,.10)}:root[data-ui=custom] .hd-brand{align-items:flex-start}:root[data-ui=custom] main{padding-top:8px}
 
 </style></head><body>
 <header id="app-header">
  <div class="hd-top">
-  <div class="hd-brand"><button class="ib menu-trigger" id="menuBtn" onclick="menuOpen()" aria-label="전체 메뉴"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div class="hd-heading"><h1 class="hd-title" id="htitle">할 일</h1><div class="hd-subtitle">오늘도 즐거운 하루 되세요! ☺️</div></div></div>
+  <div class="hd-brand"><button class="ib menu-trigger" id="menuBtn" onclick="menuOpen()" aria-label="전체 메뉴"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div class="hd-heading"><h1 class="hd-title" id="htitle">할 일</h1><div class="hd-subtitle">오늘도 즐거운 하루 되세요! ☺️</div></div><button class="ib cal-top" id="calTop" onclick="calBtn()" aria-label="달력"><span>달력</span></button></div>
   <div class="hd-tools"><button class="ib" id="sbtn" onclick="tglSearch()" aria-label="검색"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="ib memo-top" id="memoTop" onclick="memoBtn()" aria-label="메모"><svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>메모</span></button></div>
  </div>
 </header>
@@ -545,7 +593,7 @@ if(!S||typeof S!=='object')S=def();
 S.L=Array.isArray(S.L)&&S.L.length?S.L:def().L;
 S.T=Array.isArray(S.T)?S.T:[];
 S.M=Array.isArray(S.M)?S.M:[];
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(window.AndroidBridge&&window.AndroidBridge.updateTodoWidget)try{wbridge()}catch(e){}};
 
 /* ══ UI 테마 5종 엔진 ══ */
 const UI_KEY='td1_ui_theme';
@@ -558,8 +606,9 @@ const THEMES=[
   {id:'custom',name:'6. 나만의 커스텀',desc:'내 사진 배경 + 반투명 카드 + 밝기·블러 조절',bg:'linear-gradient(135deg,#c8e2f8,#f8e6d9)',dot:'#426fc5',meta:'#e9edf2'}
 ];
 const CUSTOM_KEY='td1_custom_theme';
-let CT={image:'',orientation:'portrait',alpha:0.90,blur:12,wash:0.10};
-try{const saved=JSON.parse(localStorage.getItem(CUSTOM_KEY)||'null');if(saved&&typeof saved==='object')CT={...CT,...saved}}catch(e){}
+const DEFAULT_BG='./bg.jpg',DEFAULT_BG_ORIENT='landscape';
+let CT={image:DEFAULT_BG,orientation:DEFAULT_BG_ORIENT,alpha:0.90,blur:12,wash:0.10};
+try{const saved=JSON.parse(localStorage.getItem(CUSTOM_KEY)||'null');if(saved&&typeof saved==='object')CT={...CT,...saved};if(!CT.image){CT.image=DEFAULT_BG;CT.orientation=DEFAULT_BG_ORIENT}}catch(e){}
 function applyCustomVars(){
   const root=document.documentElement;
   root.setAttribute('data-custom-orientation',CT.orientation||'portrait');
@@ -572,7 +621,7 @@ function applyCustomVars(){
 function saveCustom(){try{localStorage.setItem(CUSTOM_KEY,JSON.stringify(CT));applyCustomVars();if(UI==='custom')applyUI('custom',true);cRender();toast('커스텀 디자인을 저장했어요')}catch(e){toast('저장 공간이 부족해요 · 더 작은 사진을 선택해 주세요')}}
 function customRange(k,v){CT[k]=+v;applyCustomVars();try{localStorage.setItem(CUSTOM_KEY,JSON.stringify(CT))}catch(e){}const out=document.getElementById('ctv-'+k);if(out)out.textContent=k==='alpha'?Math.round(CT.alpha*100)+'%':k==='blur'?CT.blur+'px':Math.round(CT.wash*100)+'%'}
 function customPhotoPick(inp){const f=(inp.files||[])[0];inp.value='';if(!f)return;if(!/^image\//.test(f.type)){toast('이미지 파일을 선택해 주세요');return}const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{try{const max=2200,scale=Math.min(1,max/Math.max(im.width,im.height)),w=Math.round(im.width*scale),h=Math.round(im.height*scale),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);CT.image=c.toDataURL('image/jpeg',.84);CT.orientation=(im.height>=im.width)?'portrait':'landscape';applyCustomVars();saveCustom()}catch(e){toast('사진을 적용하지 못했어요')}};im.onerror=()=>toast('사진을 읽지 못했어요');im.src=String(rd.result)};rd.onerror=()=>toast('사진을 읽지 못했어요');rd.readAsDataURL(f)}
-function clearCustomPhoto(){CT.image='';CT.orientation='portrait';saveCustom();toast('기본 커스텀 배경으로 바꿨어요')}
+function clearCustomPhoto(){CT.image=DEFAULT_BG;CT.orientation=DEFAULT_BG_ORIENT;saveCustom();toast('기본 커스텀 배경으로 되돌렸어요')}
 function customPreset(v){if(v==='water')CT={...CT,wash:.06,alpha:.91,blur:13};else if(v==='soft')CT={...CT,wash:.22,alpha:.94,blur:18};else if(v==='vivid')CT={...CT,wash:0,alpha:.88,blur:7};saveCustom()}
 let UI='bento';
 try{const tv=localStorage.getItem(UI_KEY);if(THEMES.some(x=>x.id==tv))UI=tv}catch(e){}
@@ -621,7 +670,15 @@ function add(){const i=$('#qi'),s=i.value.trim();if(!s)return;if(V.v=='memo'){S.
 function toast(m,u){const e=$('#sn');e.innerHTML=`<span>${m}</span>${u?'<button id="un">실행 취소</button>':''}`;e.hidden=false;if(u)$('#un').onclick=()=>{u();e.hidden=true};clearTimeout(tm0);tm0=setTimeout(()=>{e.hidden=true;fSweep()},4500)}
 function mut(f,m){const b=JSON.stringify(S.T);f();save();render();sh();toast(m,()=>{S.T=JSON.parse(b);save();render();sh()})}
 function nxt(t){const d=new Date(t.d+'T12:00:00');t.r=='매일'?d.setDate(d.getDate()+1):t.r=='매주'?d.setDate(d.getDate()+7):d.setMonth(d.getMonth()+1);return key(d)}
-function tg(id){if(dragged)return;mut(()=>{const t=S.T.find(x=>x.id==id);if(!t.x&&t.r&&t.d)S.T.unshift({...t,id:uid(),d:nxt(t),s:t.s.map(z=>({...z,x:0})),att:(t.att||[]).map(z=>({...z})),afx:0});t.x=t.x?0:1;t.dn=t.x?Date.now():0},'완료 상태를 바꿨어요')}
+let SEL_MODE=false,SEL=new Set(),justLP=false;
+function tglSel(id){if(SEL.has(id))SEL.delete(id);else SEL.add(id);if(!SEL.size)SEL_MODE=false;render();renderSelBar()}
+function exitSel(){SEL_MODE=false;SEL.clear();render();renderSelBar()}
+function selAllVis(){const a=vis();a.forEach(t=>SEL.add(t.id));render();renderSelBar()}
+function delSel(){if(!SEL.size)return;const ids=new Set(SEL);const cnt=ids.size;ids.forEach(id=>{try{window.AndroidBridge?.cancelTodoAlarm?.(id)}catch(e){}});SEL_MODE=false;SEL.clear();renderSelBar();mut(()=>S.T=S.T.filter(t=>!ids.has(t.id)),cnt+'개 항목을 완전 삭제했어요')}
+function renderSelBar(){let b=document.getElementById('selbar');if(!b){b=document.createElement('div');b.id='selbar';document.body.appendChild(b)}
+b.hidden=!SEL_MODE;if(!SEL_MODE)return;
+b.innerHTML=`<b>${SEL.size}개 선택됨</b><button onclick="selAllVis()">전체선택</button><button onclick="exitSel()">취소</button><button class="del" onclick="delSel()">🗑 완전 삭제</button>`}
+function tg(id){if(dragged||justLP)return;if(SEL_MODE){tglSel(id);return}mut(()=>{const t=S.T.find(x=>x.id==id);if(!t.x&&t.r&&t.d)S.T.unshift({...t,id:uid(),d:nxt(t),s:t.s.map(z=>({...z,x:0})),att:(t.att||[]).map(z=>({...z})),afx:0});t.x=t.x?0:1;t.dn=t.x?Date.now():0},'완료 상태를 바꿨어요')}
 function vis(){const td=TD();let a=S.T.filter(t=>(!V.l||t.l==V.l)&&(!V.q||(t.t+t.n).includes(V.q)));if(V.v=='done')return a.filter(t=>t.x).sort((x,y)=>y.dn-x.dn);a=a.filter(t=>!t.x);
 a=V.v=='today'?a.filter(t=>t.d&&t.d<=td):V.v=='up'?a.filter(t=>!t.d||t.d>td):a;const rk=t=>!t.d?3:t.d<td?0:t.d==td?1:2,dk=t=>(t.d||'9')+(t.tm||'99');
 if(SO!='default')return a.sort(cmpSo);
@@ -660,16 +717,19 @@ const row=t=>{
   const l=S.L.find(x=>x.id==t.l);
   const ds=t.s.length,na=(t.att||[]).length;
   const isOd=t.d&&t.d<TD()&&!t.x;
+  const selCls=SEL_MODE&&SEL.has(t.id)?' sel-on':'';
+  const selCk=SEL_MODE?(SEL.has(t.id)?'✓':''):null;
+  const wrapAttr=`data-tid="${t.id}" oncontextmenu="return false"`;
 
   /* 1. 소프트 글래스모피즘 (55807.png) */
   if(UI=='glass'){
     const sub=[catBadge(l,'glass'),t.tm?`<span>🔔 ${t.tm}</span>`:(t.d?`<span>${lab(t.d)}</span>`:''),t.r?`<span>↻ ${t.r}</span>`:''].filter(Boolean).join('');
-    return `<div class="r${t.x?' dn':''}" onclick="op('${t.id}')"><button class="ck p${t.p}" onclick="event.stopPropagation();tg('${t.id}')">${t.x?'✓':''}</button><div class="rb"><div class="rt">${esc(t.t)}</div>${sub?`<div class="rm">${sub}</div>`:''}</div><svg class="ico gl-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>`;
+    return `<div class="r${t.x?' dn':''}${selCls}" ${wrapAttr} onclick="op('${t.id}')"><button class="ck p${t.p}" onclick="event.stopPropagation();tg('${t.id}')">${selCk!==null?selCk:(t.x?'✓':'')}</button><div class="rb"><div class="rt">${esc(t.t)}</div>${sub?`<div class="rm">${sub}</div>`:''}</div><svg class="ico gl-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>`;
   }
 
   /* 2. 미니멀 에디토리얼 */
   if(UI=='editorial'){
-    return `<div class="r${t.x?' dn':''}" onclick="op('${t.id}')"><button class="ck p${t.p}" onclick="event.stopPropagation();tg('${t.id}')">${t.x?'✓':''}</button><div class="rb">${catBadge(l,'editorial')}<div class="rt">${esc(t.t)}</div><div class="rm">${t.d?`<span class="${isOd?'od':''}">${lab(t.d)}${t.tm?' '+t.tm:''}</span>`:'<span>기한 없음</span>'}${t.r?`<span>· ${t.r}</span>`:''}</div></div><svg class="ico ed-ico" viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M12 14c-3.5 0-6-2.5-6-6 3.5 0 6 2.5 6 6Z"/><path d="M12 11c3.5 0 6-2.5 6-6-3.5 0-6 2.5-6 6Z"/></svg></div>`;
+    return `<div class="r${t.x?' dn':''}${selCls}" ${wrapAttr} onclick="op('${t.id}')"><button class="ck p${t.p}" onclick="event.stopPropagation();tg('${t.id}')">${selCk!==null?selCk:(t.x?'✓':'')}</button><div class="rb">${catBadge(l,'editorial')}<div class="rt">${esc(t.t)}</div><div class="rm">${t.d?`<span class="${isOd?'od':''}">${lab(t.d)}${t.tm?' '+t.tm:''}</span>`:'<span>기한 없음</span>'}${t.r?`<span>· ${t.r}</span>`:''}</div></div><svg class="ico ed-ico" viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M12 14c-3.5 0-6-2.5-6-6 3.5 0 6 2.5 6 6Z"/><path d="M12 11c3.5 0 6-2.5 6-6-3.5 0-6 2.5 6 6Z"/></svg></div>`;
   }
 
   /* 3. 미드나잇 OLED 다크 (55808.png) */
@@ -677,15 +737,15 @@ const row=t=>{
     const bang=t.p>=3?' <span style="color:#f87171">!!!</span>':t.p==2?' <span style="color:#fbbf24">!!</span>':'';
     const htag=l?` <span style="color:${l.id=='c'?'#6ee7b7':'#818cf8'}">#${esc(l.n)}</span>`:'';
     const sub=[t.d?`<span>🕒 ${lab(t.d)}${t.tm?' '+t.tm:''}</span>`:'',t.r?`<span>↻ ${t.r}</span>`:''].filter(Boolean).join('');
-    const foot=[t.al?`<span>🔔 ${abl(t.ab||0)}</span>`:'',ds?`<span>☑ ${t.s.filter(z=>z.x).length}/${ds}</span>`:'',t.cal?`<span>📅 달력</span>`:'',na?`<span>📎 ${na}</span>`:''].filter(Boolean).join('');
-    return `<div class="r${t.x?' dn':''}" onclick="op('${t.id}')"><div class="ol-top"><button class="ck p${t.p}" onclick="event.stopPropagation();tg('${t.id}')">✓</button><div class="rb"><div class="rt">${esc(t.t)}${bang}${htag}</div>${sub?`<div class="ol-sub">${sub}</div>`:''}</div>${catBadge(l,'oled')}</div>${foot?`<div class="ol-foot">${foot}</div>`:''}</div>`;
+    const foot=[t.al?`<span>🔔 ${abl(t.ab||0)}</span>`:'',ds?`<span>☑ ${t.s.filter(z=>z.x).length}/${ds}</span>`:'',t.cal?`<span>달력</span>`:'',na?`<span>📎 ${na}</span>`:''].filter(Boolean).join('');
+    return `<div class="r${t.x?' dn':''}${selCls}" ${wrapAttr} onclick="op('${t.id}')"><div class="ol-top"><button class="ck p${t.p}" onclick="event.stopPropagation();tg('${t.id}')">${selCk!==null?selCk:'✓'}</button><div class="rb"><div class="rt">${esc(t.t)}${bang}${htag}</div>${sub?`<div class="ol-sub">${sub}</div>`:''}</div>${catBadge(l,'oled')}</div>${foot?`<div class="ol-foot">${foot}</div>`:''}</div>`;
   }
 
   /* 4. 웜 파스텔 택타일 (55806.png) */
   if(UI=='pastel'){
     const sub=[t.d?`<span class="${isOd?'od':''}">${lab(t.d)}${t.tm?' '+t.tm:''}</span>`:'',t.r?`<span>↻ ${t.r}</span>`:'',na?`<span>📎 ${na}개</span>`:''].filter(Boolean).join('');
     const subsHtml=ds?`<div class="pa-subs">${t.s.slice(0,3).map(z=>`<div class="pa-sub${z.x?' on':''}"><i></i><span>${esc(z.t)}</span></div>`).join('')}</div>`:'';
-    return `<div class="r${t.x?' dn':''}" onclick="op('${t.id}')"><button class="ck p${t.p}" onclick="event.stopPropagation();tg('${t.id}')">${t.p==3&&!t.x?'':(t.x||t.p>0?'✓':'')}</button><div class="rb"><div class="rt">${esc(t.t)}</div>${sub?`<div class="rm">${sub}</div>`:''}${subsHtml}</div>${catBadge(l,'pastel')}</div>`;
+    return `<div class="r${t.x?' dn':''}${selCls}" ${wrapAttr} onclick="op('${t.id}')"><button class="ck p${t.p}" onclick="event.stopPropagation();tg('${t.id}')">${selCk!==null?selCk:(t.p==3&&!t.x?'':(t.x||t.p>0?'✓':''))}</button><div class="rb"><div class="rt">${esc(t.t)}</div>${sub?`<div class="rm">${sub}</div>`:''}${subsHtml}</div>${catBadge(l,'pastel')}</div>`;
   }
 
   /* 5. 벤토 대시보드 프로 (55809.png) */
@@ -697,7 +757,7 @@ const row=t=>{
     ds?`<span class="bn-pill bn-rp">☑ ${t.s.filter(z=>z.x).length}/${ds}</span>`:'',
     na?`<span class="bn-pill bn-rp">📎 ${na}</span>`:''
   ].filter(Boolean).join('');
-  return `<div class="r${t.x?' dn':''}" onclick="op('${t.id}')"><button class="ck p${t.p}" onclick="event.stopPropagation();tg('${t.id}')">${t.x?'✓':''}</button><div class="rb"><div class="rt">${esc(t.t)}${bang}</div>${meta?`<div class="rm">${meta}</div>`:''}</div>${catBadge(l,'bento')}</div>`;
+  return `<div class="r${t.x?' dn':''}${selCls}" ${wrapAttr} onclick="op('${t.id}')"><button class="ck p${t.p}" onclick="event.stopPropagation();tg('${t.id}')">${selCk!==null?selCk:(t.x?'✓':'')}</button><div class="rb"><div class="rt">${esc(t.t)}${bang}</div>${meta?`<div class="rm">${meta}</div>`:''}</div>${catBadge(l,'bento')}</div>`;
 };
 
 function topWidgetBlock(){
@@ -717,7 +777,7 @@ function list(){
   const ph=UI=='bento'?'할 일 추가하기...':'예: 내일 오후 3시 회의 !!! #업무 매주';
   $('#qi').placeholder=V.v=='memo'?'기억하고 싶은 내용을 적고 Enter':V.v=='cal'?'달력에 넣을 일정을 적고 Enter':ph;
   if(V.v=='memo')return memos();
-  if(V.v=='cal')return calView();
+  const ct=$('#calTop');if(ct)ct.classList.toggle('on',V.v=='cal');document.body.classList.toggle('cal-mode',V.v=='cal');if(V.v=='cal')return calView();
   const td=TD(),a=vis();let h=topWidgetBlock(),last;
   for(const t of a){
     const k=V.v=='done'?'':t.d?(t.d<td?'o':t.d==td?'t':'u'):'n';
@@ -779,6 +839,7 @@ function switchScreenSlide(toMemo){
     mn.style.opacity='1';
   }));
 }
+function calBtn(){V.v=(V.v=='cal')?'all':'cal';render()}
 function memoBtn(){switchScreenSlide(V.v!='memo')}
 
 (function initSwipe(){
@@ -857,20 +918,24 @@ function memoBtn(){switchScreenSlide(V.v!='memo')}
     }
     setTimeout(()=>{dragged=false},60);
   };
+  /* 길게 눌러 다중 선택 삭제 */
+  let lpTimer=null,lpX=0,lpY=0;
+  const cancelLp=()=>{if(lpTimer){clearTimeout(lpTimer);lpTimer=null}};
+  const startLp=(x,y,tgt)=>{cancelLp();const r=tgt&&tgt.closest&&tgt.closest('.r[data-tid]');if(!r||(tgt.closest&&tgt.closest('.ck')))return;lpX=x;lpY=y;const tid=r.getAttribute('data-tid');lpTimer=setTimeout(()=>{lpTimer=null;if(dragged)return;justLP=true;SEL_MODE=true;SEL.add(tid);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}render();renderSelBar();setTimeout(()=>{justLP=false},320)},420)};
   /* 목록(#mn)뿐 아니라 본문 어디를 터치해도(메모칸·카드·하단 빈 여백) 전환이 먹도록 document에서 잡는다 */
-  document.addEventListener('touchstart',e=>{if(e.touches.length===1)onStart(e.touches[0].clientX,e.touches[0].clientY,e.target,true)},{passive:true,capture:true});
-  document.addEventListener('touchmove',e=>{if(e.touches.length===1)onMove(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false,capture:true});
-  document.addEventListener('touchend',onEnd,{passive:true,capture:true});
-  document.addEventListener('touchcancel',onEnd,{passive:true,capture:true});
-  document.addEventListener('mousedown',e=>{if(e.button===0)onStart(e.clientX,e.clientY,e.target,false)});
-  window.addEventListener('mousemove',e=>{if(active)onMove(e.clientX,e.clientY,e)});
-  window.addEventListener('mouseup',()=>{if(active)onEnd()});
+  document.addEventListener('touchstart',e=>{if(e.touches.length===1){onStart(e.touches[0].clientX,e.touches[0].clientY,e.target,true);startLp(e.touches[0].clientX,e.touches[0].clientY,e.target)}},{passive:true,capture:true});
+  document.addEventListener('touchmove',e=>{if(e.touches.length===1){if(lpTimer&&(Math.abs(e.touches[0].clientX-lpX)>8||Math.abs(e.touches[0].clientY-lpY)>8))cancelLp();onMove(e.touches[0].clientX,e.touches[0].clientY,e)}},{passive:false,capture:true});
+  document.addEventListener('touchend',e=>{cancelLp();onEnd(e)},{passive:true,capture:true});
+  document.addEventListener('touchcancel',e=>{cancelLp();onEnd(e)},{passive:true,capture:true});
+  document.addEventListener('mousedown',e=>{if(e.button===0){onStart(e.clientX,e.clientY,e.target,false);startLp(e.clientX,e.clientY,e.target)}});
+  window.addEventListener('mousemove',e=>{if(lpTimer&&(Math.abs(e.clientX-lpX)>8||Math.abs(e.clientY-lpY)>8))cancelLp();if(active)onMove(e.clientX,e.clientY,e)});
+  window.addEventListener('mouseup',()=>{cancelLp();if(active)onEnd()});
 })();
 
 function popNewList(){V.nl=1;POP=null;popOpen('list',$('#menuBtn'))}
 function tglSearch(f){const s=$('#sw');const open=f==null?s.hidden:!!f;s.hidden=!open;$('#sbtn').classList.toggle('on',open);if(open){$('#sr').focus()}else{V.q='';$('#sr').value='';list()}}
 function nl(){const v=($('#nl')||{}).value;V.nl=0;if(v&&v.trim()){const l={id:uid(),n:v.trim(),c:['#f2994a','#e5484d','#3b73e6','#2fb7a3','#9b6bdc'][S.L.length%5]};S.L.push(l);V.l=l.id;save();POP=null;$('#pop').hidden=true;$('#pbk').hidden=true;render();toast('목록 ‘'+l.n+'’을 만들었어요')}else{popOpen('list',$('#menuBtn'))}}
-function op(id){if(dragged)return;V.id=id;sh()}
+function op(id){if(dragged||justLP)return;if(SEL_MODE){tglSel(id);return}V.id=id;sh()}
 function memos(){const q=V.q,a=S.M.filter(m=>!q||m.t.includes(q)).sort((x,y)=>y.pin-x.pin||y.ts-x.ts);$('#mn').innerHTML=a.map(m=>`<div class="mcard${m.pin?' pn':''}"><div style="display:flex;gap:10px;align-items:flex-start"><textarea class="mt" rows="${Math.min(8,m.t.split('\n').length+(m.t.length>28?1:0))}" onchange="me('${m.id}',this.value)">${esc(m.t)}</textarea><div class="ma"><button onclick="mp('${m.id}')">${m.pin?'고정됨':'고정'}</button><button class="x" onclick="md('${m.id}')">✕</button></div></div></div>`).join('')||'<div class="em">기억하고 싶은 것을 적어 두세요<br>아래 입력창에서 바로 추가돼요</div>'}
 function me(id,v){if(v.trim()){S.M.find(m=>m.id==id).t=v;save()}else md(id)}
 function mp(id){const m=S.M.find(x=>x.id==id);m.pin^=1;save();list()}
@@ -918,28 +983,44 @@ try{if(window.AndroidBridge&&window.AndroidBridge.saveTextFile){window.AndroidBr
 try{const blob=new Blob([txt],{type:'text/calendar;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('.ics 파일을 내려받았어요 · 달력 앱에서 열어 추가하세요')}catch(e){toast('달력 파일을 만들지 못했어요')}}
 function tglCal(){const t=S.T.find(x=>x.id==V.id);if(!t)return;t.cal=t.cal?0:1;if(t.cal&&!t.d)t.d=TD();save();render();sh();toast(t.cal?'달력 연동을 켰어요 · 달력 탭에 표시돼요':'달력 연동을 껐어요')}
 function cmv(d){const y=+V.cm.slice(0,4),m=+V.cm.slice(5,7),x=new Date(y,m-1+d,1);V.cm=x.getFullYear()+'-'+pad(x.getMonth()+1);render()}
+const TSV_GK='td1_tsv_grp',TSV_PAT=['주','주','주','주','휴','휴','야','야','야','야','휴','휴'],TSV_OFF={A:3,B:7,C:11};
+let TSV_G='B';try{const v=localStorage.getItem(TSV_GK);if(v!==null)TSV_G=v}catch(e){}
+function setTsvG(g){TSV_G=g;try{localStorage.setItem(TSV_GK,g)}catch(e){}render()}
+function tsvShift(dk,g){if(!g||!TSV_OFF.hasOwnProperty(g))return '';const [ay,am,ad]=[2026,11,22];const [ty,tm,td]=dk.split('-').map(Number);const diff=Math.round((Date.UTC(ty,tm-1,td)-Date.UTC(ay,am-1,ad))/86400000);const len=12;return TSV_PAT[((diff+TSV_OFF[g])%len+len)%len]}
+function tsvLabel(s){return s=='주'?'주간 08:00~20:00':s=='야'?'야간 20:00~08:00':s=='휴'?'휴무':''}
 function calView(){const now=new Date();if(!V.cm)V.cm=now.getFullYear()+'-'+pad(now.getMonth()+1);if(!V.cd)V.cd=TD();
 const y=+V.cm.slice(0,4),m=+V.cm.slice(5,7),dim=new Date(y,m,0).getDate(),st=new Date(y,m-1,1).getDay();
 const all=S.T.filter(t=>t.cal&&t.d&&(!V.q||(t.t+t.n).includes(V.q))),by={};all.forEach(t=>{(by[t.d]=by[t.d]||[]).push(t)});
 let cells='';for(let i=0;i<st;i++)cells+='<div class="cd out"></div>';
-for(let d=1;d<=dim;d++){const k=key(new Date(y,m-1,d)),its=by[k]||[];
-cells+=`<div class="cd${k==TD()?' td':''}${k==V.cd?' sel':''}${its.length?' has':''}" onclick="V.cd='${k}';render()"><b>${d}</b>${its.length?'<i></i>':''}</div>`}
+for(let d=1;d<=dim;d++){const k=key(new Date(y,m-1,d)),its=by[k]||[],sh=TSV_G?tsvShift(k,TSV_G):'';
+cells+=`<div class="cd${k==TD()?' td':''}${k==V.cd?' sel':''}${its.length?' has':''}" onclick="V.cd='${k}';render()"><b>${d}</b>${sh?`<span class="tsv-b tsv-${sh}">${sh}</span>`:''}${its.length?'<i></i>':''}</div>`}
 const pads=(7-(st+dim)%7)%7;for(let i=0;i<pads;i++)cells+='<div class="cd out"></div>';
 const its=(by[V.cd]||[]).slice().sort((a,b)=>((a.tm||'99')<(b.tm||'99')?-1:(a.tm||'99')>(b.tm||'99')?1:0));
+const selSh=TSV_G?tsvShift(V.cd,TSV_G):'';
+const gBtns=[['B','B조(승현)'],['','끄기']].map(([v,n])=>`<button class="${TSV_G==v?'on':''}" onclick="setTsvG('${v}')">${n}</button>`).join('');
 $('#mn').innerHTML=`<div class="cnav"><button onclick="cmv(-1)" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button onclick="cmv(1)" aria-label="다음 달">›</button><button class="tday" onclick="V.cm=null;V.cd=null;render()">오늘</button></div>
+<div class="tsv-bar">${gBtns}</div>
 <div class="cg">${'일월화수목금토'.split('').map(d=>`<div class="cw">${d}</div>`).join('')}${cells}</div>
-<h3>${lab(V.cd)} <span class="hint">${its.length}개</span></h3>
-${its.length?its.map(row).join(''):'<div class="em2">이 날짜에 달력 연동된 일정이 없어요</div>'}
-<div class="cnote">달력 탭에는 <b>📅 달력 연동</b>을 켠 항목만 나옵니다. 할 일을 눌러 상세에서 켜고 끌 수 있어요.</div>`}
+${its.length?its.map(row).join(''):''}`}
 
 /* ══ 확장 3: 위젯 ══ */
-const WK='td1_widget_cfg',WDEF={size:'4x2',filter:'today',theme:'auto',font:'normal'};
+const WK='td1_widget_cfg',WDEF={size:'4x2',filter:'today',theme:'ui',font:'normal'};
 let WC={};try{WC=JSON.parse(localStorage.getItem(WK))||{}}catch(e){}WC=Object.assign({},WDEF,WC);
-const WF=[['today','오늘 할 일'],['cal','달력 연동'],['undone','미완료 전체']],WT=[['auto','자동'],['light','라이트'],['dark','다크'],['glass','반투명']],WS=[['4x2','4×2 컴팩트'],['4x4','4×4 확장']],WZ=[['normal','보통'],['large','크게']];
+const WF=[['today','오늘 할 일'],['cal','달력 연동'],['undone','미완료 전체']],WT=[['ui','앱 스타일 유지'],['auto','자동'],['light','라이트'],['dark','다크'],['glass','반투명']],WS=[['4x2','4×2 컴팩트'],['4x4','4×4 확장']],WZ=[['normal','보통'],['large','크게']];
 function witems(){const td=TD();let a=S.T.filter(t=>!t.x);
 if(WC.filter=='today')a=a.filter(t=>t.d==td);else if(WC.filter=='cal')a=a.filter(t=>t.cal&&t.d);
 const rk=t=>!t.d?3:t.d<td?0:t.d==td?1:2;return a.sort((x,y)=>rk(x)-rk(y)||y.p-x.p||((x.tm||'99')<(y.tm||'99')?-1:1))}
-function wbridge(){try{window.AndroidBridge?.updateTodoWidget?.(JSON.stringify({size:WC.size,filter:WC.filter,theme:WC.theme,font:WC.font,items:witems().map(t=>({id:t.id,title:t.t,done:!!t.x,date:t.d||'',time:t.tm||'',cal:!!t.cal,alarm:!!t.al})),updated:Date.now()}))}catch(e){}}
+function wbridge(){try{window.AndroidBridge?.updateTodoWidget?.(JSON.stringify({size:WC.size,filter:WC.filter,theme:WC.theme,uiTheme:UI,font:WC.font,items:witems().map(t=>({id:t.id,title:t.t,done:!!t.x,date:t.d||'',time:t.tm||'',cal:!!t.cal,alarm:!!t.al})),doneCount:S.T.filter(t=>t.x&&t.d===TD()).length,total:S.T.filter(t=>t.d===TD()).length,updated:Date.now()}))}catch(e){}}
+window.onWidgetToggle=function(id,done,silent){
+ try{const t=S.T.find(x=>String(x.id)===String(id));if(!t)return '0';
+  if((!!t.x)===(!!done))return '1';
+  if(!t.x&&t.r&&t.d)S.T.unshift({...t,id:uid(),d:nxt(t),s:t.s.map(z=>({...z,x:0})),att:(t.att||[]).map(z=>({...z})),afx:0});
+  t.x=t.x?0:1;t.dn=t.x?Date.now():0;save();render();sh();
+  if(!silent)toast(done?'위젯에서 완료로 표시했어요':'위젯에서 완료를 풀었어요');
+  return '1'
+ }catch(e){return '0'}
+};
+window.onWidgetToggles=function(map){try{Object.keys(map||{}).forEach(k=>window.onWidgetToggle(k,map[k],true));return '1'}catch(e){return '0'}};
 function wsave(){try{localStorage.setItem(WK,JSON.stringify(WC))}catch(e){}wbridge()}
 function wgo(){$('#wbk').hidden=false;$('#wg').hidden=false;wgRender();wbridge()}
 function wClose(){$('#wbk').hidden=true;$('#wg').hidden=true}
@@ -950,9 +1031,12 @@ function wgRender(){const its=witems(),max=WC.size=='4x4'?7:3,sh=its.slice(0,max
 const short=t=>{if(!t.d)return '';if(t.d==td)return t.tm||'오늘';return (+t.d.slice(5,7))+'/'+(+t.d.slice(8))+(t.tm?' '+t.tm:'')};
 const witem=t=>`<div class="wi${t.x?' done':''}"><button class="wck" onclick="wgTg('${t.id}')" aria-label="완료">${t.x?'✓':''}</button><span>${esc(t.t)}</span><small>${short(t)}</small></div>`;
 const empty=WC.filter=='cal'?'달력 연동된 일정이 없어요':WC.filter=='today'?'오늘 할 일이 없어요':'미완료 할 일이 없어요';
+const thCls=WC.theme=='ui'?`ui-${UI}`:WC.theme;
+const stCls=WC.theme=='ui'?`st-${UI}`:'';
+const stBg=(WC.theme=='ui'&&UI=='custom'&&CT&&CT.image)?`style="background-image:url('${CT.image}')"`:'';
 $('#wg').innerHTML=`<div class="wgh"><h2>🧩 위젯 미리보기</h2><button class="x" onclick="wClose()" aria-label="닫기">✕</button></div>
-<p class="wsub">안드로이드 홈 화면 위젯 모양 그대로 미리 봅니다. 미리보기의 동그라미를 누르면 실제 할 일이 완료 처리돼요.</p>
-<div class="wstage"><div class="wgt s${WC.size} ${WC.theme} ${WC.font}">
+<p class="wsub">선택한 앱 디자인 스타일을 그대로 유지한 위젯이에요. 동그라미를 누르면 위젯에서 바로 완료 체크됩니다.</p>
+<div class="wstage ${stCls}" ${stBg}><div class="wgt s${WC.size} ${thCls} ${WC.font}">
 <div class="wh"><b>📋 ${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일</b><span>${dn}/${todos.length} 완료</span></div>
 <div class="wl">${sh.length?sh.map(witem).join(''):`<div class="we">${empty}</div>`}</div>
 ${its.length>max?`<div class="wm">+${its.length-max}개 더</div>`:''}
@@ -961,7 +1045,7 @@ ${its.length>max?`<div class="wm">+${its.length-max}개 더</div>`:''}
 <div class="wgsec"><p>표시 항목</p><div class="seg seg3">${seg(WF,WC.filter,'filter')}</div></div>
 <div class="wgsec"><p>테마</p><div class="seg">${seg(WT,WC.theme,'theme')}</div></div>
 <div class="wgsec"><p>글씨 크기</p><div class="seg seg2">${seg(WZ,WC.font,'font')}</div></div>
-<div class="wnote">웹 프리뷰에서는 위젯 화면과 동작을 미리 확인할 수 있으며, APK 빌드 시 안드로이드 홈 화면에 실제 위젯으로 추가됩니다.</div>
+<div class="wnote">웹 프리뷰에서는 위젯 디자인과 완료 체크를 미리 확인할 수 있으며, APK 반영 시 안드로이드 홈 화면 위젯도 같은 스타일과 완료 체크를 지원합니다.</div>
 <button class="mini" style="width:100%;margin-top:12px" onclick="wClose()">닫기</button>`}
 function delT(){const i=V.id,t=S.T.find(x=>x.id==i);V.id=null;if(t){try{window.AndroidBridge?.cancelTodoAlarm?.(t.id)}catch(e){}}mut(()=>S.T=S.T.filter(x=>x.id!=i),'삭제했어요')}
 function sh(){const t=S.T.find(x=>x.id==V.id);$('#bk').hidden=$('#sh').hidden=!t;if(!t){SHID=null;return}
@@ -1028,8 +1112,8 @@ function lbHide(){const b=$('#lb');b.hidden=true;b.innerHTML=''}
 /* ══ 확장 5: 설정 ══ */
 const SK='td1_sort',SORTS=[['default','기본값 (마감일+우선순위)'],['due','마감일 빠른순'],['prio','우선순위 높은순'],['new','최신 등록순'],['name','이름순(가나다)']];
 let SO='default';try{const sv=localStorage.getItem(SK);if(SORTS.some(x=>x[0]==sv))SO=sv}catch(e){}
-const WEB_URL='https://csh1oo4.github.io/tsv-/todo-preview/',APK_URL='https://github.com/csh1oo4/tsv-/releases/tag/todo-v1.0.2',APP_VER=(()=>{try{const v=window.AndroidBridge&&window.AndroidBridge.getAppVersion&&window.AndroidBridge.getAppVersion();if(v&&/^\d+\.\d+/.test(String(v)))return String(v)}catch(e){}return '1.0.2'})();
-const REL_API='https://api.github.com/repos/csh1oo4/tsv-/releases?per_page=20';
+const WEB_URL='https://csh1oo4.github.io/tsv-/todo-preview/',APK_URL='https://github.com/csh1oo4/tsv-/releases/tag/todo-v1.0.3',APP_VER=(()=>{try{const v=window.AndroidBridge&&window.AndroidBridge.getAppVersion&&window.AndroidBridge.getAppVersion();if(v&&/^\d+\.\d+/.test(String(v)))return String(v)}catch(e){}return '1.0.3'})();
+const REL_API='https://api.github.com/repos/csh1oo4/tsv-/releases?per_page=100';
 let UCTXT='';
 const vnum=v=>String(v||'').replace(/^todo-v/i,'').replace(/^v/i,'').split('.').map(x=>parseInt(x,10)||0);
 const vcmp=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0};

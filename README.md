@@ -1,10 +1,25 @@
 # 할 일 · 메모 (todo-android)
 
-`com.choi.todomemo` · versionCode 3 · versionName 1.0.2
+`com.choi.todomemo` · versionCode 4 · versionName 1.0.3
 
 웹 프리뷰(`https://csh1oo4.github.io/tsv-/todo-preview/`)의 `index.html`을 **바이트 그대로**
 `app/src/main/assets/index.html`에 넣고, 안드로이드 WebView로 감싼 앱입니다. 웹과 앱이 같은 파일을
 쓰므로 기능이 갈라지지 않습니다.
+
+## v1.0.3 (2026-11-30)
+
+- **홈 위젯이 앱 디자인 스타일을 그대로 유지** — `updateTodoWidget` JSON의 `theme`(ui·auto·light·dark·glass)와
+  `uiTheme`(glass·editorial·oled·pastel·bento·custom)에 따라 배경·테두리·글자색·완료 동그라미를 바꾼다
+  (`TodoWidgetProvider`의 `Palette`, `res/drawable/widget_bg_*`·`widget_row_*`·`widget_check_*`).
+- **위젯에서 바로 완료 체크** — 각 줄의 ○가 `PendingIntent` 브로드캐스트로 `TodoWidgetProvider.toggle()`을
+  부르고, 저장된 목록을 뒤집어 즉시 다시 그린 뒤 `pending_toggles`에 남긴다. 앱이 떠 있으면
+  `<패키지>.WIDGET_LIVE` 브로드캐스트로 `MainActivity`가 바로 `window.onWidgetToggle(id,done)`을 부르고,
+  꺼져 있으면 `onPageFinished`/`onResume`의 `drainWidgetToggles()`가 모아서 `window.onWidgetToggles({...})`로 적용한다.
+- 위젯 머리에 `n/m 완료`, 목록이 길면 `+N개 더`, 4×2는 3줄·4×4는 7줄까지 보여 준다. 줄 제목을 누르면 그 항목을 연다.
+- 페이지는 `save()`마다 위젯에 목록을 다시 밀어(`wbridge()`) 앱과 위젯이 어긋나지 않는다.
+- 업데이트 확인이 릴리스 목록을 `per_page=100`으로 받는다 — GitHub이 오래된 `created_at`으로 돌려주는 릴리스가
+  1페이지 밖으로 밀려 새 버전을 놓치던 문제를 막는다.
+- 함께 들어간 화면 변경: 길게 눌러 다중 선택 삭제, 달력의 TSV 12일 순환 근무(B조 기본·A/C/끄기), 달력 상단 정리.
 
 ## v1.0.2 (2026-11-29)
 
@@ -33,7 +48,7 @@
 | `app/src/main/java/com/choi/todomemo/MainActivity.java` | WebView 셸 · `AndroidBridge` · `AndroidIcon` · `AndroidSpeech` · `AndroidUpdater` |
 | `app/src/main/java/com/choi/todomemo/ApkProvider.java` | 업데이트 APK를 설치 화면에 넘기는 최소 FileProvider |
 | `app/src/main/java/com/choi/todomemo/TodoAlarmReceiver.java` | 완료 시간 알람(AlarmManager + NotificationChannel) |
-| `app/src/main/java/com/choi/todomemo/TodoWidgetProvider.java` | 홈 화면 위젯 |
+| `app/src/main/java/com/choi/todomemo/TodoWidgetProvider.java` | 홈 화면 위젯(테마·완료 체크·대기 큐) |
 | `app/todo-fixed.p12` | 고정 디버그 서명 키(별칭 `todomemo`, 비밀번호 `todomemo123`) |
 
 ### JS 브리지
@@ -41,7 +56,8 @@
 - `AndroidBridge.saveBackupJson(json, name)` / `saveTextFile(text, name, mime)` → `다운로드/할일/`
 - `AndroidBridge.copyToClipboard(text)`, `toast(msg)`, `getAppVersion()` → 실제 versionName
 - `AndroidBridge.scheduleTodoAlarm(json)` / `cancelTodoAlarm(id)` → 알람 예약·취소
-- `AndroidBridge.updateTodoWidget(json)` → 홈 위젯 데이터
+- `AndroidBridge.updateTodoWidget(json)` → 홈 위젯 데이터(테마·글씨 크기·완료 수 포함)
+- 위젯 → 앱: `window.onWidgetToggle(id,done)`·`window.onWidgetToggles(map)` (앱이 꺼져 있는 동안 누른 체크를 열 때 반영)
 - `AndroidIcon.setIcon('icon_01'~'icon_10')` / `getCurrentIcon()`
   → `Icon01~Icon10` activity-alias를 **켜고 나서** 나머지를 끄는 순서(아이콘 소실 방지)
 - `AndroidSpeech.startVoiceInput()` / `isAvailable()` → 결과는 `window.onNativeVoiceResult(text)`

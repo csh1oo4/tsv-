@@ -6,12 +6,14 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.media.MediaScannerConnection;
@@ -109,6 +111,11 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingOpenId;
 
+    /** 위젯에서 누른 완료 체크를 앱이 떠 있을 때 바로 반영하기 위한 수신기 */
+    private BroadcastReceiver widgetReceiver;
+    private boolean widgetReceiverOn;
+    private boolean pageReady;
+
     /** 🎤 음성 입력 상태 */
     private SpeechRecognizer recognizer;
     private boolean micStartPending;
@@ -185,6 +192,8 @@ public class MainActivity extends Activity {
                     pendingOpenId = null;
                     view.evaluateJavascript("try{op('" + id + "')}catch(e){}", null);
                 }
+                pageReady = true;
+                drainWidgetToggles();
             }
         });
 
@@ -357,6 +366,79 @@ public class MainActivity extends Activity {
         }
     }
 
+    /* ─────────────────── ▦ 홈 위젯에서 누른 완료 체크 받기 ─────────────────── */
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        registerWidgetReceiver();
+        if (pageReady) {
+            drainWidgetToggles();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        unregisterWidgetReceiver();
+        super.onPause();
+    }
+
+    private void registerWidgetReceiver() {
+        if (widgetReceiverOn) {
+            return;
+        }
+        if (widgetReceiver == null) {
+            widgetReceiver = new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    String id = intent == null ? null : intent.getStringExtra("item_id");
+                    boolean done = intent != null && intent.getBooleanExtra("done", true);
+                    applyWidgetToggle(id, done);
+                }
+            };
+        }
+        try {
+            IntentFilter filter = new IntentFilter(TodoWidgetProvider.actionLive(this));
+            if (Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(widgetReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                registerReceiver(widgetReceiver, filter);
+            }
+            widgetReceiverOn = true;
+        } catch (Exception e) {
+            Log.w(TAG, "widget receiver register failed", e);
+        }
+    }
+
+    private void unregisterWidgetReceiver() {
+        if (!widgetReceiverOn) {
+            return;
+        }
+        try {
+            unregisterReceiver(widgetReceiver);
+        } catch (Exception ignored) {
+        }
+        widgetReceiverOn = false;
+    }
+
+    /** 앱이 꺼져 있는 동안 위젯에서 누른 체크를 페이지에 적용하고 큐를 비운다. */
+    private void drainWidgetToggles() {
+        String pending = TodoWidgetProvider.takePendingJson(this);
+        if (pending == null || pending.isEmpty() || "{}".equals(pending)) {
+            return;
+        }
+        evaluate("try{(window.onWidgetToggles&&window.onWidgetToggles(" + pending + "))||'1'}catch(e){'0'}",
+                value -> TodoWidgetProvider.clearPending(MainActivity.this));
+    }
+
+    private void applyWidgetToggle(String id, boolean done) {
+        if (id == null || id.isEmpty()) {
+            return;
+        }
+        evaluate("try{window.onWidgetToggle&&window.onWidgetToggle("
+                + JSONObject.quote(id) + "," + (done ? "true" : "false") + ")}catch(e){}");
+    }
+
     @Override
     public void onBackPressed() {
         webView.evaluateJavascript(BACK_JS, value -> {
@@ -437,9 +519,13 @@ public class MainActivity extends Activity {
 
     /** Runs JS in the page; safe after the view is gone (a late download result). */
     private void evaluate(String js) {
+        evaluate(js, null);
+    }
+
+    private void evaluate(String js, ValueCallback<String> callback) {
         try {
             if (webView != null) {
-                webView.evaluateJavascript(js, null);
+                webView.evaluateJavascript(js, callback);
             }
         } catch (Exception e) {
             Log.w(TAG, "evaluateJavascript failed", e);
