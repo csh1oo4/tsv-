@@ -390,6 +390,14 @@ h3.od,.od{color:var(--p3)}
 .wm{font-size:10px;opacity:.55;font-weight:700}
 .wgsec{margin-top:14px}.wgsec p{margin:0 0 2px;font-size:11px;color:var(--sub)}
 
+
+body.cal-mode header,:root[data-ui=custom] body.cal-mode header{min-height:auto!important;padding:10px 14px 6px!important}
+body.cal-mode .hd-subtitle{display:none!important}
+body.cal-mode main{padding-top:4px;padding-bottom:84px}
+body.cal-mode .cnav{margin:2px 2px 6px}
+body.cal-mode .tsv-bar{margin:0 0 6px}
+body.cal-mode .cg{gap:4px}
+body.cal-mode .cd{padding:4px 2px;min-height:38px}
 .tsv-bar{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin:2px 0 10px}
 .tsv-bar button{border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.08)}
 .tsv-bar button.on{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.25)}
@@ -768,7 +776,7 @@ function list(){
   const ph=UI=='bento'?'할 일 추가하기...':'예: 내일 오후 3시 회의 !!! #업무 매주';
   $('#qi').placeholder=V.v=='memo'?'기억하고 싶은 내용을 적고 Enter':V.v=='cal'?'달력에 넣을 일정을 적고 Enter':ph;
   if(V.v=='memo')return memos();
-  const ct=$('#calTop');if(ct)ct.classList.toggle('on',V.v=='cal');if(V.v=='cal')return calView();
+  const ct=$('#calTop');if(ct)ct.classList.toggle('on',V.v=='cal');document.body.classList.toggle('cal-mode',V.v=='cal');if(V.v=='cal')return calView();
   const td=TD(),a=vis();let h=topWidgetBlock(),last;
   for(const t of a){
     const k=V.v=='done'?'':t.d?(t.d<td?'o':t.d==td?'t':'u'):'n';
@@ -991,9 +999,7 @@ const gBtns=[['B','초이'],['','끄기']].map(([v,n])=>`<button class="${TSV_G=
 $('#mn').innerHTML=`<div class="cnav"><button onclick="cmv(-1)" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button onclick="cmv(1)" aria-label="다음 달">›</button><button class="tday" onclick="V.cm=null;V.cd=null;render()">오늘</button></div>
 <div class="tsv-bar">${gBtns}</div>
 <div class="cg">${'일월화수목금토'.split('').map(d=>`<div class="cw">${d}</div>`).join('')}${cells}</div>
-<h3>${lab(V.cd)} <span class="hint">${its.length}개</span>${selSh?`<span class="tsv-day-pill tsv-${selSh}">초이 ${tsvLabel(selSh)}</span>`:''}</h3>
-${its.length?its.map(row).join(''):'<div class="em2">이 날짜에 달력 연동된 일정이 없어요</div>'}
-<div class="cnote">달력 탭에는 <b>📅 달력 연동</b>을 켠 항목과 <b>TSV 12일 순환 근무표</b>가 함께 표시됩니다.</div>`}
+${its.length?its.map(row).join(''):''}`}
 
 /* ══ 확장 3: 위젯 ══ */
 const WK='tdm_widget_cfg',WDEF={size:'4x2',filter:'today',theme:'ui',font:'normal'};
