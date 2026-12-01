@@ -194,6 +194,7 @@ public class MainActivity extends Activity {
                 }
                 pageReady = true;
                 drainWidgetToggles();
+                drainWidgetAdds();
             }
         });
 
@@ -374,6 +375,7 @@ public class MainActivity extends Activity {
         registerWidgetReceiver();
         if (pageReady) {
             drainWidgetToggles();
+            drainWidgetAdds();
         }
     }
 
@@ -429,6 +431,16 @@ public class MainActivity extends Activity {
         }
         evaluate("try{(window.onWidgetToggles&&window.onWidgetToggles(" + pending + "))||'1'}catch(e){'0'}",
                 value -> TodoWidgetProvider.clearPending(MainActivity.this));
+    }
+
+    /** 위젯 ＋ 추가 로 넣은 할 일을 페이지 목록에도 넣는다(window.onWidgetAdd). */
+    private void drainWidgetAdds() {
+        String adds = TodoWidgetProvider.takeAddsJson(this);
+        if (adds == null || adds.isEmpty() || "[]".equals(adds)) {
+            return;
+        }
+        evaluate("try{(window.onWidgetAdd&&window.onWidgetAdd(" + adds + "))||'1'}catch(e){'0'}",
+                value -> TodoWidgetProvider.clearAdds(MainActivity.this));
     }
 
     private void applyWidgetToggle(String id, boolean done) {

@@ -1,104 +1,108 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/tw_root"
+<!-- 홈 화면 위젯: 앱 카드형 패널 + 헤더(제목·날짜·완료 수·＋ 추가) + 스크롤 목록(ListView) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@drawable/widget_bg"
-    android:padding="13dp">
+    android:layout_height="match_parent">
+
+    <!-- 커스텀 테마의 배경 사진 (TodoWidgetProvider 가 setImageViewBitmap 으로 채운다) -->
+    <ImageView
+        android:id="@+id/tw_bgimg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:contentDescription="@null"
+        android:visibility="gone" />
 
     <LinearLayout
+        android:id="@+id/tw_panel"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:baselineAligned="true">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="@drawable/widget_bg_bento"
+        android:paddingLeft="12dp"
+        android:paddingRight="8dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="4dp">
 
-        <TextView
-            android:id="@+id/tw_title"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:id="@+id/tw_head"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tw_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textColor="#0F172A"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+                <TextView
+                    android:id="@+id/tw_sub"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textColor="#7B879B"
+                    android:textSize="11.5sp"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:layout_marginTop="2dp" />
+            </LinearLayout>
+
+            <!-- ＋ 추가 : 위젯에서 바로 할 일 입력 (WidgetQuickAddActivity) -->
+            <TextView
+                android:id="@+id/tw_add"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:minWidth="72dp"
+                android:gravity="center"
+                android:paddingLeft="14dp"
+                android:paddingRight="14dp"
+                android:text="＋ 추가"
+                android:textColor="#FFFFFF"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                android:includeFontPadding="false"
+                android:background="@drawable/widget_pill" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_weight="1"
-            android:text="📋 할 일"
-            android:textColor="#1A1D29"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:layout_marginTop="4dp">
 
-        <TextView
-            android:id="@+id/tw_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text=""
-            android:textColor="#8B90A3"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:maxLines="1" />
+            <ListView
+                android:id="@+id/tw_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:divider="@null"
+                android:dividerHeight="0dp"
+                android:scrollbars="none"
+                android:paddingRight="4dp"
+                android:clipToPadding="false" />
+
+            <TextView
+                android:id="@+id/tw_empty"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="오늘 할 일이 없어요"
+                android:textColor="#7B879B"
+                android:textSize="12sp" />
+        </FrameLayout>
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/tw_empty"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:text="오늘 할 일이 없어요"
-        android:textColor="#8B90A3"
-        android:textSize="12sp"
-        android:visibility="gone" />
-
-    <LinearLayout android:id="@+id/tw_row1" style="@style/WidgetRowBox">
-        <TextView android:id="@+id/tw_c1" style="@style/WidgetCheck" />
-        <TextView android:id="@+id/tw_r1" style="@style/WidgetRow" />
-        <TextView android:id="@+id/tw_t1" style="@style/WidgetTime" />
-    </LinearLayout>
-
-    <LinearLayout android:id="@+id/tw_row2" style="@style/WidgetRowBox">
-        <TextView android:id="@+id/tw_c2" style="@style/WidgetCheck" />
-        <TextView android:id="@+id/tw_r2" style="@style/WidgetRow" />
-        <TextView android:id="@+id/tw_t2" style="@style/WidgetTime" />
-    </LinearLayout>
-
-    <LinearLayout android:id="@+id/tw_row3" style="@style/WidgetRowBox">
-        <TextView android:id="@+id/tw_c3" style="@style/WidgetCheck" />
-        <TextView android:id="@+id/tw_r3" style="@style/WidgetRow" />
-        <TextView android:id="@+id/tw_t3" style="@style/WidgetTime" />
-    </LinearLayout>
-
-    <LinearLayout android:id="@+id/tw_row4" style="@style/WidgetRowBox">
-        <TextView android:id="@+id/tw_c4" style="@style/WidgetCheck" />
-        <TextView android:id="@+id/tw_r4" style="@style/WidgetRow" />
-        <TextView android:id="@+id/tw_t4" style="@style/WidgetTime" />
-    </LinearLayout>
-
-    <LinearLayout android:id="@+id/tw_row5" style="@style/WidgetRowBox">
-        <TextView android:id="@+id/tw_c5" style="@style/WidgetCheck" />
-        <TextView android:id="@+id/tw_r5" style="@style/WidgetRow" />
-        <TextView android:id="@+id/tw_t5" style="@style/WidgetTime" />
-    </LinearLayout>
-
-    <LinearLayout android:id="@+id/tw_row6" style="@style/WidgetRowBox">
-        <TextView android:id="@+id/tw_c6" style="@style/WidgetCheck" />
-        <TextView android:id="@+id/tw_r6" style="@style/WidgetRow" />
-        <TextView android:id="@+id/tw_t6" style="@style/WidgetTime" />
-    </LinearLayout>
-
-    <LinearLayout android:id="@+id/tw_row7" style="@style/WidgetRowBox">
-        <TextView android:id="@+id/tw_c7" style="@style/WidgetCheck" />
-        <TextView android:id="@+id/tw_r7" style="@style/WidgetRow" />
-        <TextView android:id="@+id/tw_t7" style="@style/WidgetTime" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/tw_more"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text=""
-        android:textColor="#8B90A3"
-        android:textSize="10sp"
-        android:textStyle="bold"
-        android:paddingTop="2dp"
-        android:maxLines="1"
-        android:visibility="gone" />
-</LinearLayout>
+</FrameLayout>

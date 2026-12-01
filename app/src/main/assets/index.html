@@ -352,42 +352,56 @@ h3.od,.od{color:var(--p3)}
 #wg{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;max-height:92%;overflow:auto;box-sizing:border-box;background:var(--sheet);color:var(--tx);border-radius:26px 26px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom,0px));z-index:8}
 .wgh{display:flex;align-items:center;gap:10px}.wgh h2{flex:1;margin:0;font-size:18px}
 .wsub{margin:4px 0 0;font-size:12px;color:var(--sub);line-height:1.45}
-.wstage{margin:12px 0 2px;padding:16px;border-radius:22px;background:linear-gradient(150deg,#e9eef6,#dfe6f3);box-shadow:inset 0 0 0 1px #fff4,0 2px 10px #0001;background-size:cover;background-position:center;transition:all .2s}
-.wstage.st-glass{background:linear-gradient(145deg,#c7d2fe,#e9d5ff 52%,#fbcfe8)}
+.wstage{margin:12px 0 2px;padding:14px;border-radius:22px;background:linear-gradient(150deg,#dbeafe,#ede9fe);box-shadow:inset 0 0 0 1px #fff4,0 2px 10px #0001;background-size:cover;background-position:center;transition:all .2s}
+.wstage.st-glass{background:linear-gradient(135deg,#c7c8ff,#cbe6ff)}
 .wstage.st-editorial{background:#f5f2eb}
 .wstage.st-oled{background:#020308}
 .wstage.st-pastel{background:#f6ede3}
 .wstage.st-bento{background:#e8ecf4}
-.wgt{box-sizing:border-box;border-radius:20px;padding:13px 15px;display:flex;flex-direction:column;gap:7px;box-shadow:0 10px 26px rgba(15,23,42,.10);overflow:hidden;font-size:12px;line-height:1.3;color:#1a1d29;background:#fff;height:156px;transition:all .2s}
-.wgt.s4x4{height:300px;font-size:13px}
-.wgt.large{font-size:14px}.wgt.s4x4.large{font-size:15px}
-.wgt.dark{background:#1b1e28;color:#eceef6}
-.wgt.glass{background:rgba(255,255,255,.34);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.55);color:#141726}
-.wgt.ui-glass{background:rgba(255,255,255,.56);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.78);color:#1e293b;border-radius:22px}
-.wgt.ui-editorial{background:#faf8f3;border:1px solid #e6dfd3;color:#292524;border-radius:14px;box-shadow:0 6px 18px rgba(41,37,36,.07)}
-.wgt.ui-oled{background:#11131a;border:1px solid #262a3b;color:#f1f5f9;border-radius:20px;box-shadow:0 12px 28px rgba(0,0,0,.5)}
-.wgt.ui-pastel{background:#fffaf5;border:1px solid #f0e4d6;color:#3f332c;border-radius:22px;box-shadow:0 8px 20px rgba(120,86,60,.08)}
-.wgt.ui-bento{background:#ffffff;border:1px solid #e2e8f0;color:#0f172a;border-radius:20px;box-shadow:0 8px 22px rgba(15,23,42,.07)}
-.wgt.ui-custom{background:rgba(255,255,255,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.7);color:#111827;border-radius:20px}
-@media(prefers-color-scheme:dark){.wgt.auto{background:#1b1e28;color:#eceef6}}
-.wgt .wh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:10px;opacity:.76;font-weight:700}
-.wgt.large .wh{font-size:12px}
-.wl{flex:1;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0}
-.wi{display:flex;align-items:center;gap:8px;min-height:26px;padding:3px 6px;border-radius:10px}
-.wgt.ui-glass .wi{background:rgba(255,255,255,.42)}
-.wgt.ui-oled .wi{background:rgba(255,255,255,.04)}
-.wgt.ui-pastel .wi{background:#fdf3e9}
-.wgt.ui-bento .wi{background:#f8fafc}
-.wi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.wi small{opacity:.6;font-size:10px;flex:none}
-.wck{flex:none;width:19px;height:19px;border-radius:50%;border:2px solid #b9bfd2;display:grid;place-items:center;font-size:10px;color:#fff;line-height:1;padding:0;cursor:pointer;background:transparent}
+.wgt{position:relative;box-sizing:border-box;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 28px rgba(15,23,42,.14);overflow:hidden;font-size:13.5px;line-height:1.35;color:#1a1d29;background:#f8fafc;height:210px;transition:all .2s;background-size:cover;background-position:center}
+.wgt.s4x4{height:380px}
+.wgt.large{font-size:15px}
+.wgt.xlarge{font-size:16.5px}
+.wgt.dark{background:#181b24;color:#eceef6}
+.wgt.glass{background:rgba(255,255,255,.45);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.65);color:#141726}
+.wgt.ui-glass{background:linear-gradient(135deg,rgba(199,200,255,.88),rgba(203,230,255,.88));border:1px solid rgba(255,255,255,.8);color:#1e293b}
+.wgt.ui-editorial{background:#faf9f6;border:1px solid #e6dfd3;color:#292524;border-radius:16px}
+.wgt.ui-oled{background:#090b10;border:1px solid #262a3b;color:#f1f5f9}
+.wgt.ui-pastel{background:#fdf7f0;border:1px solid #efe2d3;color:#3f332c}
+.wgt.ui-bento{background:#f2f4f8;border:1px solid #e2e8f0;color:#0f172a}
+.wgt.ui-custom{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.45));border:1px solid rgba(255,255,255,.78);color:#111827}
+.wgt.ui-custom::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.18);pointer-events:none}
+.wgt>*{position:relative;z-index:1}
+@media(prefers-color-scheme:dark){.wgt.auto{background:#181b24;color:#eceef6}}
+.wgt .wh{display:flex;align-items:center;gap:8px;flex:none}
+.wgt .wh-t{flex:1;min-width:0}
+.wgt .wh-t b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wgt .wh-t small{display:block;font-size:11px;opacity:.75;font-weight:600;margin-top:1px}
+.wgt.ui-custom .wh-t b,.wgt.ui-custom .wh-t small{text-shadow:0 1px 6px rgba(255,255,255,.95)}
+.wadd{flex:none;border:0;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;background:var(--ac);color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.25)}
+.wadd-box{display:flex;gap:6px;flex:none;background:rgba(255,255,255,.95);padding:5px 6px;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.wgt.dark .wadd-box,.wgt.ui-oled .wadd-box{background:#1c2030}
+.wadd-box input{flex:1;min-width:0;border:0;background:transparent;font-size:13px;color:inherit;outline:none;padding:3px 6px}
+.wadd-box button{border:0;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:700;background:var(--ac);color:#fff;cursor:pointer}
+.wl{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding-right:2px}
+.wi{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.06);border:1px solid rgba(15,23,42,.05);flex:none}
+.wgt.dark .wi{background:#232736;border-color:#2f3548}
+.wgt.glass .wi,.wgt.ui-glass .wi{background:rgba(255,255,255,.84);backdrop-filter:blur(10px);border-color:rgba(255,255,255,.9)}
+.wgt.ui-editorial .wi{background:#fff;border-radius:10px;border-color:#e8e2d9;box-shadow:none}
+.wgt.ui-oled .wi{background:#141722;border-color:#262b3d;color:#f1f5f9}
+.wgt.ui-pastel .wi{background:#fff;border-color:#f0e2d3}
+.wgt.ui-bento .wi{background:#fff;border-color:#e2e8f0}
+.wgt.ui-custom .wi{background:rgba(255,255,255,.90);backdrop-filter:blur(12px);border-color:rgba(255,255,255,.95);color:#111827}
+.wi-b{flex:1;min-width:0}
+.wi-b .wt{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wi-b .wm2{display:block;font-size:11px;opacity:.65;margin-top:2px;font-weight:600}
+.wi-cat{flex:none;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;color:#fff}
+.wck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #94a3b8;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;line-height:1;padding:0;cursor:pointer;background:transparent}
 .wgt.dark .wck,.wgt.ui-oled .wck{border-color:#64748b}
 .wgt.ui-pastel .wck{border-color:#d6b89c}
-.wgt.ui-bento .wck{border-color:#94a3b8}
 .wi.done .wck{background:#4caf7d;border-color:#4caf7d}
-.wi.done span{text-decoration:line-through;opacity:.5}
-.we{flex:1;display:grid;place-items:center;opacity:.55;font-size:12px;text-align:center}
-.wm{font-size:10px;opacity:.55;font-weight:700}
+.wi.done .wt{text-decoration:line-through;opacity:.5}
+.we{flex:1;display:grid;place-items:center;opacity:.6;font-size:13px;text-align:center}
 .wgsec{margin-top:14px}.wgsec p{margin:0 0 2px;font-size:11px;color:var(--sub)}
 
 
@@ -1006,11 +1020,17 @@ ${its.length?its.map(row).join(''):''}`}
 /* ══ 확장 3: 위젯 ══ */
 const WK='td1_widget_cfg',WDEF={size:'4x2',filter:'today',theme:'ui',font:'normal'};
 let WC={};try{WC=JSON.parse(localStorage.getItem(WK))||{}}catch(e){}WC=Object.assign({},WDEF,WC);
-const WF=[['today','오늘 할 일'],['cal','달력 연동'],['undone','미완료 전체']],WT=[['ui','앱 스타일 유지'],['auto','자동'],['light','라이트'],['dark','다크'],['glass','반투명']],WS=[['4x2','4×2 컴팩트'],['4x4','4×4 확장']],WZ=[['normal','보통'],['large','크게']];
+const WF=[['today','오늘 할 일'],['cal','달력 연동'],['undone','미완료 전체']],WT=[['ui','앱 스타일 유지'],['auto','자동'],['light','라이트'],['dark','다크'],['glass','반투명']],WS=[['4x2','4×2 컴팩트'],['4x4','4×4 스크롤']],WZ=[['normal','보통'],['large','크게'],['xlarge','아주 크게']];
+let WG_ADD=false;
+function wgAddOpen(){WG_ADD=!WG_ADD;wgRender();if(WG_ADD)setTimeout(()=>{const i=$('#wg-in');if(i)i.focus()},40)}
+function wgAddSave(){const i=$('#wg-in'),v=(i&&i.value||'').trim();if(!v)return;const r=parse(v);S.T.unshift({id:uid(),t:r.t||v,d:r.d||TD(),tm:r.tm,p:r.p,l:r.l||S.L[0].id,n:'',s:[],att:[],r:r.rp,x:0,cal:0,al:0,ab:0,afx:0,ts:Date.now()});WG_ADD=false;save();render();wgRender();toast('위젯에서 할 일을 추가했어요')}
 function witems(){const td=TD();let a=S.T.filter(t=>!t.x);
 if(WC.filter=='today')a=a.filter(t=>t.d==td);else if(WC.filter=='cal')a=a.filter(t=>t.cal&&t.d);
 const rk=t=>!t.d?3:t.d<td?0:t.d==td?1:2;return a.sort((x,y)=>rk(x)-rk(y)||y.p-x.p||((x.tm||'99')<(y.tm||'99')?-1:1))}
-function wbridge(){try{window.AndroidBridge?.updateTodoWidget?.(JSON.stringify({size:WC.size,filter:WC.filter,theme:WC.theme,uiTheme:UI,font:WC.font,items:witems().map(t=>({id:t.id,title:t.t,done:!!t.x,date:t.d||'',time:t.tm||'',cal:!!t.cal,alarm:!!t.al})),doneCount:S.T.filter(t=>t.x&&t.d===TD()).length,total:S.T.filter(t=>t.d===TD()).length,updated:Date.now()}))}catch(e){}}
+let WGTBG='',WGTBGK='',WGTPEND='';
+function wgBgThumb(){try{if(!(WC.theme=='ui'&&UI=='custom'))return '';const src=(CT&&CT.image)?String(CT.image):'';if(!src)return '';const k=src.length+':'+src.slice(-48);if(WGTBGK===k)return WGTBG;if(WGTPEND===k)return '';WGTPEND=k;setTimeout(()=>{try{const im=new Image();im.onload=()=>{try{const W=480,H=Math.max(1,Math.round(W*im.height/im.width)),cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(im,0,0,W,H);WGTBG=cv.toDataURL('image/jpeg',.6);WGTBGK=k;WGTPEND='';try{wbridge()}catch(e){}}catch(e){WGTPEND=''}};im.onerror=()=>{WGTPEND=''};im.src=src}catch(e){WGTPEND=''}},0);return ''}catch(e){return ''}}
+function wbridge(){try{window.AndroidBridge?.updateTodoWidget?.(JSON.stringify({size:WC.size,filter:WC.filter,theme:WC.theme,uiTheme:UI,font:WC.font,bg:wgBgThumb(),items:witems().map(t=>{const l=S.L.find(x=>x.id==t.l);return {id:t.id,title:t.t,done:!!t.x,date:t.d||'',time:t.tm||'',cal:!!t.cal,alarm:!!t.al,cat:l?l.n:'',catColor:l?(l.c||''):''}}),doneCount:S.T.filter(t=>t.x&&t.d===TD()).length,total:S.T.filter(t=>t.d===TD()).length,updated:Date.now()}))}catch(e){}}
+window.onWidgetAdd=function(arr){try{let n=0;(Array.isArray(arr)?arr:[]).forEach(o=>{const id=String((o&&o.id)||'');if(!id||S.T.some(x=>String(x.id)===id))return;S.T.unshift({id,t:String((o&&o.title)||''),d:(o&&o.date)||TD(),tm:(o&&o.time)||'',p:0,l:S.L[0].id,n:'',s:[],att:[],r:'',x:0,cal:0,al:0,ab:0,afx:0,ts:Date.now()});n++});if(n){save();render()}return String(n)}catch(e){return '0'}};
 window.onWidgetToggle=function(id,done,silent){
  try{const t=S.T.find(x=>String(x.id)===String(id));if(!t)return '0';
   if((!!t.x)===(!!done))return '1';
@@ -1025,27 +1045,29 @@ function wsave(){try{localStorage.setItem(WK,JSON.stringify(WC))}catch(e){}wbrid
 function wgo(){$('#wbk').hidden=false;$('#wg').hidden=false;wgRender();wbridge()}
 function wClose(){$('#wbk').hidden=true;$('#wg').hidden=true}
 function wset(k,v){WC[k]=v;wsave();wgRender()}
-function wgTg(id){tg(id)}
+function wgTg(id){tg(id);wgRender()}
 const seg=(arr,cur,k)=>arr.map(([v,n])=>`<button class="${cur==v?'on':''}" onclick="wset('${k}','${v}')">${n}</button>`).join('');
-function wgRender(){const its=witems(),max=WC.size=='4x4'?7:3,sh=its.slice(0,max),d=new Date(),td=TD(),todos=S.T.filter(t=>t.d==td),dn=todos.filter(t=>t.x).length;
-const short=t=>{if(!t.d)return '';if(t.d==td)return t.tm||'오늘';return (+t.d.slice(5,7))+'/'+(+t.d.slice(8))+(t.tm?' '+t.tm:'')};
-const witem=t=>`<div class="wi${t.x?' done':''}"><button class="wck" onclick="wgTg('${t.id}')" aria-label="완료">${t.x?'✓':''}</button><span>${esc(t.t)}</span><small>${short(t)}</small></div>`;
+function wgRender(){const its=witems(),d=new Date(),td=TD(),todos=S.T.filter(t=>t.d==td),dn=todos.filter(t=>t.x).length;
+const short=t=>{const p=[];if(t.d){p.push(t.d==td?'오늘'+(t.tm?' '+t.tm:''):(+t.d.slice(5,7))+'/'+(+t.d.slice(8))+(t.tm?' '+t.tm:''))}else if(t.tm){p.push(t.tm)}if(t.al)p.push('🔔');if(t.r)p.push('↻ '+t.r);return p.join(' · ')};
+const witem=t=>{const l=S.L.find(x=>x.id==t.l);const meta=short(t);return `<div class="wi${t.x?' done':''}"><button class="wck" onclick="wgTg('${t.id}')" aria-label="완료">${t.x?'✓':''}</button><div class="wi-b"><span class="wt">${esc(t.t)}</span>${meta?`<span class="wm2">${meta}</span>`:''}</div>${l?`<span class="wi-cat" style="background:${l.c}">${esc(l.n)}</span>`:''}</div>`};
 const empty=WC.filter=='cal'?'달력 연동된 일정이 없어요':WC.filter=='today'?'오늘 할 일이 없어요':'미완료 할 일이 없어요';
 const thCls=WC.theme=='ui'?`ui-${UI}`:WC.theme;
 const stCls=WC.theme=='ui'?`st-${UI}`:'';
-const stBg=(WC.theme=='ui'&&UI=='custom'&&CT&&CT.image)?`style="background-image:url('${CT.image}')"`:'';
+const hasBg=(WC.theme=='ui'&&UI=='custom'&&CT&&CT.image);
+const wgtBg=hasBg?`style="background-image:url('${CT.image}')"`:'';
+const addBox=WG_ADD?`<div class="wadd-box"><input id="wg-in" placeholder="할 일 바로 추가..." onkeydown="if(event.key=='Enter')wgAddSave()"><button onclick="wgAddSave()">추가</button></div>`:'';
 $('#wg').innerHTML=`<div class="wgh"><h2>🧩 위젯 미리보기</h2><button class="x" onclick="wClose()" aria-label="닫기">✕</button></div>
-<p class="wsub">선택한 앱 디자인 스타일을 그대로 유지한 위젯이에요. 동그라미를 누르면 위젯에서 바로 완료 체크됩니다.</p>
-<div class="wstage ${stCls}" ${stBg}><div class="wgt s${WC.size} ${thCls} ${WC.font}">
-<div class="wh"><b>📋 ${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일</b><span>${dn}/${todos.length} 완료</span></div>
-<div class="wl">${sh.length?sh.map(witem).join(''):`<div class="we">${empty}</div>`}</div>
-${its.length>max?`<div class="wm">+${its.length-max}개 더</div>`:''}
+<p class="wsub">앱 카드·카테고리 배지·디자인 스타일 그대로! 위젯에서 바로 <b>완료 체크</b>와 <b>+ 추가</b>를 해 보세요.</p>
+<div class="wstage ${stCls}"><div class="wgt s${WC.size} ${thCls} ${WC.font}" ${wgtBg}>
+<div class="wh"><div class="wh-t"><b>${document.title||'할 일'}</b><small>${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일 · ${dn}/${todos.length} 완료</small></div><button class="wadd" onclick="wgAddOpen()">＋ 추가</button></div>
+${addBox}
+<div class="wl">${its.length?its.map(witem).join(''):`<div class="we">${empty}</div>`}</div>
 </div></div>
 <div class="wgsec"><p>크기 · 스타일</p><div class="seg seg2">${seg(WS,WC.size,'size')}</div></div>
 <div class="wgsec"><p>표시 항목</p><div class="seg seg3">${seg(WF,WC.filter,'filter')}</div></div>
 <div class="wgsec"><p>테마</p><div class="seg">${seg(WT,WC.theme,'theme')}</div></div>
-<div class="wgsec"><p>글씨 크기</p><div class="seg seg2">${seg(WZ,WC.font,'font')}</div></div>
-<div class="wnote">웹 프리뷰에서는 위젯 디자인과 완료 체크를 미리 확인할 수 있으며, APK 반영 시 안드로이드 홈 화면 위젯도 같은 스타일과 완료 체크를 지원합니다.</div>
+<div class="wgsec"><p>글씨 크기</p><div class="seg seg3">${seg(WZ,WC.font,'font')}</div></div>
+<div class="wnote">4×4 위젯은 전체 할 일이 스크롤로 꽉 차게 표시되고, 상단 <b>＋ 추가</b> 버튼으로 홈 화면에서 바로 할 일을 등록할 수 있게 개선됩니다.</div>
 <button class="mini" style="width:100%;margin-top:12px" onclick="wClose()">닫기</button>`}
 function delT(){const i=V.id,t=S.T.find(x=>x.id==i);V.id=null;if(t){try{window.AndroidBridge?.cancelTodoAlarm?.(t.id)}catch(e){}}mut(()=>S.T=S.T.filter(x=>x.id!=i),'삭제했어요')}
 function sh(){const t=S.T.find(x=>x.id==V.id);$('#bk').hidden=$('#sh').hidden=!t;if(!t){SHID=null;return}
@@ -1112,7 +1134,7 @@ function lbHide(){const b=$('#lb');b.hidden=true;b.innerHTML=''}
 /* ══ 확장 5: 설정 ══ */
 const SK='td1_sort',SORTS=[['default','기본값 (마감일+우선순위)'],['due','마감일 빠른순'],['prio','우선순위 높은순'],['new','최신 등록순'],['name','이름순(가나다)']];
 let SO='default';try{const sv=localStorage.getItem(SK);if(SORTS.some(x=>x[0]==sv))SO=sv}catch(e){}
-const WEB_URL='https://csh1oo4.github.io/tsv-/todo-preview/',APK_URL='https://github.com/csh1oo4/tsv-/releases/tag/todo-v1.0.3',APP_VER=(()=>{try{const v=window.AndroidBridge&&window.AndroidBridge.getAppVersion&&window.AndroidBridge.getAppVersion();if(v&&/^\d+\.\d+/.test(String(v)))return String(v)}catch(e){}return '1.0.3'})();
+const WEB_URL='https://csh1oo4.github.io/tsv-/todo-preview/',APK_URL='https://github.com/csh1oo4/tsv-/releases/tag/todo-v1.0.4',APP_VER=(()=>{try{const v=window.AndroidBridge&&window.AndroidBridge.getAppVersion&&window.AndroidBridge.getAppVersion();if(v&&/^\d+\.\d+/.test(String(v)))return String(v)}catch(e){}return '1.0.4'})();
 const REL_API='https://api.github.com/repos/csh1oo4/tsv-/releases?per_page=100';
 let UCTXT='';
 const vnum=v=>String(v||'').replace(/^todo-v/i,'').replace(/^v/i,'').split('.').map(x=>parseInt(x,10)||0);

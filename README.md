@@ -1,10 +1,28 @@
 # 할 일 · 메모 (todo-android)
 
-`com.choi.todomemo` · versionCode 4 · versionName 1.0.3
+`com.choi.todomemo` · versionCode 5 · versionName 1.0.4
 
 웹 프리뷰(`https://csh1oo4.github.io/tsv-/todo-preview/`)의 `index.html`을 **바이트 그대로**
 `app/src/main/assets/index.html`에 넣고, 안드로이드 WebView로 감싼 앱입니다. 웹과 앱이 같은 파일을
 쓰므로 기능이 갈라지지 않습니다.
+
+## v1.0.4 (2026-12-01)
+
+- **홈 위젯을 앱 화면처럼 다시 만듬** — 정적 `TextView` 7줄(`tw_r1`~`tw_r7`)을 버리고
+  `ListView` + `RemoteViewsService`(`TodoWidgetService`)의 **스크롤 목록**으로 바꿨습니다. 4×2·4×4 모두
+  높이에 맞춰 꽉 차고, 넘치는 항목은 위젯 안에서 스크롤됩니다.
+- **앱 카드형 디자인** — 둥근 패널 + 헤더(앱 이름 · `12월 1일 화요일 · 0/3 완료` · `＋ 추가`),
+  할 일마다 둥근 흰 카드·굵은 제목·날짜/시간 줄·**카테고리 배지**(목록 색 그대로, 배지는 픽셀로 그린 둥근 알약).
+- **완료 체크가 실제로 눌립** — 44dp 터치 영역의 ○를 누르면 채우기 인텐트(fill-in)로
+  `TodoWidgetProvider.toggle()`이 돌고 목록이 즉시 다시 그려집니다. 앱이 떠 있으면 `WIDGET_LIVE` 브로드캐스트로
+  바로 `window.onWidgetToggle`, 꺼져 있으면 `pending_toggles`에 쌓아 두고 열 때 `onWidgetToggles`로 적용합니다.
+- **위젯에서 바로 ＋ 추가** — `WidgetQuickAddActivity`(다이얼로그 테마)가 떠서 한 줄 입력하면 위젯 목록 맨 위에
+  바로 들어가고, `pending_adds`에 쌓여 앱을 열 때 `window.onWidgetAdd`로 목록에 합쳐집니다.
+- **글씨 3단계**(보통·크게·아주 크게)와 **테마 8종**(앱 스타일·자동·라이트·다크·반투명 + glass·editorial·oled·pastel·bento·custom)이
+  위젯에 그대로 적용됩니다. 커스텀 테마는 페이지가 480px JPEG 축소본을 브리지로 넘겨 위젯 배경 사진으로 쓰고,
+  없으면 앱에 넣은 `assets/bg.jpg`를 쓸니다.
+- 웹 자기 화면도 같은 값들을 `updateTodoWidget` JSON에 실어 보내도록 `wbridge()`를 넓혔습니다(`cat`·`catColor`·`bg`).
+- 명히·지연 님 버전은 같은 위젯 코드로 `v1.0.2`(versionCode 3)를 따로 빌드합니다.
 
 ## v1.0.3 (2026-11-30)
 

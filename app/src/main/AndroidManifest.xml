@@ -198,6 +198,21 @@
             </intent-filter>
         </receiver>
 
+        <!-- 위젯 ＋ 추가: 홈 화면에서 바로 한 줄 입력하는 다이얼로그 액티비티 -->
+        <activity
+            android:name=".WidgetQuickAddActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:theme="@style/WidgetQuickAddTheme"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+
+        <!-- 위젯의 스크롤 목록(RemoteViewsService) -->
+        <service
+            android:name=".TodoWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
         <!-- Home-screen widget: the page's 위젯 미리보기 hands its items over through
              window.AndroidBridge.updateTodoWidget(json). -->
         <receiver
