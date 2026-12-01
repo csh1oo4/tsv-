@@ -373,9 +373,10 @@ public class TodoWidgetProvider extends AppWidgetProvider {
         views.setRemoteAdapter(R.id.tw_list, svc);
 
         // 줄 안의 ○ 는 채우기 인텐트(fill-in)로 이 템플릿에 실려 온다.
+        // 채우기 인텐트를 받으려면 템플릿 PendingIntent 가 바뀔 수 있어야 한다(FLAG_MUTABLE).
         Intent click = new Intent(actionClick(context));
         click.setPackage(context.getPackageName());
-        views.setPendingIntentTemplate(R.id.tw_list, broadcast(context, 900, click));
+        views.setPendingIntentTemplate(R.id.tw_list, template(context, 900, click));
 
         // 헤더: ＋ 추가 = 빠른 입력, 제목 줄 = 앱 열기
         Intent add = new Intent(context, WidgetQuickAddActivity.class);
@@ -501,6 +502,15 @@ public class TodoWidgetProvider extends AppWidgetProvider {
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= 23) {
             flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        return PendingIntent.getBroadcast(context, requestCode, intent, flags);
+    }
+
+    /** 위젯 목록의 채우기 인텐트(fill-in)를 받을 템플릿 — Android 12+ 에서는 MUTABLE 이어야 전달된다. */
+    private static PendingIntent template(Context context, int requestCode, Intent intent) {
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 31) {
+            flags |= PendingIntent.FLAG_MUTABLE;
         }
         return PendingIntent.getBroadcast(context, requestCode, intent, flags);
     }
