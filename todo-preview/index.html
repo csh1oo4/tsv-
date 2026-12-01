@@ -1027,7 +1027,10 @@ function wgAddSave(){const i=$('#wg-in'),v=(i&&i.value||'').trim();if(!v)return;
 function witems(){const td=TD();let a=S.T.filter(t=>!t.x);
 if(WC.filter=='today')a=a.filter(t=>t.d==td);else if(WC.filter=='cal')a=a.filter(t=>t.cal&&t.d);
 const rk=t=>!t.d?3:t.d<td?0:t.d==td?1:2;return a.sort((x,y)=>rk(x)-rk(y)||y.p-x.p||((x.tm||'99')<(y.tm||'99')?-1:1))}
-function wbridge(){try{window.AndroidBridge?.updateTodoWidget?.(JSON.stringify({size:WC.size,filter:WC.filter,theme:WC.theme,uiTheme:UI,font:WC.font,items:witems().map(t=>({id:t.id,title:t.t,done:!!t.x,date:t.d||'',time:t.tm||'',cal:!!t.cal,alarm:!!t.al})),doneCount:S.T.filter(t=>t.x&&t.d===TD()).length,total:S.T.filter(t=>t.d===TD()).length,updated:Date.now()}))}catch(e){}}
+let WGTBG='',WGTBGK='',WGTPEND='';
+function wgBgThumb(){try{if(!(WC.theme=='ui'&&UI=='custom'))return '';const src=(CT&&CT.image)?String(CT.image):'';if(!src)return '';const k=src.length+':'+src.slice(-48);if(WGTBGK===k)return WGTBG;if(WGTPEND===k)return '';WGTPEND=k;setTimeout(()=>{try{const im=new Image();im.onload=()=>{try{const W=480,H=Math.max(1,Math.round(W*im.height/im.width)),cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(im,0,0,W,H);WGTBG=cv.toDataURL('image/jpeg',.6);WGTBGK=k;WGTPEND='';try{wbridge()}catch(e){}}catch(e){WGTPEND=''}};im.onerror=()=>{WGTPEND=''};im.src=src}catch(e){WGTPEND=''}},0);return ''}catch(e){return ''}}
+function wbridge(){try{window.AndroidBridge?.updateTodoWidget?.(JSON.stringify({size:WC.size,filter:WC.filter,theme:WC.theme,uiTheme:UI,font:WC.font,bg:wgBgThumb(),items:witems().map(t=>{const l=S.L.find(x=>x.id==t.l);return {id:t.id,title:t.t,done:!!t.x,date:t.d||'',time:t.tm||'',cal:!!t.cal,alarm:!!t.al,cat:l?l.n:'',catColor:l?(l.c||''):''}}),doneCount:S.T.filter(t=>t.x&&t.d===TD()).length,total:S.T.filter(t=>t.d===TD()).length,updated:Date.now()}))}catch(e){}}
+window.onWidgetAdd=function(arr){try{let n=0;(Array.isArray(arr)?arr:[]).forEach(o=>{const id=String((o&&o.id)||'');if(!id||S.T.some(x=>String(x.id)===id))return;S.T.unshift({id,t:String((o&&o.title)||''),d:(o&&o.date)||TD(),tm:(o&&o.time)||'',p:0,l:S.L[0].id,n:'',s:[],att:[],r:'',x:0,cal:0,al:0,ab:0,afx:0,ts:Date.now()});n++});if(n){save();render()}return String(n)}catch(e){return '0'}};
 window.onWidgetToggle=function(id,done,silent){
  try{const t=S.T.find(x=>String(x.id)===String(id));if(!t)return '0';
   if((!!t.x)===(!!done))return '1';
@@ -1131,7 +1134,7 @@ function lbHide(){const b=$('#lb');b.hidden=true;b.innerHTML=''}
 /* ══ 확장 5: 설정 ══ */
 const SK='td1_sort',SORTS=[['default','기본값 (마감일+우선순위)'],['due','마감일 빠른순'],['prio','우선순위 높은순'],['new','최신 등록순'],['name','이름순(가나다)']];
 let SO='default';try{const sv=localStorage.getItem(SK);if(SORTS.some(x=>x[0]==sv))SO=sv}catch(e){}
-const WEB_URL='https://csh1oo4.github.io/tsv-/todo-preview/',APK_URL='https://github.com/csh1oo4/tsv-/releases/tag/todo-v1.0.3',APP_VER=(()=>{try{const v=window.AndroidBridge&&window.AndroidBridge.getAppVersion&&window.AndroidBridge.getAppVersion();if(v&&/^\d+\.\d+/.test(String(v)))return String(v)}catch(e){}return '1.0.3'})();
+const WEB_URL='https://csh1oo4.github.io/tsv-/todo-preview/',APK_URL='https://github.com/csh1oo4/tsv-/releases/tag/todo-v1.0.4',APP_VER=(()=>{try{const v=window.AndroidBridge&&window.AndroidBridge.getAppVersion&&window.AndroidBridge.getAppVersion();if(v&&/^\d+\.\d+/.test(String(v)))return String(v)}catch(e){}return '1.0.4'})();
 const REL_API='https://api.github.com/repos/csh1oo4/tsv-/releases?per_page=100';
 let UCTXT='';
 const vnum=v=>String(v||'').replace(/^todo-v/i,'').replace(/^v/i,'').split('.').map(x=>parseInt(x,10)||0);
