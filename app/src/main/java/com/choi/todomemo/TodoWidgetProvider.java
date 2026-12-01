@@ -342,7 +342,7 @@ public class TodoWidgetProvider extends AppWidgetProvider {
         views.setTextViewTextSize(R.id.tw_title, TypedValue.COMPLEX_UNIT_SP, headerSize(font, true));
         views.setTextViewTextSize(R.id.tw_sub, TypedValue.COMPLEX_UNIT_SP, headerSize(font, false));
         views.setTextViewTextSize(R.id.tw_empty, TypedValue.COMPLEX_UNIT_SP, rowSize(font, false) + 1f);
-        views.setTextViewTextSize(R.id.tw_add, TypedValue.COMPLEX_UNIT_SP, headerSize(font, false) + 1.5f);
+        views.setTextViewTextSize(R.id.tw_add_pill, TypedValue.COMPLEX_UNIT_SP, headerSize(font, false) + 1.5f);
 
         String today = new SimpleDateFormat("M월 d일 E요일", Locale.KOREAN).format(new Date());
         views.setTextViewText(R.id.tw_title, context.getString(R.string.app_name));
