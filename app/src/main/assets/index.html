@@ -538,7 +538,7 @@ const {
   useRef,
   useMemo
 } = React;
-const APP_VERSION = "2.7.0";
+const APP_VERSION = "2.7.1";
 
 // 🔊 앱 효과음 — 외부 오디오 파일 없이 Web Audio API로 만드는 짧은 소리
 // v2.7-review(연동판) — 미리보기 전용 저장 래퍼(tsv_review27:)를 제거했다. 정식판(v2.6.0)과 같은
@@ -2751,6 +2751,12 @@ const salaryCurrentMonthKey = () => {
   const period = salaryPeriodForDate(currentDateKey());
   return salaryMonthKeyOf(period.year, period.monthIndex);
 };
+/* 설정 패널·빠른 입력이 쓰는 '이번 급여월'.
+   오늘 날짜의 급여 산정기간(16일 기준)을 쓰면 16일이 지난 뒤에는 아직 받지도 않은
+   다음 달 월급이 '이번 급여월'로 잡힌다 (예: 2026-12-16 → 2027-01).
+   그래서 지금 보고 있는 달력 달의 급여월을 먼저 쓰고, 볼 달이 없을 때만
+   오늘 날짜의 달(YYYY-MM)을 쓴다. → 12월 16일에 12월 달력을 보면 이번 급여월 = 2026-12 */
+const salaryPanelMonthKey = viewMonthKey => salaryNormalizeMonth(viewMonthKey) || currentDateKey().slice(0, 7);
 /* 급여월(YYYY-MM)의 산정기간 라벨 — 예: 2026-12 → "11.16~12.15" */
 const salaryRangeLabelOf = monthKey => {
   const key = salaryNormalizeMonth(monthKey);
@@ -3323,8 +3329,9 @@ const SalarySettingsPanel = p => {
   const settings = p.settings || SALARY_DEFAULT_SETTINGS;
   const st = p.statement;
   const viewMonth = st && st.monthKey ? st.monthKey : "";
-  const resolved = salaryResolveSettings(settings, viewMonth || salaryCurrentMonthKey());
-  const thisMonth = salaryCurrentMonthKey();
+  // '이번 급여월'은 오늘이 16일을 넘겼는지가 아니라 보고 있는 달력 달을 기준으로 잡는다.
+  const thisMonth = salaryPanelMonthKey(viewMonth);
+  const resolved = salaryResolveSettings(settings, thisMonth);
   const nextMonth = salaryAddMonths(thisMonth, 1);
   const numText = v => salaryNum(v) > 0 ? String(Math.round(salaryNum(v))) : "";
   const [draft, setDraft] = React.useState(() => ({
@@ -3339,10 +3346,15 @@ const SalarySettingsPanel = p => {
   const [monthMode, setMonthMode] = React.useState("this"); // this | next | custom
   const [customMonth, setCustomMonth] = React.useState(thisMonth);
   const [historyOpen, setHistoryOpen] = React.useState(true);
+  // 저장 완료 표시 — 저장한 급여월(YYYY-MM). 값을 고치면 다시 지운다.
+  const [savedMonth, setSavedMonth] = React.useState("");
   const effectiveMonth = monthMode === "this" ? thisMonth : monthMode === "next" ? nextMonth : salaryNormalizeMonth(customMonth);
-  const field = (key, value) => setDraft(prev => Object.assign({}, prev, {
-    [key]: value
-  }));
+  const field = (key, value) => {
+    setSavedMonth("");
+    setDraft(prev => Object.assign({}, prev, {
+      [key]: value
+    }));
+  };
   const setGlobal = patch => p.onChange(Object.assign({}, settings, patch));
   const notify = msg => p.onNotify && p.onNotify(msg);
   const numInput = (value, onValue, testid) => svEl("input", {
@@ -3369,7 +3381,10 @@ const SalarySettingsPanel = p => {
   }, desc) : null);
   const chip = (key, title, sub) => svEl("button", {
     key: key,
-    onClick: () => setMonthMode(key),
+    onClick: () => {
+      setMonthMode(key);
+      setSavedMonth("");
+    },
     "data-testid": "salary-effective-" + key,
     className: `flex-1 px-1.5 py-2 rounded-xl border text-[10.5px] font-extrabold leading-tight ${monthMode === key ? "border-blue-500 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-600"}`
   }, svEl("span", {
@@ -3396,7 +3411,8 @@ const SalarySettingsPanel = p => {
       return;
     }
     p.onChange(salaryUpsertHistory(settings, effectiveMonth, values));
-    notify(`${effectiveMonth} 급여월부터 적용되도록 저장했습니다.`);
+    setSavedMonth(effectiveMonth);
+    notify(`💾 ${effectiveMonth} 급여월부터 적용되도록 저장했습니다.`);
   };
   const resetAll = () => {
     const ok = typeof window === "undefined" || !window.confirm ? true : window.confirm("시급·4대보험·공제 설정과 적용 이력을 모두 지우고 처음 상태로 돌립니다. 확정(잠금)한 달은 그대로 남습니다. 계속할까요?");
@@ -3485,18 +3501,29 @@ const SalarySettingsPanel = p => {
   }, chip("this", "이번 급여월", thisMonth), chip("next", "다음 급여월", nextMonth), chip("custom", "직접 입력", "")), monthMode === "custom" ? svEl("input", {
     type: "month",
     value: customMonth,
-    onChange: e => setCustomMonth(e.target.value),
+    onChange: e => {
+      setCustomMonth(e.target.value);
+      setSavedMonth("");
+    },
     "data-testid": "salary-effective-custom-input",
     className: "w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[13px] font-extrabold text-slate-900"
   }) : null, svEl("p", {
     className: "text-[10px] font-bold text-slate-500 leading-relaxed",
     "data-testid": "salary-effective-hint"
-  }, effectiveMonth ? `${effectiveMonth} 급여월(${salaryRangeLabelOf(effectiveMonth)} 근무분)부터 위 시급·공제 값이 적용됩니다. 그 이전 달은 저장된 이력 값으로 계산합니다.` : "적용 시작월을 골라 주세요."), svEl("button", {
+  }, effectiveMonth ? `${effectiveMonth} 급여월(${salaryRangeLabelOf(effectiveMonth)} 근무분)부터 위 시급·공제 값이 적용됩니다. 그 이전 달은 저장된 이력 값으로 계산합니다.` : "적용 시작월을 골라 주세요.")), svEl("div", {
+    className: "rounded-2xl bg-white border border-blue-300 p-2.5 space-y-1.5 shadow-sm",
+    "data-testid": "salary-save-block"
+  }, svEl("p", {
+    className: "text-[10.5px] font-bold text-slate-500 text-center"
+  }, "시급·4대보험·공제 방식을 다 넣었으면 아래 버튼으로 저장하세요"), svEl("button", {
     onClick: applyDraft,
     disabled: !effectiveMonth,
     "data-testid": "salary-history-save",
-    className: `w-full py-2.5 rounded-xl text-[11.5px] font-extrabold text-white ${effectiveMonth ? "bg-blue-600 active:bg-blue-700" : "bg-slate-300"}`
-  }, "이 시작월부터 적용 저장")), svEl("div", {
+    className: `w-full py-3.5 rounded-2xl text-[15px] font-extrabold text-white shadow-md transition ${effectiveMonth ? "bg-blue-600 active:bg-blue-700" : "bg-slate-300"}`
+  }, "💾 급여 설정 저장"), savedMonth ? svEl("p", {
+    className: "text-center text-[11.5px] font-extrabold text-emerald-600",
+    "data-testid": "salary-save-status"
+  }, `✓ ${savedMonth} 급여월부터 저장됨`) : null), svEl("div", {
     className: "rounded-xl bg-white border border-slate-200 p-2.5 space-y-1.5"
   }, svEl("button", {
     onClick: () => setHistoryOpen(v => !v),
@@ -3511,7 +3538,7 @@ const SalarySettingsPanel = p => {
     "data-testid": "salary-history-list"
   }, months.length === 0 ? svEl("p", {
     className: "text-[10.5px] font-bold text-slate-400 leading-relaxed"
-  }, "저장된 이력이 없습니다. 위에서 시급을 넣고 '적용 저장'을 누르면 그 급여월부터 적용됩니다.") : months.map(entry => svEl("div", {
+  }, "저장된 이력이 없습니다. 위에서 시급을 넣고 '💾 급여 설정 저장'을 누르면 그 급여월부터 적용됩니다.") : months.map(entry => svEl("div", {
     key: entry.effectiveMonth,
     className: "flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-2.5 py-2",
     "data-testid": "salary-history-" + entry.effectiveMonth
@@ -3526,6 +3553,7 @@ const SalarySettingsPanel = p => {
   }, `기본 ${salaryWon(entry.baseHourly)}원 · 통상 ${salaryWon(entry.normalHourly)}원 · ${salaryModeLabel(entry.deductionMode, entry.simpleRate)}`)), svEl("button", {
     onClick: () => {
       p.onChange(salaryDeleteHistory(settings, entry.effectiveMonth));
+      if (savedMonth === entry.effectiveMonth) setSavedMonth("");
       notify(`${entry.effectiveMonth} 이력을 삭제했습니다.`);
     },
     "data-testid": "salary-history-delete-" + entry.effectiveMonth,
@@ -7705,7 +7733,7 @@ function App() {
     "data-testid": "annual-leave-badge"
   }, "🏖 연차 잔여 ", svLeaveValue(annualLeaveStats.remaining), "일 / ", svLeaveValue(annualLeaveStats.total), "일");
   const infoInputSummary = `${companyName} · ${myGroup.name} · 연차 잔여 ${svLeaveValue(annualLeaveStats.remaining)}일`;
-  const paySummaryMonth = salaryResolveSettings(salarySettings, salaryStatement.monthKey || salaryCurrentMonthKey());
+  const paySummaryMonth = salaryResolveSettings(salarySettings, salaryPanelMonthKey(salaryStatement.monthKey));
   const paySummary = `${salaryWon(paySummaryMonth.baseHourly)}원/시급 · ${paySummaryMonth.deductionMode === "gross" ? "세전만 보기" : paySummaryMonth.deductionMode === "simple" ? "간이 공제율 " + Math.round(salaryNum(paySummaryMonth.simpleRate) * 100) / 100 + "%" : "간이세액 자동"} · 이력 ${salarySortedHistory(salarySettings).length}건`;
   const attendanceCompareEl = /*#__PURE__*/React.createElement(AttendanceComparePanel, {
     statement: salaryStatement,
@@ -7731,7 +7759,7 @@ function App() {
       if (patch.annualLeaveDays !== undefined) setAnnualLeaveDays(patch.annualLeaveDays);
       // 온보딩에서 넣은 시급은 '이번 급여월'부터 적용되는 이력으로 저장한다.
       if (patch.salary && (salaryNum(patch.salary.baseHourly) > 0 || salaryNum(patch.salary.normalHourly) > 0)) {
-        setSalarySettings(prev => salaryUpsertHistory(prev, salaryCurrentMonthKey(), patch.salary));
+        setSalarySettings(prev => salaryUpsertHistory(prev, salaryPanelMonthKey(salaryLiveStatement.monthKey), patch.salary));
       }
       svSetOnboardingDone();
       setOnboardingOpen(false);
