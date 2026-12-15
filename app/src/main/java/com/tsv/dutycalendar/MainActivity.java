@@ -112,6 +112,7 @@ public class MainActivity extends Activity {
     private static final String START_URL = "file:///android_asset/index.html";
 
     private static final String PREFS_NAME = "tsv_duty_web_storage";
+    /** 교대달력 본체 키 — v2.7.2 부터 복원은 이 키 하나가 아니라 snapshot 전체를 본다. */
     private static final String MAIN_STORAGE_KEY = "tsv_duty_calendar_v1";
 
     private static final int REQ_CALENDAR_PERMISSION = 2001;
@@ -975,42 +976,64 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Some devices are strict about localStorage for the file:// origin. The
-     * page mirrors every write into SharedPreferences, and here we push the
-     * snapshot back if the page starts with no saved shift table.
+     * Some devices are strict about localStorage for the file:// origin. The page mirrors
+     * every write into SharedPreferences, and here we push the snapshot back for every key
+     * whose localStorage value is missing or empty.
+     *
+     * <p>v2.7.2 — 이전에는 {@link #MAIN_STORAGE_KEY} 하나만 확인했다. 그래서 v2.x 에서 새로
+     * 설치한 폰이나 급여 설정({@code tsv_duty_salary_v1})만 날아간 폰에서는 복원이 되지
+     * 않았다. 이제 snapshot 의 모든 문자열 키를 확인해 빠진 키만 채우고, 하나라도 채웠으면
+     * 페이지를 한 번 새로 읽는다({@code storageCheckDone} 가드로 무한 reload 는 막는다).
+     * 이미 localStorage 에 값이 있는 키는 덮어쓰지 않는다.
      */
     private void restoreStorageIfNeeded() {
         final Map<String, ?> snapshot = prefs().getAll();
         if (snapshot.isEmpty()) {
             return;
         }
-        String js = "(function(){try{return localStorage.getItem("
-                + JSONObject.quote(MAIN_STORAGE_KEY) + ")?'has':'missing';}catch(e){return 'error';}})()";
-        webView.evaluateJavascript(js, value -> {
-            if (value != null && value.contains("missing")) {
-                restoreSnapshot(snapshot);
-            }
-        });
-    }
-
-    private void restoreSnapshot(Map<String, ?> snapshot) {
-        StringBuilder js = new StringBuilder("(function(){try{");
+        JSONObject saved = new JSONObject();
         for (Map.Entry<String, ?> entry : snapshot.entrySet()) {
             Object value = entry.getValue();
             if (value instanceof String) {
-                js.append("localStorage.setItem(")
-                        .append(JSONObject.quote(entry.getKey()))
-                        .append(",")
-                        .append(JSONObject.quote((String) value))
-                        .append(");");
+                try {
+                    saved.put(entry.getKey(), (String) value);
+                } catch (Exception e) {
+                    Log.w(TAG, "Could not serialise saved key " + entry.getKey(), e);
+                }
             }
         }
-        js.append("return 'ok';}catch(e){return 'fail';}})()");
-        webView.evaluateJavascript(js.toString(), value -> runOnUiThread(() -> {
-            if (value != null && value.contains("ok")) {
-                webView.reload();
+        if (saved.length() == 0) {
+            return;
+        }
+        final String js = "(function(){try{var saved=" + saved + ";var fixed=0;var keys=[];"
+                + "for(var k in saved){var cur=null;try{cur=localStorage.getItem(k);}catch(e){cur=null;}"
+                + "if(cur===null||cur===''){localStorage.setItem(k,saved[k]);fixed++;keys.push(k);}}"
+                + "return 'fixed:'+fixed+':'+keys.join(',');}catch(e){return 'error';}})()";
+        webView.evaluateJavascript(js, value -> {
+            if (value == null) {
+                return;
             }
-        }));
+            final String plain = value.replace("\"", "");
+            if (!plain.startsWith("fixed:")) {
+                Log.w(TAG, "localStorage check failed: " + value);
+                return;
+            }
+            int fixed = 0;
+            try {
+                fixed = Integer.parseInt(plain.split(":")[1]);
+            } catch (Exception ignored) {
+                // leave fixed at 0
+            }
+            if (fixed <= 0) {
+                return;
+            }
+            Log.i(TAG, "Restored " + fixed + " localStorage key(s) from the native snapshot: " + plain);
+            runOnUiThread(() -> {
+                if (!isFinishing()) {
+                    webView.reload();
+                }
+            });
+        });
     }
 
     // --------------------------------------------------------------- download
@@ -1361,12 +1384,14 @@ public class MainActivity extends Activity {
         public void shareImageDataUrl(String dataUrl, String fileName) {
             runOnUiThread(() -> shareImageDataUrlInternal(dataUrl, fileName));
         }
+        /** v2.7.2 — apply() 는 비동기라 저장 직후 앱을 바로 종료하면 기록이 유실될 수 있다.
+         *  commit() 으로 디스크에 즉시 기록한다. */
         @JavascriptInterface
         public void setItem(String key, String value) {
             if (key == null) {
                 return;
             }
-            prefs().edit().putString(key, value).apply();
+            prefs().edit().putString(key, value).commit();
         }
 
         @JavascriptInterface
@@ -1772,10 +1797,10 @@ public class MainActivity extends Activity {
             try {
                 String version = getPackageManager()
                         .getPackageInfo(getPackageName(), 0).versionName;
-                return version == null || version.trim().isEmpty() ? "2.7.1" : version;
+                return version == null || version.trim().isEmpty() ? "2.7.2" : version;
             } catch (Exception e) {
                 Log.w(TAG, "getAppVersion failed", e);
-                return "2.7.1";
+                return "2.7.2";
             }
         }
 
