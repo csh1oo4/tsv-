@@ -1,7 +1,7 @@
 /* TSV 교대달력 — 프리뷰(/preview/) 전용 Service Worker
    루트(https://csh1oo4.github.io/tsv-/)의 sw.js 와는 scope 가 달라 서로 영향을 주지 않는다.
    정책: Network-First (오프라인이면 마지막으로 받은 프리뷰 화면). */
-const CACHE = "tsv-preview-v3";
+const CACHE = "tsv-preview-v4";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
