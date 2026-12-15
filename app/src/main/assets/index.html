@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -486,8 +486,15 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       word-break: keep-all;
       overflow-wrap: anywhere;
     }
+
+    /* ── 미리보기 웹(iOS PWA) 보정 — 정식 웹앱과 같은 안전 여백 ───────────── */
+    :root { --tsv-safe-bottom: env(safe-area-inset-bottom, 0px); }
+    nav.fixed.bottom-0 { padding-bottom: var(--tsv-safe-bottom); }
+    nav.fixed.bottom-0 [class*="min-w-["] { min-width: 0 !important; flex: 1 1 0% !important; }
+    main.flex-1.overflow-y-auto { padding-bottom: calc(7rem + var(--tsv-safe-bottom)); }
+    html, body { overscroll-behavior-y: none; }
   </style>
-</head>
+<style>.tsv-review-settings .review-heading{padding:6px 2px 2px}.review-heading h2{font-size:23px;font-weight:800;letter-spacing:-.6px}.review-heading p{font-size:12px;color:#64748b;margin-top:3px}.tsv-review-settings .review-notice,.tsv-review-settings .review-security{padding:12px 14px;border:1px solid #dbe3ed;border-radius:14px;background:#f5f8fc;color:#334155;font-size:12px;line-height:1.6}.review-security strong{font-size:14px}.review-security p{margin-top:5px}.tsv-review-settings>section{box-shadow:none;border:1px solid #e2e8f0;border-radius:14px}.tsv-review-settings>section:first-of-type{background:#f1f5f9;color:#172033}.tsv-review-settings>section:first-of-type p{color:#526174}.tsv-review-settings>section:first-of-type button{border:1px solid #dbe3ed}.tsv-review-settings [data-accordion-toggle]{padding:13px 14px}.tsv-review-settings [data-accordion-summary]{font-weight:500}.tsv-review-settings>section:has(img){padding:12px}.tsv-review-settings>section:has(img) img{width:48px;height:48px}</style><style>.v28-label{font-size:12px;font-weight:700;color:#64748b;padding:8px 4px 0}.v28-detail{border:1px solid #e2e8f0;border-radius:14px;background:transparent;overflow:hidden}.v28-detail summary{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;cursor:pointer;list-style:none;min-height:58px}.v28-detail summary::-webkit-details-marker{display:none}.v28-detail summary:after{content:"›";font-size:23px;color:#64748b}.v28-detail[open] summary:after{transform:rotate(90deg)}.v28-detail strong{display:block;font-size:14px}.v28-detail small{display:block;font-size:11px;color:#64748b;margin-top:4px}.v28-body{padding:0 10px 10px;display:grid;gap:8px}.v28-settings .review-heading{padding-bottom:8px}.v28-settings>section:first-of-type{background:transparent}.v28-settings [data-accordion-toggle]{min-height:60px}</style><style>.tsv-review-settings > section[data-testid="settings-update-card"]{background:#3f3f46;color:#fff;border-color:#3f3f46}.tsv-review-settings > section[data-testid="settings-update-card"] p{color:#e4e4e7}.tsv-review-settings > section[data-testid="settings-update-card"] p.text-rose-300{color:#fecdd3}</style></head>
 <body>
   <div id="root"></div>
 
@@ -531,9 +538,11 @@ const {
   useRef,
   useMemo
 } = React;
-const APP_VERSION = "2.6.0";
+const APP_VERSION = "2.7.0";
 
 // 🔊 앱 효과음 — 외부 오디오 파일 없이 Web Audio API로 만드는 짧은 소리
+// v2.7-review(연동판) — 미리보기 전용 저장 래퍼(tsv_review27:)를 제거했다. 정식판(v2.6.0)과 같은
+// localStorage 키를 그대로 읽고 써서, 기존 사용자 데이터(조 설정·메모·알람·온보딩·클라우드)가 그대로 이어진다.
 const SFX_STORAGE_KEY = "todaywork_v33_sound";
 const sfxAudio = {
   ctx: null,
@@ -708,6 +717,26 @@ const Icon = ({
         y1: "12.5",
         x2: "13",
         y2: "12.5"
+      }));
+    case "meal":
+      // 식단 — 밥그릇 + 젓가락 (모노라인)
+      return /*#__PURE__*/React.createElement("svg", props, /*#__PURE__*/React.createElement("path", {
+        d: "M3.5 11.5h17c0 4.7-3.8 8.5-8.5 8.5S3.5 16.2 3.5 11.5z"
+      }), /*#__PURE__*/React.createElement("line", {
+        x1: "7.5",
+        y1: "20",
+        x2: "16.5",
+        y2: "20"
+      }), /*#__PURE__*/React.createElement("line", {
+        x1: "9.5",
+        y1: "8.8",
+        x2: "17.5",
+        y2: "2.8"
+      }), /*#__PURE__*/React.createElement("line", {
+        x1: "12",
+        y1: "9.2",
+        x2: "20",
+        y2: "3.2"
       }));
     case "folder":
       return /*#__PURE__*/React.createElement("svg", props, /*#__PURE__*/React.createElement("path", {
@@ -1505,22 +1534,37 @@ const DEFAULT_NAV_ITEMS = [{
   label: "전체 조",
   icon: "users"
 }, {
-  id: "equipment",
-  label: "설비 공유",
-  icon: "folder"
-}, {
   id: "alarm",
   label: "알람",
   icon: "alarm"
 }, {
-  id: "board",
-  label: "게시판",
-  icon: "board"
+  id: "meal",
+  label: "식단",
+  icon: "meal"
 }, {
   id: "settings",
   label: "설정",
   icon: "settings"
 }];
+/* v2.7-review 2026-11-28 승현 님 요청 — 하단 메뉴의 '게시판'을 '식단'으로 바꾸고 게시판은 잠근다.
+   · 게시판 코드(BOARD_CATEGORIES·boardPosts 구독/캐시·글쓰기 모달·상세 모달)는 지우지 않고 그대로 둔다.
+     다시 열어 달라고 하시면 이 값을 true로 되돌리면 된다. */
+const BOARD_TAB_ENABLED = false;
+/* 식단 글 정렬 기준 — Firestore Timestamp·숫자·id(m_<ms>) 어느 쪽이 와도 최신이 위로 오게 한다. */
+const mealPostMs = post => {
+  if (!post) return 0;
+  const direct = Number(post.createdMs);
+  if (isFinite(direct) && direct > 0) return direct;
+  const c = post.createdAt;
+  if (c && typeof c === "object") {
+    if (typeof c.toMillis === "function") return Number(c.toMillis()) || 0;
+    if (typeof c.seconds === "number") return c.seconds * 1000 + Math.floor((Number(c.nanoseconds) || 0) / 1e6);
+  }
+  if (typeof c === "number") return c;
+  const m = String(post.id || "").match(/(\d{10,})/);
+  return m ? Number(m[1]) : 0;
+};
+const sortMealPosts = list => (Array.isArray(list) ? list.slice() : []).sort((a, b) => mealPostMs(b) - mealPostMs(a));
 const INITIAL_GROUPS = [{
   id: "A",
   name: "A조",
@@ -1703,12 +1747,12 @@ const ALARM_COLORS = [{
   name: "보라",
   hex: "#a855f7"
 }];
-const MASTER_CODE = "070299";
+
 const DEVICE_ID_KEY = "tsv_duty_device_id";
 const MASTER_FLAG_KEY = "tsv_duty_master";
 const DEFAULT_CHEER = "오늘도 안전근무 화이팅";
 const ALARM_DEFAULTS = {
-  gameEnabled: true,
+  gameEnabled: false,
   gameType: "math",
   difficulty: "easy",
   soundEnabled: true,
@@ -1833,7 +1877,7 @@ const INITIAL_ALARMS = [normalizeAlarm({
   label: "주간 출근 알람",
   shifts: ["주"],
   enabled: false,
-  gameEnabled: true,
+  gameEnabled: false,
   gameType: "math",
   difficulty: "easy",
   soundId: "trumpet",
@@ -1847,7 +1891,7 @@ const INITIAL_ALARMS = [normalizeAlarm({
   label: "야간 출근 알람",
   shifts: ["야"],
   enabled: false,
-  gameEnabled: true,
+  gameEnabled: false,
   gameType: "numbers",
   difficulty: "easy",
   soundId: "aurora",
@@ -1922,7 +1966,7 @@ const readCloudCache = teamCode => {
     return null;
   }
 };
-const cloudCacheHasData = payload => !!payload && ((payload.boardPosts || []).length > 0 || (payload.equipFolders || []).length > 0 || (payload.equipPosts || []).length > 0 || (payload.equipmentPosts || []).length > 0 || (payload.sharedEvents || []).length > 0);
+const cloudCacheHasData = payload => !!payload && ((payload.boardPosts || []).length > 0 || (payload.mealPosts || []).length > 0 || (payload.equipFolders || []).length > 0 || (payload.equipPosts || []).length > 0 || (payload.equipmentPosts || []).length > 0 || (payload.sharedEvents || []).length > 0);
 const stripCloudCacheImages = payload => {
   const clean = item => {
     if (!item || typeof item !== "object") return item;
@@ -1935,13 +1979,16 @@ const stripCloudCacheImages = payload => {
   return Object.assign({}, payload, {
     boardPosts: (payload.boardPosts || []).map(clean),
     equipPosts: (payload.equipPosts || []).map(clean),
-    equipmentPosts: (payload.equipmentPosts || []).map(clean)
+    equipmentPosts: (payload.equipmentPosts || []).map(clean),
+    // 식단도 사진을 빼고 남긴다(용량이 모자랄 때의 마지막 단계)
+    mealPosts: (payload.mealPosts || []).map(clean)
   });
 };
 const trimCloudCache = payload => Object.assign({}, payload, {
   boardPosts: (payload.boardPosts || []).slice(0, CLOUD_CACHE_TRIM),
   equipPosts: (payload.equipPosts || []).slice(0, CLOUD_CACHE_TRIM),
   equipmentPosts: (payload.equipmentPosts || []).slice(0, CLOUD_CACHE_TRIM),
+  mealPosts: (payload.mealPosts || []).slice(0, 3),
   sharedEvents: (payload.sharedEvents || []).slice(0, CLOUD_CACHE_TRIM * 2)
 });
 const writeCloudCache = (teamCode, payload) => {
@@ -2517,28 +2564,1361 @@ const PhotoZoomLightbox = ({
     className: "text-center text-[11px] leading-relaxed text-slate-400"
   }, "\uB450 \uC190\uAC00\uB77D\uC73C\uB85C \uBC8C\uB824 \uD655\uB300 \xB7 \uD655\uB300 \uC0C1\uD0DC\uC5D0\uC11C \uB4DC\uB798\uADF8 \xC774\uB3D9 \xB7 \uB450 \uBC88 \uD0ED\uD558\uBA74 2.5x")));
 };
-/* ─────────────── v2.6.0 정식 · 설정 상위 메뉴(정보입력) + 연차 일수 + 첫 실행 온보딩 + 튜토리얼 ───────────────
-   2026-11-26 승현 님 요청으로 프리뷰(v2.6-preview)의 기능 중 **정산 관련 요소를 모두 뺀** 정식 앱용 블록.
-     · 설정: 🔄 앱 업데이트 최상단 → 📝 정보입력(접힘) → 나머지. 홈 화면 위젯 미리보기는 앱 아이콘 선택 아래.
-     · 연차 일수 입력 + 연차/반차 사용 시 잔여 일수 표시 (연차 1일 · 반차 0.5일 차감)
-     · 첫 설치 1회 선입력(온보딩): 1단계 근무조·이름(필수) → 2단계 연차 일수(선택, 건너뛰기 가능)
-     · 첫 설치 1회 튜토리얼 4장 + 설정 '📖 앱 사용 가이드'에서 다시 보기 (마스터 관리자 권한 바로 위)
-   프리뷰의 정산 관련 기능에 해당하는 코드와 문구는 이 파일에 넣지 않았다. */
+/* ─────────────────────────────────────────────────────────────────────────────
+   v2.7-review · 💰 월급 계산기 (미리보기 전용 · 일반화)
+   ─────────────────────────────────────────────────────────────────────────────
+   · 산정 기간은 기존 근태 요약과 같은 '전월 16일 ~ 당월 15일' 이다.
+     급여월(YYYY-MM)은 그 기간의 종료월이다 (전월 16일~당월 15일 → 당월).
+   · 시급·4대보험·공제 방식·적용 이력·월 확정은 오직 브라우저 localStorage
+     (tsv_duty_salary_v1)에만 저장한다. todaywork_v33_* 상태나 Firebase
+     Firestore 로는 절대 보내지 않는다.
+   · 값은 사용자가 직접 넣는다 — 처음 설치하면 비어 있고(0), 온보딩·설정에서 채운다.
+   · 시급·공제는 '적용 시작월' 이력(history)으로 남기고, 급여월마다 그 달 이하의
+     가장 최근 이력을 적용한다.
+   · 월 확정(lockedMonths)은 그 달 계산 결과를 스냅샷으로 고정한다 — 이후 설정을
+     바꿔도 변하지 않고, 해제하면 다시 계산한다.
+   · 급여 계산 규칙:
+       기본급        = 기본시급 × 8 × 소정근로일수 (기간 일수 − 5일, 설정에서 직접 지정 가능)
+       심야          = 통상시급 × (심야 + 토요심야) × 0.5
+       연장/휴일     = 통상시급 × 연장휴일시간 × 1.5
+       휴일연장      = 통상시급 × 휴일연장시간 × 2.0
+       휴일연장심야  = 통상시급 × 휴일심야연장시간 × 2.0
+       심야연장      = 통상시급 × 심야연장시간 × 1.5
+   ──────────────────────────────────────────────────────────────────────────── */
+const SALARY_STORE_KEY = "tsv_duty_salary_v1";
 
-const svEl = React.createElement;
+/* 지급 6종 (금액 계산 순서와 표시 순서가 같다) */
+const SALARY_PAY_ITEMS = [{
+  key: "base",
+  label: "기본급"
+}, {
+  key: "night",
+  label: "심야근로수당"
+}, {
+  key: "ot",
+  label: "연장/휴일근로수당"
+}, {
+  key: "holEx",
+  label: "휴일연장근로수당"
+}, {
+  key: "holNightEx",
+  label: "휴일연장심야근로수당"
+}, {
+  key: "nightEx",
+  label: "심야연장근로수당"
+}];
 
-/* 숫자 변환 (프리뷰와 같은 규칙) */
-const svNum = v => {
+/* ── 공제 방식 ───────────────────────────────────────────────────────────────
+   누구나 쓰는 일반 계산기이므로 개인별 실측값 대신 표준 구조를 쓴다:
+     · 국민연금 · 건강보험 · 장기요양보험 → 사용자가 넣은 정액. 0이면 표준요율로 자동 추정
+     · 고용보험   = 세전 지급합계 × 0.9%      (10원 미만 절사)
+     · 소득세     = 2026년 근로소득 간이세액표(공제대상가족 1명) 근사 — 아래 구간 보간
+     · 지방소득세 = 소득세 × 10%             (10원 미만 절사)
+   실제 명세서 금액을 알고 있으면 4대보험은 정액으로 직접 넣는 편이 정확하다. */
+const SALARY_FIXED_DEDUCTIONS = [{
+  key: "pensionAmount",
+  label: "국민연금",
+  rate: 4.5, // 정액이 0이면 이 요율로 자동 추정(%)
+  amount: 0
+}, {
+  key: "healthAmount",
+  label: "건강보험",
+  rate: 3.545,
+  amount: 0
+}, {
+  key: "careAmount",
+  label: "장기요양보험",
+  rate: 0.4591,
+  amount: 0
+}];
+const SALARY_EMPLOYMENT_RATE = 0.9; // 고용보험 (세전 지급합계 대비 %)
+const SALARY_LOCAL_TAX_RATE = 10; // 지방소득세 = 소득세의 10%
+
+/* 소득세 — 2026년 근로소득 간이세액표(소득세법 시행령 별표 2, 2026.3.1 이후 원천징수분)의
+   '공제대상가족 1명(본인)' 칸을 10만 원 간격으로 뽑은 [월급여액, 소득세] 구간표.
+   구간 사이는 직선 보간하고, 1,000만 원을 넘으면 표 끝 산식의 기울기(0.98 × 35%)로 외삽한다.
+   간이세액표는 2만 원 단위 계단식이라 세액공제 한도(월 583만 원 부근) 같은 단절 구간에서
+   실제 표와 1만 원 안팎 차이가 날 수 있다 — 어디까지나 예상치다. */
+const SALARY_TAX_TABLE = [
+  [1000000,0],[1100000,1600],[1200000,2990],[1300000,4740],[1400000,6800],[1500000,8920],[1600000,10980],[1700000,13050],
+  [1800000,15110],[1900000,17180],[2000000,19520],[2100000,22740],[2200000,25950],[2300000,29160],[2400000,32380],[2500000,35600],
+  [2600000,39690],[2700000,48250],[2800000,56800],[2900000,65360],[3000000,74350],[3100000,82900],[3200000,91460],[3300000,102770],
+  [3400000,114990],[3500000,127220],[3600000,139440],[3700000,151670],[3800000,169260],[3900000,182610],[4000000,195960],[4100000,209310],
+  [4200000,222660],[4300000,236010],[4400000,249360],[4500000,262840],[4600000,279370],[4700000,293390],[4800000,307420],[4900000,321440],
+  [5000000,335470],[5100000,349490],[5200000,363520],[5300000,377540],[5400000,391570],[5500000,405590],[5600000,419620],[5700000,433640],
+  [5800000,447670],[5900000,483220],[6000000,505900],[6100000,528580],[6200000,551260],[6300000,573940],[6400000,596620],[6500000,619300],
+  [6600000,641980],[6700000,664660],[6800000,687340],[6900000,710020],[7000000,732700],[7100000,755380],[7200000,778060],[7300000,800740],
+  [7400000,823420],[7500000,846100],[7600000,868780],[7700000,891460],[7800000,914140],[7900000,936820],[8000000,959500],[8100000,982180],
+  [8200000,1004860],[8300000,1027540],[8400000,1050780],[8500000,1074180],[8600000,1097580],[8700000,1120980],[8800000,1144380],[8900000,1167780],
+  [9000000,1191180],[9100000,1214580],[9200000,1237980],[9300000,1271940],[9400000,1306070],[9500000,1340190],[9600000,1374320],[9700000,1408440],
+  [9800000,1442570],[9900000,1476690],[10000000,1503990]
+];
+const SALARY_TAX_TOP = SALARY_TAX_TABLE[SALARY_TAX_TABLE.length - 1];
+const SALARY_TAX_MARGINAL = 0.343; // 1,000만 원 초과분의 한계세율 (0.98 × 35%)
+const SALARY_TAX_TOP_ADD = 25000; // 표 끝 산식의 가산액
+
+const SALARY_DEFAULT_SETTINGS = {
+  // 처음 설치한 사용자는 비어 있게 시작한다 — 온보딩·설정에서 직접 입력
+  baseHourly: 0,
+  normalHourly: 0,
+  deductionMode: "statement",
+  // statement | simple | gross
+  simpleRate: 15.64,
+  // 기본급 소정근로일수 — 0 이면 자동(기간 일수 − 5일)
+  baseDays: 0,
+  // 4대보험 정액 (0 이면 표준요율 자동 추정)
+  pensionAmount: 0,
+  healthAmount: 0,
+  careAmount: 0,
+  showCard: true,
+  // 예상 급여 금액은 처음에는 가려 둔다 — 카드의 '펼치기'를 눌러야 보인다.
+  hideAmounts: true,
+  earlyLeave: {},
+  // 적용 시작월 이력 — [{ effectiveMonth: "YYYY-MM", baseHourly, normalHourly, ... }]
+  history: [],
+  // 월 확정(잠금) — { "YYYY-MM": { lockedAt, snapshot, actual } }
+  lockedMonths: {}
+};
+
+const loadSalarySettings = () => {
+  let parsed = null;
+  try {
+    const raw = localStorage.getItem(SALARY_STORE_KEY);
+    if (raw) parsed = JSON.parse(raw);
+  } catch (e) {
+    parsed = null;
+  }
+  const src = parsed && typeof parsed === "object" ? parsed : {};
+  const settings = Object.assign({}, SALARY_DEFAULT_SETTINGS, src, {
+    earlyLeave: src.earlyLeave && typeof src.earlyLeave === "object" ? src.earlyLeave : {},
+    history: [],
+    lockedMonths: src.lockedMonths && typeof src.lockedMonths === "object" ? src.lockedMonths : {}
+  });
+  const history = salaryHistoryOf(src);
+  if (history.length) {
+    // 이미 이력이 있으면 이력이 기준이다(맨 위 값은 최근 이력으로 다시 맞춘다).
+    return salaryWithLatest(Object.assign({}, settings, { history: history }));
+  }
+  // 예전 단일 구조(이력 없음) → 값이 0보다 크면 맨 앞(2000-01) 이력으로 옮겨
+  // 지난 달 계산 결과가 그대로 유지되게 한다.
+  const hasLegacyValue = SALARY_HISTORY_FIELDS.some(k => k !== "deductionMode" && salaryNum(src[k]) > 0);
+  if (hasLegacyValue) {
+    const legacy = Object.assign({ effectiveMonth: SALARY_BASE_MONTH, legacy: true }, salaryHistoryValues(src), {
+      deductionMode: src.deductionMode || SALARY_DEFAULT_SETTINGS.deductionMode
+    });
+    settings.history = [legacy];
+  }
+  return settings;
+};
+const saveSalarySettings = settings => {
+  try {
+    localStorage.setItem(SALARY_STORE_KEY, JSON.stringify(settings));
+  } catch (e) {}
+};
+const salaryNum = v => {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
+};
+const salaryWon = n => Math.round(salaryNum(n)).toLocaleString("ko-KR");
+const salaryHourText = n => {
+  const v = Math.round(salaryNum(n) * 10) / 10;
+  return v % 1 === 0 ? String(v) : v.toFixed(1);
+};
+const salaryRateText = r => String(Math.round(salaryNum(r) * 1000) / 1000);
+const salaryEarlyLeaveOf = (settings, dateKey) => Math.max(0, salaryNum((settings && settings.earlyLeave || {})[dateKey]));
+
+/* ── 시급·공제 적용 이력과 월 확정(잠금) ─────────────────────────────────────
+   급여월(YYYY-MM) = 산정기간(전월 16일~당월 15일)의 종료월.
+   그 달을 계산할 때는 effectiveMonth <= 급여월 중 가장 최근 이력을 적용한다. */
+const SALARY_HISTORY_FIELDS = ["baseHourly", "normalHourly", "deductionMode", "simpleRate", "pensionAmount", "healthAmount", "careAmount"];
+const SALARY_BASE_MONTH = "2000-01"; // 예전 단일 구조 데이터를 옮길 때 쓰는 맨 앞 이력
+
+const salaryNormalizeMonth = value => {
+  const m = String(value || "").match(/^(\d{4})-(\d{1,2})$/);
+  if (!m) return "";
+  const month = Number(m[2]);
+  if (month < 1 || month > 12) return "";
+  return `${m[1]}-${String(month).padStart(2, "0")}`;
+};
+const salaryMonthKeyOf = (year, monthIndex) => {
+  const y = Number(year);
+  const m = Number(monthIndex);
+  const labelYear = m === 12 ? y + 1 : y;
+  const labelMonth = m === 12 ? 1 : m + 1;
+  return `${labelYear}-${String(labelMonth).padStart(2, "0")}`;
+};
+const salaryCurrentMonthKey = () => {
+  const period = salaryPeriodForDate(currentDateKey());
+  return salaryMonthKeyOf(period.year, period.monthIndex);
+};
+/* 급여월(YYYY-MM)의 산정기간 라벨 — 예: 2026-12 → "11.16~12.15" */
+const salaryRangeLabelOf = monthKey => {
+  const key = salaryNormalizeMonth(monthKey);
+  if (!key) return "";
+  const parts = key.split("-").map(Number);
+  const range = summaryRangeFor(parts[0], parts[1] - 1);
+  return `${range.startLabel}~${range.endLabel}`;
+};
+const salaryAddMonths = (monthKey, add) => {
+  const key = salaryNormalizeMonth(monthKey);
+  if (!key) return "";
+  const parts = key.split("-").map(Number);
+  const total = parts[0] * 12 + (parts[1] - 1) + Math.round(Number(add) || 0);
+  return `${Math.floor(total / 12)}-${String(total % 12 + 1).padStart(2, "0")}`;
+};
+const salaryHistoryOf = settings => Array.isArray(settings && settings.history)
+  ? settings.history.filter(e => e && salaryNormalizeMonth(e.effectiveMonth)).map(e => Object.assign({}, e, {
+    effectiveMonth: salaryNormalizeMonth(e.effectiveMonth)
+  }))
+  : [];
+const salarySortedHistory = settings => salaryHistoryOf(settings).sort((a, b) => a.effectiveMonth < b.effectiveMonth ? -1 : a.effectiveMonth > b.effectiveMonth ? 1 : 0);
+const salaryHistoryValues = values => {
+  const out = {};
+  SALARY_HISTORY_FIELDS.forEach(k => {
+    const v = values ? values[k] : undefined;
+    if (v === undefined || v === null || v === "") return;
+    if (k === "deductionMode") out[k] = v === "simple" || v === "gross" ? v : "statement";
+    else if (k === "simpleRate") out[k] = Math.round(salaryNum(v) * 1000) / 1000;
+    else out[k] = Math.round(salaryNum(v));
+  });
+  return out;
+};
+/* 그 달에 실제로 적용되는 설정 — 이력 중 effectiveMonth <= 급여월 의 마지막 값 */
+const salaryResolveSettings = (settings, monthKey) => {
+  const base = Object.assign({}, SALARY_DEFAULT_SETTINGS, settings || {});
+  const history = salarySortedHistory(base);
+  const key = salaryNormalizeMonth(monthKey);
+  let applied = null;
+  if (key) {
+    history.forEach(entry => {
+      if (entry.effectiveMonth <= key) applied = entry;
+    });
+  }
+  const out = Object.assign({}, base);
+  if (!applied) {
+    // 이력이 하나도 없으면(예전 데이터) 지금 값을 그대로 쓰고,
+    // 이력은 있는데 이 달보다 뒤라면 '아직 값 없음'으로 둔다.
+    if (history.length) SALARY_HISTORY_FIELDS.forEach(k => {
+      out[k] = SALARY_DEFAULT_SETTINGS[k];
+    });
+    out.appliedMonth = "";
+    return out;
+  }
+  SALARY_HISTORY_FIELDS.forEach(k => {
+    if (applied[k] !== undefined && applied[k] !== null && applied[k] !== "") out[k] = applied[k];
+  });
+  // 예전 단일 구조에서 옮긴 맨 앞 이력은 '2000-01부터' 같은 표기를 하지 않는다.
+  out.appliedMonth = applied.legacy ? "" : applied.effectiveMonth;
+  return out;
+};
+/* 최근 이력 값을 설정의 맨 위 값에도 맞춰 둔다(온보딩 기본값·설정 탭 요약용) */
+const salaryWithLatest = settings => {
+  const history = salarySortedHistory(settings);
+  const latest = history.length ? history[history.length - 1] : null;
+  const out = Object.assign({}, settings, { history });
+  if (latest) SALARY_HISTORY_FIELDS.forEach(k => {
+    if (latest[k] !== undefined && latest[k] !== null && latest[k] !== "") out[k] = latest[k];
+  });
+  return out;
+};
+const salaryUpsertHistory = (settings, effectiveMonth, values) => {
+  const month = salaryNormalizeMonth(effectiveMonth);
+  if (!month) return settings;
+  const history = salaryHistoryOf(settings).filter(e => e.effectiveMonth !== month);
+  history.push(Object.assign({ effectiveMonth: month }, salaryHistoryValues(values)));
+  return salaryWithLatest(Object.assign({}, settings, { history }));
+};
+const salaryDeleteHistory = (settings, effectiveMonth) => {
+  const month = salaryNormalizeMonth(effectiveMonth);
+  return salaryWithLatest(Object.assign({}, settings, {
+    history: salaryHistoryOf(settings).filter(e => e.effectiveMonth !== month)
+  }));
+};
+const salarySnapshotOf = statement => {
+  if (!statement) return null;
+  try {
+    return JSON.parse(JSON.stringify(statement));
+  } catch (e) {
+    return null;
+  }
+};
+const salaryLockMonth = (settings, monthKey, statement) => {
+  const key = salaryNormalizeMonth(monthKey);
+  const snapshot = salarySnapshotOf(statement);
+  if (!key || !snapshot) return settings;
+  return Object.assign({}, settings, {
+    lockedMonths: Object.assign({}, settings.lockedMonths || {}, {
+      [key]: { lockedAt: new Date().toISOString(), snapshot: snapshot }
+    })
+  });
+};
+const salaryUnlockMonth = (settings, monthKey) => {
+  const key = salaryNormalizeMonth(monthKey);
+  const locked = Object.assign({}, settings.lockedMonths || {});
+  delete locked[key];
+  return Object.assign({}, settings, { lockedMonths: locked });
+};
+const salarySetActual = (settings, monthKey, patch) => {
+  const key = salaryNormalizeMonth(monthKey);
+  const entry = (settings.lockedMonths || {})[key];
+  if (!entry || !patch) return settings;
+  const actual = Object.assign({}, entry.actual || {}, patch);
+  Object.keys(actual).forEach(k => {
+    if (!(salaryNum(actual[k]) > 0)) delete actual[k];
+  });
+  return Object.assign({}, settings, {
+    lockedMonths: Object.assign({}, settings.lockedMonths, {
+      [key]: Object.assign({}, entry, { actual: actual })
+    })
+  });
+};
+/* 화면에 보여 줄 금액 — 확정한 달에 실제 명세서 금액을 넣었으면 그 값을 우선한다 */
+const salaryDisplayAmounts = statement => {
+  const st = statement || {};
+  const actual = st.actual || {};
+  const pick = (key, fallback) => salaryNum(actual[key]) > 0 ? Math.round(salaryNum(actual[key])) : salaryNum(fallback);
+  return {
+    gross: pick("gross", st.gross),
+    deductionTotal: pick("deductionTotal", st.deductionTotal),
+    net: pick("net", st.net),
+    hasActual: salaryNum(actual.gross) > 0 || salaryNum(actual.deductionTotal) > 0 || salaryNum(actual.net) > 0
+  };
+};
+const salaryModeLabel = (mode, rate) => mode === "simple" ? `간이 공제 ${salaryRateText(rate)}%` : mode === "gross" ? "세전(지급합계)만" : "간이세액 자동";
+const salaryLockedAtText = iso => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  const pad = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())} 확정`;
+};
+
+/* ── 근태 추가 표시 중 '휴가 계열' (2026-11-26 승현 님 요청) ───────────────────
+   휴가 · 공가 : 유급 — 소정근로일수(기본급)는 그대로, 출근하지 않았으므로 연장·심야·특근 수당 0원.
+                 연차 사용 일수에는 넣지 않는다(연차 1일 · 반차 0.5일만 차감).
+   무급휴가    : 무급 — 기본급에서 1일분(기본시급 × 8시간)을 빼고, 수당 0원. */
+const SALARY_PAID_LEAVE_TAGS = ["휴가", "공가"];
+const SALARY_UNPAID_LEAVE_TAG = "무급휴가";
+const SALARY_LEAVE_TAGS = SALARY_PAID_LEAVE_TAGS.concat([SALARY_UNPAID_LEAVE_TAG]);
+const salaryIsPaidLeave = sub => SALARY_PAID_LEAVE_TAGS.indexOf(sub) >= 0;
+const salaryIsLeaveTag = sub => SALARY_LEAVE_TAGS.indexOf(sub) >= 0;
+
+/* 10원 미만 절사 (명세서·국세청 간이세액표 표기 방식) */
+const salaryFloor10 = n => Math.max(0, Math.floor(salaryNum(n) / 10) * 10);
+
+/* 근로소득 간이세액 추정 — SALARY_TAX_TABLE 구간 사이를 직선 보간. */
+const salaryEstimateTax = gross => {
+  const g = salaryNum(gross);
+  const table = SALARY_TAX_TABLE;
+  if (g <= 0) return 0;
+  if (g >= SALARY_TAX_TOP[0]) return salaryFloor10(SALARY_TAX_TOP[1] + SALARY_TAX_TOP_ADD + (g - SALARY_TAX_TOP[0]) * SALARY_TAX_MARGINAL);
+  let tax = 0;
+  for (let i = 1; i < table.length; i++) {
+    if (g <= table[i][0]) {
+      const a = table[i - 1],b = table[i];
+      tax = a[1] + (g - a[0]) * ((b[1] - a[1]) / (b[0] - a[0]));
+      break;
+    }
+  }
+  return salaryFloor10(tax);
+};
+
+/* 어느 날짜가 속한 급여 산정 기간(전월 16일 ~ 당월 15일)의 연/월을 돌려준다.
+   monthIndex 는 기존 summaryRangeFor() 가 받는 값과 같은 규칙(화면의 viewDate.month). */
+const salaryPeriodForDate = dateKey => {
+  const d = parseDateKey(dateKey);
+  return {
+    year: d.getFullYear(),
+    monthIndex: d.getDate() >= 16 ? d.getMonth() + 1 : d.getMonth()
+  };
+};
+const buildSalaryStatement = opts => {
+  const o = opts || {};
+  const year = Number(o.year);
+  const monthIndex = Number(o.monthIndex);
+  // 이 급여월(산정기간 종료월)에 적용할 시급·공제 설정 — 이력 중 가장 최근 값
+  const monthKey = salaryMonthKeyOf(year, monthIndex);
+  const settings = salaryResolveSettings(o.settings || SALARY_DEFAULT_SETTINGS, monthKey);
+  const baseHourly = salaryNum(settings.baseHourly);
+  const normalHourly = salaryNum(settings.normalHourly);
+  const range = summaryRangeFor(year, monthIndex);
+  const start = parseDateKey(range.startKey);
+  const end = parseDateKey(range.endKey);
+  const totalDays = Math.round((end - start) / 86400000) + 1;
+  const todayKey = currentDateKey();
+  const hours = {
+    night: 0,
+    satNight: 0,
+    ot: 0,
+    holEx: 0,
+    holNightEx: 0,
+    nightEx: 0
+  };
+  const days = [];
+  let saturdayCount = 0;
+  for (let i = 0; i < totalDays; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const dow = d.getDay();
+    const dateKey = formatDateKey(d.getFullYear(), d.getMonth(), d.getDate());
+    if (dow === 6) saturdayCount++;
+    const shift = shiftForGroupDate(o.groups, o.pattern, o.anchorDate, o.overrides, o.groupId, dateKey);
+    const sub = (o.subOverrides || {})[`${o.groupId}_${dateKey}`] || "";
+    const holiday = HOLIDAYS[dateKey];
+    const isRedHoliday = !!(holiday && holiday.isRed);
+    const earlyLeave = salaryEarlyLeaveOf(settings, dateKey);
+    const deduct = Math.max(earlyLeave, sub === "반차" ? 4 : 0);
+    const isDayShift = shift === "주" || shift === "오" || shift === "휴" && sub === "특근";
+    const isNightShift = shift === "야";
+    // 근무표에 실제로 배정된 날(주·야·오)인지 — 휴가 계열은 이 날에만 급여에 반영한다
+    const scheduledShift = shift === "주" || shift === "오" || shift === "야";
+    const leaveTag = salaryIsLeaveTag(sub) && scheduledShift ? sub : "";
+    const kind = dow === 6 ? "sat" : dow === 0 || isRedHoliday ? "holiday" : "weekday";
+    const dayHours = {
+      night: 0,
+      satNight: 0,
+      ot: 0,
+      holEx: 0,
+      holNightEx: 0,
+      nightEx: 0
+    };
+    let label = "휴무";
+    let worked = false;
+    if (leaveTag) {
+      // 휴가·공가 = 유급(기본급 유지) · 무급휴가 = 기본급 1일분 차감 — 둘 다 수당은 0원
+      worked = salaryIsPaidLeave(leaveTag);
+      label = `${leaveTag} (${salaryIsPaidLeave(leaveTag) ? "유급" : "무급"})`;
+    } else if ((isDayShift || isNightShift) && sub === "연차") {
+      // 연차는 소정근로일 정상 근무로 보고 연장 없이 기본급에만 포함한다.
+      worked = true;
+      label = "연차 (소정근로)";
+    } else if (isDayShift) {
+      worked = true;
+      if (kind === "holiday") {
+        dayHours.ot = Math.min(8, Math.max(0, 12 - deduct));
+        dayHours.holEx = Math.max(0, 4 - deduct);
+        label = "유급휴일 주간";
+      } else if (kind === "sat") {
+        dayHours.ot = Math.max(0, 12 - deduct);
+        label = "토요일 주간";
+      } else {
+        dayHours.ot = Math.max(0, 4 - deduct);
+        label = "평일 주간";
+      }
+    } else if (isNightShift) {
+      worked = true;
+      if (kind === "holiday") {
+        dayHours.night = 8;
+        dayHours.holNightEx = Math.max(0, 4 - deduct);
+        dayHours.ot = Math.max(0, 8 - Math.max(0, deduct - 4));
+        label = "유급휴일 야간";
+      } else if (kind === "sat") {
+        dayHours.satNight = 8;
+        dayHours.ot = Math.max(0, 12 - deduct);
+        label = "토요일 야간";
+      } else {
+        const ex = Math.max(0, 4 - deduct);
+        dayHours.night = 8;
+        dayHours.ot = Math.min(1, ex);
+        dayHours.nightEx = Math.max(0, ex - 1);
+        label = "평일 야간";
+      }
+    } else if (sub) {
+      label = `휴무 (${sub})`;
+    }
+    const dayAmount = worked ? Math.round(normalHourly * (dayHours.night * 0.5 + dayHours.satNight * 0.5 + dayHours.ot * 1.5 + dayHours.holEx * 2 + dayHours.holNightEx * 2 + dayHours.nightEx * 1.5)) : 0;
+    Object.keys(dayHours).forEach(k => {
+      hours[k] += dayHours[k];
+    });
+    days.push({
+      dateKey,
+      month: d.getMonth() + 1,
+      day: d.getDate(),
+      dow,
+      shift,
+      sub,
+      kind,
+      label,
+      leaveTag,
+      scheduled: scheduledShift,
+      deduct,
+      hours: dayHours,
+      amount: dayAmount,
+      holidayName: holiday ? holiday.name : ""
+    });
+  }
+  const unpaidLeaveDays = days.filter(x => x.leaveTag === SALARY_UNPAID_LEAVE_TAG).length;
+  const paidLeaveDays = days.filter(x => salaryIsPaidLeave(x.leaveTag)).length;
+  const normalDays = totalDays - saturdayCount;
+  // 기본급 소정근로일수 — 회사 규칙은 '기간 총 일수 − 5일'(31일→26일, 30일→25일).
+  // 설정에서 직접 지정(override)하면 그 일수를 쓴다.
+  const autoBaseDays = totalDays - 5;
+  const baseDaysOverride = Math.round(salaryNum(settings.baseDays));
+  const baseDays = baseDaysOverride > 0 ? baseDaysOverride : autoBaseDays;
+  const baseHours = baseDays * 8;
+  const baseAmount = baseHourly * baseHours;
+  // 무급휴가 1일분 = 기본시급 × 8시간 (유급인 휴가·공가는 차감 없음)
+  const baseLeaveDeduction = Math.round(baseHourly * 8 * unpaidLeaveDays);
+  const basePayAmount = baseAmount - baseLeaveDeduction;
+  const amountOf = (h, mult) => Math.round(normalHourly * h * mult);
+  const items = [{
+    key: "base",
+    label: "기본급",
+    hours: baseHours - unpaidLeaveDays * 8,
+    multiplier: 1,
+    amount: basePayAmount,
+    note: `${salaryWon(baseHourly)}원 × 8h × ${baseDays}일` + (baseDaysOverride > 0 ? " (직접 지정)" : ` (기간 ${totalDays}일 − 5일)`) + (unpaidLeaveDays > 0 ? ` · 무급휴가 ${unpaidLeaveDays}일 −${salaryWon(baseLeaveDeduction)}원` : "")
+  }, {
+    key: "night",
+    label: "심야근로수당",
+    hours: hours.night + hours.satNight,
+    multiplier: 0.5,
+    amount: amountOf(hours.night + hours.satNight, 0.5),
+    note: `심야 ${salaryHourText(hours.night)}h + 토요심야 ${salaryHourText(hours.satNight)}h`
+  }, {
+    key: "ot",
+    label: "연장/휴일근로수당",
+    hours: hours.ot,
+    multiplier: 1.5,
+    amount: amountOf(hours.ot, 1.5),
+    note: `연장·휴일 ${salaryHourText(hours.ot)}h`
+  }, {
+    key: "holEx",
+    label: "휴일연장근로수당",
+    hours: hours.holEx,
+    multiplier: 2,
+    amount: amountOf(hours.holEx, 2),
+    note: `유급휴일 연장 ${salaryHourText(hours.holEx)}h`
+  }, {
+    key: "holNightEx",
+    label: "휴일연장심야근로수당",
+    hours: hours.holNightEx,
+    multiplier: 2,
+    amount: amountOf(hours.holNightEx, 2),
+    note: `유급휴일 심야연장 ${salaryHourText(hours.holNightEx)}h`
+  }, {
+    key: "nightEx",
+    label: "심야연장근로수당",
+    hours: hours.nightEx,
+    multiplier: 1.5,
+    amount: amountOf(hours.nightEx, 1.5),
+    note: `심야연장 ${salaryHourText(hours.nightEx)}h`
+  }];
+  const gross = items.reduce((s, it) => s + it.amount, 0);
+  const mode = settings.deductionMode || "statement";
+  let deductions = [];
+  if (mode === "statement") {
+    // 정액 3종(국민·건강·장기요양) + 고용보험 0.9% + 간이소득세 추정 + 지방소득세 10%
+    // 정액을 넣었으면 그대로, 비어 있으면(0) 표준요율로 자동 추정한다.
+    const fixedOf = item => {
+      const v = salaryNum(settings[item.key]);
+      if (v > 0) return {
+        amount: Math.round(v),
+        hint: "정액"
+      };
+      const rate = salaryNum(item.rate);
+      return {
+        amount: rate > 0 ? salaryFloor10(gross * rate / 100) : 0,
+        hint: rate > 0 ? `자동 ${rate}%` : "미입력"
+      };
+    };
+    const incomeTax = salaryEstimateTax(gross);
+    deductions = SALARY_FIXED_DEDUCTIONS.map(it => {
+      const fixed = fixedOf(it);
+      return {
+        label: it.label,
+        hint: fixed.hint,
+        amount: fixed.amount
+      };
+    });
+    deductions.push({
+      label: "고용보험",
+      hint: `${SALARY_EMPLOYMENT_RATE}%`,
+      rate: SALARY_EMPLOYMENT_RATE,
+      amount: salaryFloor10(gross * SALARY_EMPLOYMENT_RATE / 100)
+    });
+    deductions.push({
+      label: "소득세",
+      hint: "간이세액 추정",
+      amount: incomeTax
+    });
+    deductions.push({
+      label: "지방소득세",
+      hint: `${SALARY_LOCAL_TAX_RATE}% (소득세 기준)`,
+      rate: SALARY_LOCAL_TAX_RATE,
+      amount: salaryFloor10(incomeTax * SALARY_LOCAL_TAX_RATE / 100)
+    });
+  } else if (mode === "simple") {
+    const r = salaryNum(settings.simpleRate);
+    deductions = [{
+      label: "간이 공제",
+      rate: r,
+      amount: Math.round(gross * r / 100)
+    }];
+  }
+  const deductionTotal = deductions.reduce((s, it) => s + it.amount, 0);
+  const net = gross - deductionTotal;
+  let accumulated = 0;
+  if (todayKey >= range.endKey) accumulated = gross;else if (todayKey >= range.startKey) {
+    const today = parseDateKey(todayKey);
+    const elapsed = Math.round((today - start) / 86400000) + 1;
+    accumulated = Math.round(basePayAmount * elapsed / totalDays) + days.filter(x => x.dateKey <= todayKey).reduce((s, x) => s + x.amount, 0);
+  }
+  const labelMonthIndex = monthIndex === 12 ? 1 : monthIndex + 1;
+  const labelYear = monthIndex === 12 ? year + 1 : year;
+  return {
+    year,
+    monthIndex,
+    monthKey,
+    appliedMonth: settings.appliedMonth || "",
+    baseHourly,
+    normalHourly,
+    labelYear,
+    labelMonth: labelMonthIndex,
+    title: `${labelYear}년 ${labelMonthIndex}월`,
+    range,
+    rangeLabel: `${range.startLabel} ~ ${range.endLabel}`,
+    totalDays,
+    saturdayCount,
+    normalDays,
+    baseDays,
+    autoBaseDays,
+    baseHours,
+    baseAmount,
+    basePayAmount,
+    baseLeaveDeduction,
+    unpaidLeaveDays,
+    paidLeaveDays,
+    hours,
+    days,
+    items,
+    gross,
+    deductions,
+    deductionTotal,
+    net,
+    accumulated,
+    accumulatedComplete: todayKey >= range.endKey,
+    mode,
+    earlyLeaveDays: days.filter(x => x.deduct > 0),
+    workedDays: days.filter(x => x.amount > 0 || x.label === "연차 (소정근로)" || !!x.leaveTag)
+  };
+};
+/* ───────────────────────────── 화면 요소 ───────────────────────────── */
+const svEl = React.createElement;
+const renderEarlyLeaveTag = hours => {
+  if (!(hours > 0)) return null;
+  return svEl("span", {
+    key: "el",
+    className: "mt-0.5 text-[8.5px] px-1 rounded font-extrabold leading-tight bg-orange-100 text-orange-700 border border-orange-200"
+  }, "\uC870\uD1F4", salaryHourText(hours), "h");
+};
+const renderSalaryCard = p => {
+  const st = p.statement;
+  if (!st) return null;
+  const settings = p.settings || SALARY_DEFAULT_SETTINGS;
+  const hidden = !!settings.hideAmounts;
+  const shown = salaryDisplayAmounts(st);
+  // 시급이 아직 없으면 금액 대신 입력 안내를 보여 준다(신규 사용자 첫 화면).
+  const noHourly = salaryNum(st.baseHourly) <= 0 && salaryNum(st.normalHourly) <= 0;
+  // 이 기기에 저장된 시급 이력의 첫 급여월 — 이 달이 그보다 앞이면 안내 문구를 바꾼다.
+  const firstHistoryMonth = salarySortedHistory(settings).length ? salarySortedHistory(settings)[0].effectiveMonth : "";
+  // 이 달보다 뒤에 시작하는 이력만 있으면, 그 달로 바로 갈 수 있게 안내한다.
+  const laterHistoryMonth = firstHistoryMonth && st.monthKey && firstHistoryMonth > st.monthKey ? firstHistoryMonth : "";
+  const money = v => hidden ? "••••• 원" : `${salaryWon(v)}원`;
+  return svEl("div", {
+    className: "mt-3 rounded-2xl border border-blue-200 bg-gradient-to-b from-blue-50/90 to-white p-4",
+    "data-testid": "salary-card"
+  }, svEl("div", {
+    className: "flex items-center justify-between gap-2"
+  }, svEl("div", {
+    className: "flex items-center gap-1.5 min-w-0"
+  }, svEl("span", {
+    className: "text-sm leading-none"
+  }, "💰"), svEl("h2", {
+    className: "text-xs font-extrabold text-slate-700 whitespace-nowrap"
+  }, "예상 급여"), svEl("button", {
+    onClick: p.onToggleHide,
+    "data-testid": "salary-hide-toggle",
+    "aria-label": hidden ? "예상 급여 펼치기" : "예상 급여 숨기기",
+    className: "px-2 py-0.5 rounded-full bg-white border border-blue-200 text-[10.5px] font-extrabold text-blue-700 whitespace-nowrap"
+  }, hidden ? "펼치기" : "숨기기"), svEl("span", {
+    className: "text-[9.5px] px-1.5 py-0.5 rounded-full bg-white border border-blue-200 text-blue-700 font-extrabold whitespace-nowrap"
+  }, st.rangeLabel), st.locked ? svEl("span", {
+    className: "text-[9.5px] px-1.5 py-0.5 rounded-full bg-amber-100 border border-amber-200 text-amber-800 font-extrabold whitespace-nowrap",
+    "data-testid": "salary-lock-badge"
+  }, "🔒 확정") : null), svEl("div", {
+    className: "flex items-center gap-1 shrink-0"
+  }, svEl("button", {
+    onClick: p.onSettings,
+    "data-testid": "salary-settings-open",
+    "aria-label": "급여 계산기 설정",
+    className: "w-7 h-7 rounded-full bg-white border border-blue-200 text-[12px] leading-none text-slate-600"
+  }, "⚙"))), noHourly ? svEl("div", {
+    className: "mt-2.5",
+    "data-testid": "salary-no-hourly"
+  }, svEl("button", {
+    onClick: p.onSettings,
+    className: "w-full text-left"
+  }, svEl("span", {
+    className: "block text-[13px] font-extrabold text-blue-700"
+  }, laterHistoryMonth ? "이 달에는 적용된 시급 이력이 없습니다" : "설정에서 시급을 입력해 주세요"), svEl("span", {
+    className: "mt-1 block text-[10.5px] leading-relaxed font-bold text-slate-500"
+  }, laterHistoryMonth ? `${st.monthKey} 급여월(${salaryRangeLabelOf(st.monthKey)})은 적용된 이력이 없어 계산하지 않습니다. 저장된 시급은 ${firstHistoryMonth} 급여월부터 적용됩니다.` : "⚙ 버튼을 눌러 기본시급·통상시급을 넣으면 이 달 예상 급여가 바로 계산됩니다.")), laterHistoryMonth ? svEl("button", {
+    onClick: () => p.onGoToMonth && p.onGoToMonth(laterHistoryMonth),
+    "data-testid": "salary-go-history-month",
+    className: "mt-2 w-full py-2 rounded-xl bg-blue-600 text-white text-[11.5px] font-extrabold"
+  }, `${laterHistoryMonth} 급여월 화면 보기 ›`) : null) : svEl("button", {
+    onClick: p.onOpen,
+    "data-testid": "salary-open",
+    className: "w-full text-left mt-2.5"
+  }, svEl("span", {
+    className: "block text-[9.5px] font-extrabold text-slate-400",
+    "data-testid": "salary-applied-hourly"
+  }, `${st.locked ? "확정 당시 시급" : "적용 시급"} 기본 ${salaryWon(st.baseHourly)}원 · 통상 ${salaryWon(st.normalHourly)}원`, !st.locked && st.appliedMonth ? ` · ${st.appliedMonth} 급여월부터` : ""), svEl("span", {
+    className: "block mt-0.5 text-[10.5px] font-bold text-slate-500"
+  }, st.locked ? "확정된 세후 실수령액" : "세후 예상 실수령액"), svEl("span", {
+    className: "mt-0.5 flex items-end gap-1"
+  }, svEl("span", {
+    className: "text-[23px] leading-none font-extrabold tracking-tight text-blue-700",
+    "data-testid": "salary-net"
+  }, money(shown.net))), hidden ? null : svEl("span", {
+    className: "mt-2 flex items-end justify-between gap-2 rounded-xl bg-white border border-blue-200 px-3 py-2",
+    "data-testid": "salary-gross-row"
+  }, svEl("span", {
+    className: "min-w-0"
+  }, svEl("span", {
+    className: "block text-[10.5px] font-extrabold text-slate-500"
+  }, "세전 (지급합계)"), svEl("span", {
+    className: "mt-0.5 block text-[19px] leading-none font-extrabold tracking-tight text-slate-900",
+    "data-testid": "salary-gross"
+  }, money(shown.gross))), svEl("span", {
+    className: "text-right text-[10.5px] font-bold text-slate-500 whitespace-nowrap"
+  }, "공제 ", hidden ? "•••" : `${salaryWon(shown.deductionTotal)}원`, st.earlyLeaveDays.length > 0 || st.unpaidLeaveDays > 0 ? svEl("span", {
+    className: "mt-0.5 block text-[10px] font-extrabold text-orange-600",
+    "data-testid": "salary-leave-note"
+  }, [st.earlyLeaveDays.length > 0 ? `조퇴 ${st.earlyLeaveDays.length}일 반영` : "", st.unpaidLeaveDays > 0 ? `무급 ${st.unpaidLeaveDays}일 차감` : ""].filter(Boolean).join(" · ")) : null)), svEl("span", {
+    className: "mt-2 flex items-center justify-between gap-2 rounded-xl bg-white border border-blue-100 px-3 py-2"
+  }, svEl("span", {
+    className: "text-[10.5px] font-bold text-slate-500"
+  }, "오늘까지 누적 예상", st.accumulatedComplete ? " (기간 종료)" : ""), svEl("span", {
+    className: "text-[13px] font-extrabold text-slate-800",
+    "data-testid": "salary-accumulated"
+  }, money(st.accumulated))), svEl("span", {
+    className: "mt-2 block text-right text-[10.5px] font-extrabold text-blue-600"
+  }, "명세서 상세히 보기 ›")));
+};
+const svRow = (left, right, cls) => svEl("div", {
+  className: `flex items-start justify-between gap-2 py-1.5 ${cls || ""}`
+}, svEl("span", {
+  className: "text-[11px] font-bold text-slate-600"
+}, left), svEl("span", {
+  className: "text-[11.5px] font-extrabold text-slate-800 text-right"
+}, right));
+const svSectionTitle = text => svEl("h4", {
+  className: "text-[11px] font-extrabold text-slate-500 uppercase tracking-wide mb-1.5"
+}, text);
+/* ── 급여 설정 패널 — 시급·4대보험·공제 방식 + 적용 시작월 이력 ──────────────
+   값은 초안(draft)으로 편집하고 '적용 시작월'을 골라 저장할 때 이력에 기록한다.
+   급여월(YYYY-MM)마다 그 달 이하의 가장 최근 이력이 적용된다. */
+const SalarySettingsPanel = p => {
+  const settings = p.settings || SALARY_DEFAULT_SETTINGS;
+  const st = p.statement;
+  const viewMonth = st && st.monthKey ? st.monthKey : "";
+  const resolved = salaryResolveSettings(settings, viewMonth || salaryCurrentMonthKey());
+  const thisMonth = salaryCurrentMonthKey();
+  const nextMonth = salaryAddMonths(thisMonth, 1);
+  const numText = v => salaryNum(v) > 0 ? String(Math.round(salaryNum(v))) : "";
+  const [draft, setDraft] = React.useState(() => ({
+    baseHourly: numText(resolved.baseHourly),
+    normalHourly: numText(resolved.normalHourly),
+    deductionMode: resolved.deductionMode || "statement",
+    simpleRate: salaryNum(resolved.simpleRate) > 0 ? salaryRateText(resolved.simpleRate) : "",
+    pensionAmount: numText(resolved.pensionAmount),
+    healthAmount: numText(resolved.healthAmount),
+    careAmount: numText(resolved.careAmount)
+  }));
+  const [monthMode, setMonthMode] = React.useState("this"); // this | next | custom
+  const [customMonth, setCustomMonth] = React.useState(thisMonth);
+  const [historyOpen, setHistoryOpen] = React.useState(true);
+  const effectiveMonth = monthMode === "this" ? thisMonth : monthMode === "next" ? nextMonth : salaryNormalizeMonth(customMonth);
+  const field = (key, value) => setDraft(prev => Object.assign({}, prev, {
+    [key]: value
+  }));
+  const setGlobal = patch => p.onChange(Object.assign({}, settings, patch));
+  const notify = msg => p.onNotify && p.onNotify(msg);
+  const numInput = (value, onValue, testid) => svEl("input", {
+    type: "number",
+    inputMode: "numeric",
+    value: value,
+    onChange: e => onValue(e.target.value),
+    "data-testid": testid,
+    className: "w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[13px] font-extrabold text-slate-900 text-right"
+  });
+  const modeBtn = (mode, label, desc) => svEl("button", {
+    key: mode,
+    onClick: () => field("deductionMode", mode),
+    "data-testid": "salary-mode-" + mode,
+    className: `w-full text-left p-2.5 rounded-xl border transition ${draft.deductionMode === mode ? "border-blue-500 bg-blue-50/70 ring-1 ring-blue-200" : "border-slate-200 bg-white"}`
+  }, svEl("span", {
+    className: "flex items-center gap-1.5"
+  }, svEl("span", {
+    className: `w-3.5 h-3.5 rounded-full border-2 ${draft.deductionMode === mode ? "border-blue-600 bg-blue-600" : "border-slate-300"}`
+  }), svEl("span", {
+    className: "text-[11.5px] font-extrabold text-slate-800"
+  }, label)), desc ? svEl("span", {
+    className: "block mt-0.5 pl-5 text-[10px] text-slate-500 font-medium"
+  }, desc) : null);
+  const chip = (key, title, sub) => svEl("button", {
+    key: key,
+    onClick: () => setMonthMode(key),
+    "data-testid": "salary-effective-" + key,
+    className: `flex-1 px-1.5 py-2 rounded-xl border text-[10.5px] font-extrabold leading-tight ${monthMode === key ? "border-blue-500 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-600"}`
+  }, svEl("span", {
+    className: "block"
+  }, title), sub ? svEl("span", {
+    className: "block text-[9px] font-bold opacity-70 mt-0.5"
+  }, sub) : null);
+  const applyDraft = () => {
+    if (!effectiveMonth) {
+      notify("적용 시작월을 YYYY-MM 형식으로 골라 주세요.");
+      return;
+    }
+    const values = {
+      baseHourly: salaryNum(draft.baseHourly),
+      normalHourly: salaryNum(draft.normalHourly),
+      deductionMode: draft.deductionMode,
+      simpleRate: salaryNum(draft.simpleRate),
+      pensionAmount: salaryNum(draft.pensionAmount),
+      healthAmount: salaryNum(draft.healthAmount),
+      careAmount: salaryNum(draft.careAmount)
+    };
+    if (values.baseHourly <= 0 && values.normalHourly <= 0) {
+      notify("기본시급·통상시급을 먼저 입력해 주세요.");
+      return;
+    }
+    p.onChange(salaryUpsertHistory(settings, effectiveMonth, values));
+    notify(`${effectiveMonth} 급여월부터 적용되도록 저장했습니다.`);
+  };
+  const resetAll = () => {
+    const ok = typeof window === "undefined" || !window.confirm ? true : window.confirm("시급·4대보험·공제 설정과 적용 이력을 모두 지우고 처음 상태로 돌립니다. 확정(잠금)한 달은 그대로 남습니다. 계속할까요?");
+    if (!ok) return;
+    p.onChange(Object.assign({}, SALARY_DEFAULT_SETTINGS, {
+      earlyLeave: {},
+      history: [],
+      lockedMonths: settings.lockedMonths || {}
+    }));
+    notify("급여 설정을 처음 상태로 되돌렸습니다.");
+  };
+  const months = salarySortedHistory(settings).slice().reverse();
+  return svEl("section", {
+    className: "p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3",
+    "data-testid": "salary-settings"
+  }, svEl("div", {
+    className: "flex items-center justify-between gap-2"
+  }, svEl("div", null, svEl("h3", {
+    className: "text-sm font-extrabold text-slate-900"
+  }, p.title || "💰 급여 계산기"), svEl("p", {
+    className: "text-[10.5px] text-slate-500 mt-0.5"
+  }, "급여기준 ", st ? st.rangeLabel : "", " · 이 기기 브라우저에만 저장"))), svEl("div", {
+    className: "grid grid-cols-2 gap-2"
+  }, svEl("div", null, svEl("label", {
+    className: "text-[10.5px] font-bold text-slate-500"
+  }, "기본시급 (원)"), svEl("div", {
+    className: "mt-1"
+  }, numInput(draft.baseHourly, v => field("baseHourly", v), "salary-base-hourly"))), svEl("div", null, svEl("label", {
+    className: "text-[10.5px] font-bold text-slate-500"
+  }, "통상시급 (원)"), svEl("div", {
+    className: "mt-1"
+  }, numInput(draft.normalHourly, v => field("normalHourly", v), "salary-normal-hourly")))), svEl("p", {
+    className: "text-[10px] leading-relaxed text-slate-400"
+  }, "※ 기본시급은 기본급(기본시급 × 8시간 × 소정근로일수), 통상시급은 연장·심야·휴일 수당 계산에 쓰입니다."), svEl("div", null, svEl("label", {
+    className: "text-[10.5px] font-bold text-slate-500"
+  }, "기본급 소정근로일수"), svEl("div", {
+    className: "mt-1 flex items-center gap-2",
+    "data-testid": "salary-basedays"
+  }, numInput(settings.baseDays > 0 ? settings.baseDays : st ? st.baseDays : 0, v => setGlobal({
+    baseDays: Math.max(0, Math.round(salaryNum(v)))
+  }), "salary-basedays-input"), svEl("span", {
+    className: "text-[11px] font-extrabold text-slate-500 whitespace-nowrap"
+  }, "일"), svEl("button", {
+    onClick: () => setGlobal({
+      baseDays: 0
+    }),
+    "data-testid": "salary-basedays-auto",
+    className: `px-2.5 py-2 rounded-xl text-[10.5px] font-extrabold border whitespace-nowrap ${settings.baseDays > 0 ? "border-slate-200 bg-white text-slate-600" : "border-blue-500 bg-blue-50 text-blue-700"}`
+  }, "자동")), svEl("p", {
+    className: "text-[10px] font-bold text-slate-500 mt-1",
+    "data-testid": "salary-basedays-hint"
+  }, st ? "자동 = 기간 " + st.totalDays + "일 − 5일 = " + st.autoBaseDays + "일 (기본급에는 " + st.baseDays + "일)" : "자동 = 기간 일수 − 5일")), svEl("div", null, svEl("label", {
+    className: "text-[10.5px] font-bold text-slate-500 block mb-1.5"
+  }, "공제 방식"), svEl("div", {
+    className: "space-y-1.5"
+  }, modeBtn("statement", "간이세액 자동 (권장)", "4대보험 정액 또는 표준요율 추정 + 고용보험 0.9% + 간이소득세 + 지방소득세 10%"), draft.deductionMode === "statement" ? svEl("div", {
+    className: "rounded-xl bg-white border border-slate-200 p-2 space-y-1.5",
+    "data-testid": "salary-fixed-deductions"
+  }, svEl("p", {
+    className: "text-[10px] font-bold text-slate-500"
+  }, "4대보험 정액 (0이면 자동 추정)"), svEl("div", {
+    className: "grid grid-cols-3 gap-1.5"
+  }, SALARY_FIXED_DEDUCTIONS.map(it => svEl("div", {
+    key: it.key
+  }, svEl("label", {
+    className: "text-[9.5px] font-bold text-slate-500"
+  }, it.label), svEl("div", {
+    className: "mt-0.5"
+  }, numInput(draft[it.key], v => field(it.key, v), "salary-" + it.key))))), svEl("p", {
+    className: "text-[9.5px] font-bold text-slate-400 leading-relaxed"
+  }, "비워 두면 세전 기준 국민 4.5% · 건강 3.545% · 장기요양 0.4591%로 추정합니다.")) : null, modeBtn("simple", "간이 공제율 직접 입력", null), draft.deductionMode === "simple" ? svEl("div", {
+    className: "flex items-center gap-2 pl-5"
+  }, numInput(draft.simpleRate, v => field("simpleRate", v), "salary-simple-rate"), svEl("span", {
+    className: "text-[11px] font-extrabold text-slate-500"
+  }, "%")) : null, modeBtn("gross", "세전(지급합계)만 보기", "공제액을 계산하지 않고 세전 금액만 표시"))), svEl("div", {
+    className: "rounded-xl bg-white border border-blue-200/70 p-2.5 space-y-2",
+    "data-testid": "salary-effective"
+  }, svEl("div", {
+    className: "flex items-center justify-between gap-2"
+  }, svEl("p", {
+    className: "text-[11px] font-extrabold text-slate-700"
+  }, "📅 적용 시작월"), svEl("span", {
+    className: "text-[9.5px] font-bold text-slate-400"
+  }, "이 달부터 적용")), svEl("div", {
+    className: "flex items-center gap-1.5"
+  }, chip("this", "이번 급여월", thisMonth), chip("next", "다음 급여월", nextMonth), chip("custom", "직접 입력", "")), monthMode === "custom" ? svEl("input", {
+    type: "month",
+    value: customMonth,
+    onChange: e => setCustomMonth(e.target.value),
+    "data-testid": "salary-effective-custom-input",
+    className: "w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[13px] font-extrabold text-slate-900"
+  }) : null, svEl("p", {
+    className: "text-[10px] font-bold text-slate-500 leading-relaxed",
+    "data-testid": "salary-effective-hint"
+  }, effectiveMonth ? `${effectiveMonth} 급여월(${salaryRangeLabelOf(effectiveMonth)} 근무분)부터 위 시급·공제 값이 적용됩니다. 그 이전 달은 저장된 이력 값으로 계산합니다.` : "적용 시작월을 골라 주세요."), svEl("button", {
+    onClick: applyDraft,
+    disabled: !effectiveMonth,
+    "data-testid": "salary-history-save",
+    className: `w-full py-2.5 rounded-xl text-[11.5px] font-extrabold text-white ${effectiveMonth ? "bg-blue-600 active:bg-blue-700" : "bg-slate-300"}`
+  }, "이 시작월부터 적용 저장")), svEl("div", {
+    className: "rounded-xl bg-white border border-slate-200 p-2.5 space-y-1.5"
+  }, svEl("button", {
+    onClick: () => setHistoryOpen(v => !v),
+    "data-testid": "salary-history-toggle",
+    className: "w-full flex items-center justify-between gap-2"
+  }, svEl("span", {
+    className: "text-[11px] font-extrabold text-slate-700"
+  }, `시급·공제 이력 ${months.length}건`), svEl("span", {
+    className: "text-[10px] font-bold text-slate-400"
+  }, historyOpen ? "접기 ▲" : "펼치기 ▼")), historyOpen ? svEl("div", {
+    className: "space-y-1.5",
+    "data-testid": "salary-history-list"
+  }, months.length === 0 ? svEl("p", {
+    className: "text-[10.5px] font-bold text-slate-400 leading-relaxed"
+  }, "저장된 이력이 없습니다. 위에서 시급을 넣고 '적용 저장'을 누르면 그 급여월부터 적용됩니다.") : months.map(entry => svEl("div", {
+    key: entry.effectiveMonth,
+    className: "flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-2.5 py-2",
+    "data-testid": "salary-history-" + entry.effectiveMonth
+  }, svEl("div", {
+    className: "min-w-0"
+  }, svEl("span", {
+    className: "block text-[11.5px] font-extrabold text-slate-800"
+  }, entry.effectiveMonth, "부터", entry.legacy ? svEl("span", {
+    className: "ml-1 text-[9px] font-bold text-slate-400"
+  }, "(기존 값)") : null), svEl("span", {
+    className: "block text-[10px] font-bold text-slate-500 mt-0.5"
+  }, `기본 ${salaryWon(entry.baseHourly)}원 · 통상 ${salaryWon(entry.normalHourly)}원 · ${salaryModeLabel(entry.deductionMode, entry.simpleRate)}`)), svEl("button", {
+    onClick: () => {
+      p.onChange(salaryDeleteHistory(settings, entry.effectiveMonth));
+      notify(`${entry.effectiveMonth} 이력을 삭제했습니다.`);
+    },
+    "data-testid": "salary-history-delete-" + entry.effectiveMonth,
+    className: "shrink-0 px-2 py-1 rounded-lg bg-rose-50 border border-rose-100 text-[10px] font-extrabold text-rose-600"
+  }, "삭제")))) : null), svEl("div", {
+    className: "flex items-center justify-between gap-2 rounded-xl bg-white border border-slate-200 px-3 py-2"
+  }, svEl("span", {
+    className: "text-[11px] font-bold text-slate-600"
+  }, "달력 하단 예상 급여 카드 표시"), svEl("button", {
+    onClick: () => setGlobal({
+      showCard: !settings.showCard
+    }),
+    "data-testid": "salary-card-toggle",
+    className: `w-11 h-6 rounded-full relative transition ${settings.showCard ? "bg-blue-600" : "bg-slate-300"}`
+  }, svEl("span", {
+    className: `absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${settings.showCard ? "left-[22px]" : "left-0.5"}`
+  }))), svEl("p", {
+    className: "text-[10px] leading-relaxed text-slate-400"
+  }, "※ 시급·공제율·조퇴 시간·예상 급여는 이 기기의 브라우저 저장소에만 저장되며 팀 공유(Firestore)로 전송되지 않습니다."), svEl("button", {
+    onClick: resetAll,
+    "data-testid": "salary-reset",
+    className: "w-full py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-extrabold text-slate-600"
+  }, "기본값(빈 시급·이력 없음)으로 되돌리기"));
+};
+/* ── 월 확정(잠금) 패널 — 확정한 달은 스냅샷으로 고정되고 실제 명세서 금액을 덧붙일 수 있다 */
+const SalaryLockPanel = p => {
+  const st = p.statement;
+  if (!st) return null;
+  const shown = salaryDisplayAmounts(st);
+  const [actual, setActual] = React.useState(() => {
+    const a = st.actual || {};
+    return {
+      gross: salaryNum(a.gross) > 0 ? String(Math.round(salaryNum(a.gross))) : "",
+      deductionTotal: salaryNum(a.deductionTotal) > 0 ? String(Math.round(salaryNum(a.deductionTotal))) : "",
+      net: salaryNum(a.net) > 0 ? String(Math.round(salaryNum(a.net))) : ""
+    };
+  });
+  const setActualField = (key, value) => {
+    const raw = String(value || "").replace(/[^0-9]/g, "");
+    setActual(prev => Object.assign({}, prev, {
+      [key]: raw
+    }));
+    p.onChangeActual && p.onChangeActual({
+      [key]: salaryNum(raw)
+    });
+  };
+  const actualInput = (key, label, testid) => svEl("div", {
+    key: key
+  }, svEl("label", {
+    className: "text-[9.5px] font-bold text-slate-500"
+  }, label), svEl("input", {
+    type: "number",
+    inputMode: "numeric",
+    value: actual[key],
+    onChange: e => setActualField(key, e.target.value),
+    "data-testid": testid,
+    className: "mt-0.5 w-full px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-[11.5px] font-extrabold text-slate-900 text-right"
+  }));
+  if (!st.locked) {
+    return svEl("div", {
+      className: "rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2",
+      "data-testid": "salary-lock-panel"
+    }, svEl("p", {
+      className: "text-[11.5px] font-extrabold text-slate-800"
+    }, "🔒 이 달 확정(잠금)"), svEl("p", {
+      className: "text-[10px] leading-relaxed text-slate-500 font-bold"
+    }, "확정하면 지금 계산된 ", st.title, " 급여·공제 금액이 스냅샷으로 저장됩니다. 이후 시급·4대보험·공제 방식을 바꿔도 이 달은 변하지 않습니다."), svEl("button", {
+      onClick: p.onLock,
+      "data-testid": "salary-lock-button",
+      className: "w-full py-2.5 rounded-xl bg-amber-500 text-white text-[11.5px] font-extrabold active:bg-amber-600"
+    }, "이 달 확정(잠금)"));
+  }
+  return svEl("div", {
+    className: "rounded-2xl border border-amber-200 bg-amber-50/70 p-3 space-y-2",
+    "data-testid": "salary-lock-panel"
+  }, svEl("div", {
+    className: "flex items-start justify-between gap-2"
+  }, svEl("p", {
+    className: "text-[11.5px] font-extrabold text-amber-900"
+  }, "🔒 ", st.title, " 확정됨"), svEl("span", {
+    className: "text-[9px] font-bold text-amber-700 whitespace-nowrap"
+  }, salaryLockedAtText(st.lockedAt))), svEl("p", {
+    className: "text-[10px] leading-relaxed text-amber-900/80 font-bold"
+  }, "확정한 달은 설정을 바꿔도 이 금액 그대로 남습니다. 실제 명세서 금액을 알면 아래에 넣어 두세요 — 비워 두면 계산값을 씁니다."), svEl("div", {
+    className: "grid grid-cols-3 gap-1.5"
+  }, actualInput("gross", "세전", "salary-actual-gross"), actualInput("deductionTotal", "공제", "salary-actual-deduction"), actualInput("net", "실수령", "salary-actual-net")), svEl("div", {
+    className: "rounded-xl bg-white border border-amber-200 px-2.5 py-1.5"
+  }, svEl("span", {
+    className: "block text-[9.5px] font-bold text-slate-500"
+  }, shown.hasActual ? "확정 금액 · 실제 명세서 기준" : "확정 금액 · 계산값 기준"), svEl("span", {
+    className: "mt-0.5 block text-[11px] font-extrabold text-slate-800 text-right",
+    "data-testid": "salary-lock-summary"
+  }, `세전 ${salaryWon(shown.gross)} · 공제 ${salaryWon(shown.deductionTotal)} · 실수령 ${salaryWon(shown.net)}원`)), svEl("button", {
+    onClick: p.onUnlock,
+    "data-testid": "salary-unlock-button",
+    className: "w-full py-2.5 rounded-xl bg-white border border-amber-300 text-[11.5px] font-extrabold text-amber-800"
+  }, "🔓 확정 해제"));
+};
+const renderSalaryModal = p => {
+  const st = p.statement;
+  if (!st) return null;
+  const settings = p.settings || SALARY_DEFAULT_SETTINGS;
+  const hidden = !!settings.hideAmounts;
+  const money = v => hidden ? "••••• 원" : `${salaryWon(v)}원`;
+  const shown = salaryDisplayAmounts(st);
+  const box = (label, value, cls) => svEl("div", {
+    className: `rounded-xl px-2 py-2 text-center ${cls}`
+  }, svEl("div", {
+    className: "text-[9.5px] font-bold opacity-80"
+  }, label), svEl("div", {
+    className: "text-[12.5px] font-extrabold mt-0.5 break-keep"
+  }, value));
+  return svEl("div", {
+    className: "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/45",
+    "data-testid": "salary-modal"
+  }, svEl("div", {
+    className: "w-full max-w-md bg-white rounded-t-3xl max-h-[92vh] overflow-y-auto shadow-2xl"
+  }, svEl("div", {
+    className: "sticky top-0 z-10 bg-white px-5 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between gap-2"
+  }, svEl("div", null, svEl("h3", {
+    className: "text-base font-extrabold text-slate-900 flex items-center gap-1.5"
+  }, "\uD83D\uDCB0 \uAE09\uC5EC \uBA85\uC138\uC11C ", svEl("span", {
+    className: "text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 font-extrabold"
+  }, "\uC608\uC0C1"), st.locked ? svEl("span", {
+    className: "text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-extrabold",
+    "data-testid": "salary-modal-lock-badge"
+  }, "🔒 확정") : null), svEl("p", {
+    className: "text-[10.5px] text-slate-500 mt-0.5"
+  }, st.title, " \u00B7 \uAE09\uC5EC\uAE30\uC900 ", st.rangeLabel, " \u00B7 ", st.baseDays, "\uC77C \uC18C\uC815")), svEl("div", {
+    className: "flex items-center gap-1 shrink-0"
+  }, svEl("button", {
+    onClick: p.onToggleHide,
+    "data-testid": "salary-modal-hide-toggle",
+    "aria-label": hidden ? "\uAE08\uC561 \uD3BC\uCE58\uAE30" : "\uAE08\uC561 \uC228\uAE30\uAE30",
+    className: "px-2.5 h-8 rounded-full bg-slate-100 text-[11px] font-extrabold text-slate-700 whitespace-nowrap"
+  }, hidden ? "\uD3BC\uCE58\uAE30" : "\uC228\uAE30\uAE30"), svEl("button", {
+    onClick: p.onClose,
+    "data-testid": "salary-modal-close",
+    "aria-label": "\uB2EB\uAE30",
+    className: "w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-extrabold"
+  }, "\u2715"))), svEl("div", {
+    className: "px-5 py-3 space-y-4"
+  }, svEl("div", {
+    className: "flex items-center justify-between gap-2 rounded-xl bg-blue-50/70 border border-blue-100 px-3 py-2",
+    "data-testid": "salary-modal-hourly"
+  }, svEl("span", {
+    className: "text-[10.5px] font-bold text-blue-900"
+  }, st.locked ? "확정 시급" : "적용 시급"), svEl("span", {
+    className: "text-[11px] font-extrabold text-blue-800 text-right"
+  }, `기본 ${salaryWon(st.baseHourly)}원 · 통상 ${salaryWon(st.normalHourly)}원`, !st.locked && st.appliedMonth ? ` · ${st.appliedMonth}부터` : "")), svEl("div", {
+    className: "rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 text-white px-3.5 py-3 flex items-end justify-between gap-2",
+    "data-testid": "salary-modal-gross-row"
+  }, svEl("div", {
+    className: "min-w-0"
+  }, svEl("div", {
+    className: "text-[10.5px] font-extrabold text-blue-100"
+  }, "\uC9C0\uAE09\uD569\uACC4 (\uC138\uC804)"), svEl("div", {
+    className: "mt-1 text-[22px] leading-none font-extrabold tracking-tight",
+    "data-testid": "salary-modal-gross"
+  }, money(shown.gross))), svEl("div", {
+    className: "text-right text-[10px] font-bold text-blue-100/90"
+  }, st.baseDays, "\uC77C \uC18C\uC815 \u00B7 ", st.totalDays, "\uC77C \uAE30\uAC04")), svEl("div", {
+    className: "grid grid-cols-2 gap-1.5"
+  }, box("\uACF5\uC81C\uD569\uACC4", money(shown.deductionTotal), "bg-rose-50 text-rose-700 border border-rose-100"), box("\uCC28\uC778\uC9C0\uAE09\uC561", money(shown.net), "bg-slate-900 text-white")), svEl("div", {
+    className: "rounded-2xl border border-slate-200 overflow-hidden"
+  }, svEl("div", {
+    className: "px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between"
+  }, svEl("span", {
+    className: "text-[11px] font-extrabold text-slate-700"
+  }, "\uC9C0\uAE09 \uB0B4\uC5ED"), svEl("span", {
+    className: "text-[10px] font-bold text-slate-400"
+  }, "\uD1B5\uC0C1\uC2DC\uAE09 ", salaryWon(st.normalHourly), "\uC6D0")), svEl("div", {
+    className: "divide-y divide-slate-100"
+  }, st.items.map(it => svEl("div", {
+    key: it.key,
+    className: "px-3 py-2 flex items-start justify-between gap-2",
+    "data-testid": "salary-item-" + it.key
+  }, svEl("div", {
+    className: "min-w-0"
+  }, svEl("div", {
+    className: "text-[11.5px] font-extrabold text-slate-800"
+  }, it.label), svEl("div", {
+    className: "text-[10px] text-slate-500 font-medium mt-0.5"
+  }, it.note, it.key === "base" ? "" : ` · ×${it.multiplier}`)), svEl("div", {
+    className: "text-[11.5px] font-extrabold text-slate-900 whitespace-nowrap"
+  }, money(it.amount))))), svEl("div", {
+    className: "px-3 py-2 bg-blue-50/60 border-t border-blue-100 flex items-center justify-between"
+  }, svEl("span", {
+    className: "text-[11px] font-extrabold text-blue-800"
+  }, "\uC9C0\uAE09\uD569\uACC4"), svEl("span", {
+    className: "text-[16px] font-extrabold text-blue-800",
+    "data-testid": "salary-modal-gross-footer"
+  }, money(shown.gross)))), svEl("div", {
+    className: "rounded-2xl border border-slate-200 overflow-hidden"
+  }, svEl("div", {
+    className: "px-3 py-2 bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-700"
+  }, "\uACF5\uC81C \uB0B4\uC5ED"), st.deductions.length === 0 ? svEl("div", {
+    className: "px-3 py-3 text-[11px] text-slate-500 font-bold"
+  }, "\uC138\uC804(\uC9C0\uAE09\uD569\uACC4)\uB9CC \uD45C\uC2DC\uD558\uB3C4\uB85D \uC124\uC815\uB418\uC5B4 \uC788\uC2B5\uB2C8\uB2E4.") : svEl("div", {
+    className: "divide-y divide-slate-100"
+  }, st.deductions.map((it, idx) => svEl("div", {
+    key: "ded" + idx,
+    className: "px-3 py-1.5 flex items-center justify-between gap-2"
+  }, svEl("span", {
+    className: "text-[11px] font-bold text-slate-600"
+  }, it.label, svEl("span", {
+    className: "text-[9.5px] text-slate-400 font-bold ml-1"
+  }, it.hint || (it.rate ? salaryRateText(it.rate) + "%" : "")), st.mode === "simple" ? svEl("span", {
+    className: "text-[9.5px] text-slate-400 font-bold ml-1"
+  }, "(\uC9C1\uC811 \uC785\uB825)") : null), svEl("span", {
+    className: "text-[11.5px] font-extrabold text-rose-600"
+  }, money(it.amount)))), svEl("div", {
+    className: "px-3 py-2 bg-rose-50/60 border-t border-rose-100 flex items-center justify-between"
+  }, svEl("span", {
+    className: "text-[11px] font-extrabold text-rose-700"
+  }, "\uACF5\uC81C\uD569\uACC4"), svEl("span", {
+    className: "text-[13px] font-extrabold text-rose-700",
+    "data-testid": "salary-modal-deduction"
+  }, money(st.deductionTotal))))), svEl("div", {
+    className: "rounded-2xl border border-slate-200 overflow-hidden"
+  }, svEl("div", {
+    className: "px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between"
+  }, svEl("span", {
+    className: "text-[11px] font-extrabold text-slate-700"
+  }, "\uC77C\uBCC4 \uACC4\uC0B0 \uADFC\uAC70"), svEl("span", {
+    className: "text-[10px] font-bold text-slate-400"
+  }, st.rangeLabel, " \u00B7 ", st.totalDays, "\uC77C")), svEl("div", {
+    className: "max-h-64 overflow-y-auto divide-y divide-slate-100"
+  }, st.days.map(dd => svEl("div", {
+    key: dd.dateKey,
+    className: "px-3 py-1.5 flex items-center justify-between gap-2"
+  }, svEl("div", {
+    className: "min-w-0 flex items-center gap-1.5"
+  }, svEl("span", {
+    className: `text-[11px] font-extrabold ${dd.dow === 0 || dd.kind === "holiday" ? "text-rose-500" : dd.dow === 6 ? "text-blue-500" : "text-slate-700"}`
+  }, dd.month, "/", dd.day), svEl("span", {
+    className: "text-[10px] font-bold text-slate-500"
+  }, dd.label), dd.deduct > 0 ? svEl("span", {
+    className: "text-[9px] font-extrabold text-orange-600 bg-orange-50 border border-orange-100 rounded px-1"
+  }, "\uC870\uD1F4 ", salaryHourText(dd.deduct), "h") : null, dd.leaveTag ? svEl("span", {
+    className: `text-[9px] font-extrabold rounded px-1 border ${dd.leaveTag === "\uBB34\uAE09\uD734\uAC00" ? "text-slate-700 bg-slate-100 border-slate-200" : "text-emerald-700 bg-emerald-50 border-emerald-100"}`,
+    "data-testid": "salary-day-leave-" + dd.dateKey
+  }, dd.leaveTag === "\uBB34\uAE09\uD734\uAC00" ? "\uAE30\uBCF8\uAE09 1\uC77C \uCC28\uAC10" : "\uC720\uAE09") : null), svEl("span", {
+    className: "text-[10.5px] font-extrabold text-slate-700 whitespace-nowrap"
+  }, hidden ? "•••" : dd.amount > 0 ? `+${salaryWon(dd.amount)}` : "-"))))), svEl("div", {
+    className: "flex items-center justify-between rounded-xl bg-slate-50 border border-slate-200 px-3 py-2"
+  }, svEl("span", {
+    className: "text-[10.5px] font-bold text-slate-500"
+  }, "\uC624\uB298\uAE4C\uC9C0 \uB204\uC801 \uC608\uC0C1", st.accumulatedComplete ? " (\uAE30\uAC04 \uC885\uB8CC)" : ""), svEl("span", {
+    className: "text-[12.5px] font-extrabold text-slate-800",
+    "data-testid": "salary-modal-accumulated"
+  }, money(st.accumulated))), svEl(SalaryLockPanel, {
+    key: "salary-lock-" + (st.monthKey || "") + (st.locked ? "-locked" : "-live"),
+    statement: st,
+    onLock: p.onLock,
+    onUnlock: p.onUnlock,
+    onChangeActual: p.onChangeActual
+  }), p.settingsOpen ? svEl(SalarySettingsPanel, {
+    key: "salary-settings-" + (st.monthKey || ""),
+    settings: settings,
+    statement: st,
+    onChange: p.onChange,
+    onNotify: p.onNotify,
+    onReset: p.onReset
+  }) : svEl("button", {
+    onClick: p.onToggleSettings,
+    className: "w-full py-2.5 rounded-xl bg-slate-100 text-[11.5px] font-extrabold text-slate-700"
+  }, "\u2699 \uAE09\uC5EC \uACC4\uC0B0\uAE30 \uC124\uC815 (\uC2DC\uAE09\u00B7\uACF5\uC81C \uBC29\uC2DD)"), svEl("button", {
+    onClick: p.onOpenCompare,
+    "data-testid": "salary-open-compare",
+    className: "w-full py-2.5 rounded-xl bg-white border border-slate-200 text-[11.5px] font-extrabold text-slate-700"
+  }, "\uD83D\uDCF8 \uADFC\uD0DC\uD45C \uC0AC\uC9C4 \uB300\uC870 \u2192 \uC124\uC815 \uAE09\uC5EC \uACC4\uC0B0\uAE30"), svEl("p", {
+    className: "text-[10px] leading-relaxed text-slate-400 pb-1"
+  }, "\u203B \uC774 \uACC4\uC0B0\uAE30\uB294 \uCC38\uACE0\uC6A9 \uC608\uC0C1\uCE58\uC785\uB2C8\uB2E4. \uC2E4\uC81C \uAE09\uC5EC\uB294 \uD68C\uC0AC \uADFC\uD0DC\u00B7\uC218\uB2F9 \uACC4\uC0B0 \uAE30\uC900\uC5D0 \uB530\uB77C \uB2EC\uB77C\uC9C8 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC785\uB825\uD55C \uAE09\uC5EC \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30 \uBE0C\uB77C\uC6B0\uC800\uC5D0\uB9CC \uC800\uC7A5\uB418\uACE0 \uC11C\ubc84\uB85c \uC804\uC1A1\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."))));
+};
+/* 날짜 상세 모달 — 조퇴/외출 차감 시간 입력 */
+const renderEarlyLeaveBlock = p => {
+  const settings = p.settings;
+  const dateKey = p.dateKey;
+  const cur = salaryEarlyLeaveOf(settings, dateKey);
+  const apply = v => {
+    const map = Object.assign({}, settings.earlyLeave || {});
+    if (v && v > 0) map[dateKey] = v;else delete map[dateKey];
+    p.onChange(Object.assign({}, settings, {
+      earlyLeave: map
+    }));
+  };
+  const quick = [{
+    v: 0,
+    t: "\uC5C6\uC74C"
+  }, {
+    v: 1,
+    t: "1h"
+  }, {
+    v: 2,
+    t: "2h"
+  }, {
+    v: 3,
+    t: "3h"
+  }, {
+    v: 4,
+    t: "4h \uBC18\uCC28"
+  }];
+  const dayInfo = p.dayInfo;
+  const hourLine = [dayInfo.hours.ot > 0 ? `\uC5F0\uC7A5 ${salaryHourText(dayInfo.hours.ot)}h` : null, dayInfo.hours.night > 0 ? `\uC2EC\uC57C ${salaryHourText(dayInfo.hours.night)}h` : null, dayInfo.hours.holEx > 0 ? `\uD734\uC77C\uC5F0\uC7A5 ${salaryHourText(dayInfo.hours.holEx)}h` : null, dayInfo.hours.holNightEx > 0 ? `\uD734\uC77C\uC2EC\uC57C\uC5F0\uC7A5 ${salaryHourText(dayInfo.hours.holNightEx)}h` : null, dayInfo.hours.nightEx > 0 ? `\uC2EC\uC57C\uC5F0\uC7A5 ${salaryHourText(dayInfo.hours.nightEx)}h` : null, dayInfo.hours.satNight > 0 ? `\uD1A0\uC694\uC2EC\uC57C ${salaryHourText(dayInfo.hours.satNight)}h` : null].filter(Boolean).join(" \u00B7 ");
+  return svEl("div", {
+    className: "space-y-2",
+    "data-testid": "early-leave-block"
+  }, svEl("div", {
+    className: "flex items-center justify-between gap-2"
+  }, svEl("span", {
+    className: "text-[10px] font-bold text-slate-400"
+  }, "\uC870\uD1F4 / \uC678\uCD9C \uCC28\uAC10 \uC2DC\uAC04 (\uAE09\uC5EC \uBC18\uC601)"), svEl("span", {
+    className: "text-[10px] font-extrabold text-blue-600",
+    "data-testid": "early-leave-value"
+  }, salaryHourText(cur), "h")), svEl("div", {
+    className: "grid grid-cols-5 gap-1.5"
+  }, quick.map(q => svEl("button", {
+    key: "el" + q.v,
+    onClick: () => apply(q.v),
+    "data-testid": "early-leave-" + q.v,
+    className: `py-1.5 rounded-xl text-[10.5px] font-extrabold border transition ${Math.abs(cur - q.v) < 0.001 ? "border-orange-500 bg-orange-50 text-orange-700 ring-1 ring-orange-200" : "border-slate-200 bg-white text-slate-600"}`
+  }, q.t))), svEl("div", {
+    className: "flex items-center gap-2"
+  }, svEl("input", {
+    type: "number",
+    step: "0.5",
+    min: "0",
+    max: "12",
+    inputMode: "decimal",
+    value: String(cur),
+    onChange: e => {
+      const v = Math.min(12, Math.max(0, salaryNum(e.target.value)));
+      apply(v);
+    },
+    "data-testid": "early-leave-input",
+    className: "w-20 px-2 py-1.5 rounded-xl bg-white border border-slate-200 text-[12px] font-extrabold text-slate-900 text-right"
+  }), svEl("span", {
+    className: "text-[10.5px] font-bold text-slate-500"
+  }, "\uC2DC\uAC04 \u00B7 \uC9C1\uC811 \uC785\uB825\uB3C4 \uAC00\uB2A5 (0.5h \uB2E8\uC704)")), svEl("p", {
+    className: "text-[10px] font-bold text-slate-500 leading-relaxed",
+    "data-testid": "early-leave-hint"
+  }, dayInfo.label, hourLine ? ` \u2192 ${hourLine}` : " \u2192 \uC5F0\uC7A5\uC218\uB2F9 \uC5C6\uC74C", dayInfo.sub === "\uBC18\uCC28" ? " \u00B7 \uBC18\uCC28\uB294 4\uC2DC\uAC04 \uCC28\uAC10\uC73C\uB85C \uACC4\uC0B0\uB429\uB2C8\uB2E4." : "", salaryIsLeaveTag(dayInfo.sub) ? (dayInfo.sub === SALARY_UNPAID_LEAVE_TAG ? " \u00B7 \uBB34\uAE09\uD734\uAC00\uB294 \uAE30\uBCF8\uAE09\uC5D0\uC11C 1\uC77C\uBD84(\uAE30\uBCF8\uC2DC\uAE09 \u00D7 8h)\uC774 \uCC28\uAC10\uB429\uB2C8\uB2E4." : " \u00B7 \uC720\uAE09\uC774\uB77C \uAE30\uBCF8\uAE09\uC740 \uADF8\uB300\uB85C\uC774\uACE0 \uC218\uB2F9\uB9CC 0\uC6D0\uC785\uB2C8\uB2E4.") : ""));
+};
+
+/* ─────────────── v2.7-review · 설정 탭 상위 메뉴(정보입력 · 급여 계산기) + 연차 일수 ───────────────
+   2026-11-26 승현 님 요청:
+     · "설정에 앱업데이트는 항상 최상단에 위치"
+     · "설정에서 앱업데이트 다음 메뉴로 정보입력이라는 상위 메뉴 … 회사/현장명, 본인근무조 선택,
+        실시간 공유, 근무패턴주기, 연차일수 넣어줘"
+     · "설정에서 급여 계산기 상위 메뉴를 만들어서 클릭하면 상세 입력란 나오게 (설정에 너무 다 나열돼서 복잡함)"
+     · "연차 일수 입력란을 만들고 연차 사용하면 남는 횟수 표시해줘"
+   두 상위 메뉴는 접이식(기본 접힘)이고, 접힌 상태에서도 요약 한 줄이 보인다.
+   연차 사용일은 달력의 근무 변경에 등록된 `연차`(1일)·`반차`(0.5일)를 그 해 기준으로 세어 계산한다. */
+
+const svAccordionArrow = open => (open ? "\u25B2" : "\u25BC");
+
+const SettingsAccordion = p => {
+  const open = !!p.open;
+  return svEl("section", {
+    "data-accordion": p.id,
+    className: "rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-2xs"
+  }, svEl("button", {
+    type: "button",
+    onClick: p.onToggle,
+    "data-accordion-toggle": p.id,
+    "aria-expanded": open ? "true" : "false",
+    className: "w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-slate-50 transition"
+  }, svEl("span", {
+    className: "min-w-0"
+  }, svEl("span", {
+    className: "flex items-center gap-1.5"
+  }, svEl("span", {
+    className: "text-sm leading-none"
+  }, p.icon), svEl("span", {
+    className: "text-sm font-extrabold text-slate-900"
+  }, p.title)), p.summary ? svEl("span", {
+    className: "mt-1 block text-[11px] font-bold text-slate-500 truncate",
+    "data-accordion-summary": p.id
+  }, p.summary) : null), svEl("span", {
+    className: `shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-extrabold ${open ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-500 border border-slate-200"}`
+  }, svAccordionArrow(open))), open ? svEl("div", {
+    className: "px-2.5 pb-2.5 pt-0.5 bg-slate-50/70 border-t border-slate-100",
+    "data-accordion-body": p.id
+  }, p.children || null) : null);
 };
 
 /* ── 연차 일수 계산 ─────────────────────────────────────────────────────────── */
 const svLeaveValue = v => {
-  const n = Math.round(svNum(v) * 10) / 10;
+  const n = Math.round(salaryNum(v) * 10) / 10;
   return String(n);
 };
-const svLeaveRound = v => Math.round(svNum(v) * 2) / 2; // 0.5일 단위
+const svLeaveRound = v => Math.round(salaryNum(v) * 2) / 2; // 0.5일 단위
 
 const buildAnnualLeaveStats = o => {
   const opts = o || {};
@@ -2580,39 +3960,6 @@ const buildAnnualLeaveStats = o => {
     remaining,
     days
   };
-};
-
-/* ── 설정 상위 메뉴(접이식) ─────────────────────────────────────────────────── */
-const svAccordionArrow = open => (open ? "\u25B2" : "\u25BC");
-
-const SettingsAccordion = p => {
-  const open = !!p.open;
-  return svEl("section", {
-    "data-accordion": p.id,
-    className: "rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-2xs"
-  }, svEl("button", {
-    type: "button",
-    onClick: p.onToggle,
-    "data-accordion-toggle": p.id,
-    "aria-expanded": open ? "true" : "false",
-    className: "w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-slate-50 transition"
-  }, svEl("span", {
-    className: "min-w-0"
-  }, svEl("span", {
-    className: "flex items-center gap-1.5"
-  }, svEl("span", {
-    className: "text-sm leading-none"
-  }, p.icon), svEl("span", {
-    className: "text-sm font-extrabold text-slate-900"
-  }, p.title)), p.summary ? svEl("span", {
-    className: "mt-1 block text-[11px] font-bold text-slate-500 truncate",
-    "data-accordion-summary": p.id
-  }, p.summary) : null), svEl("span", {
-    className: `shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-extrabold ${open ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-500 border border-slate-200"}`
-  }, svAccordionArrow(open))), open ? svEl("div", {
-    className: "px-2.5 pb-2.5 pt-0.5 bg-slate-50/70 border-t border-slate-100",
-    "data-accordion-body": p.id
-  }, p.children || null) : null);
 };
 
 /* ── 정보입력 안 '연차 일수' 카드 ───────────────────────────────────────────── */
@@ -2676,11 +4023,208 @@ const renderAnnualLeaveBlock = p => {
   }, "\u203B \uB2EC\uB825\uC5D0\uC11C \uADFC\uBB34\uB97C \uC5F0\uCC28\u00B7\uBC18\uCC28\uB85C \uBC14\uAFB8\uBA74 \uC0AC\uC6A9\uC77C\uACFC \uC794\uC5EC \uC77C\uC218\uAC00 \uC790\uB3D9\uC73C\uB85C \uBCC0\uACBD\uB429\uB2C8\uB2E4."));
 };
 
-/* ─────────────── 🚀 첫 실행 1회 입력(온보딩) 화면 ───────────────
+
+/* 근태시간표의 6개 시간 열 (급여 계산기 항목과 같은 순서·배수) */
+const SV_PHOTO_FIELDS = [{
+  key: "night",
+  label: "\uC2EC\uC57C",
+  mult: 0.5
+}, {
+  key: "satNight",
+  label: "\uD1A0\uC694\uC2EC\uC57C",
+  mult: 0.5
+}, {
+  key: "ot",
+  label: "\uC5F0\uC7A5",
+  mult: 1.5
+}, {
+  key: "nightEx",
+  label: "\uC2EC\uC57C\uC5F0\uC7A5",
+  mult: 1.5
+}, {
+  key: "holEx",
+  label: "\uD734\uC77C\uC5F0\uC7A5",
+  mult: 2
+}, {
+  key: "holNightEx",
+  label: "\uD734\uC77C\uC2EC\uC57C\uC5F0\uC7A5",
+  mult: 2
+}];
+const svPhotoEmptyHours = () => ({
+  night: "",
+  satNight: "",
+  ot: "",
+  nightEx: "",
+  holEx: "",
+  holNightEx: ""
+});
+const svPhotoNum = v => v === "" || v === null || v === undefined ? null : salaryNum(v);
+const svHourLabel = v => v === null ? "\u2014" : salaryHourText(v) + "h";
+const svDiffLabel = d => d === null ? "\u2014" : d === 0 ? "0h" : (d > 0 ? "+" : "") + salaryHourText(d) + "h";
+
+/* 사진(또는 직접 입력) 시간 vs 계산기 시간 비교 */
+const buildPhotoComparison = (photoHours, statement, normalHourly) => {
+  const normal = salaryNum(normalHourly);
+  const fields = SV_PHOTO_FIELDS.map(f => {
+    const photo = svPhotoNum(photoHours[f.key]);
+    const calc = statement && statement.hours ? salaryNum(statement.hours[f.key]) : 0;
+    const diff = photo === null ? null : Math.round((photo - calc) * 10) / 10;
+    return Object.assign({}, f, {
+      photo,
+      calc,
+      diff
+    });
+  });
+  const baseItem = statement ? (statement.items || []).find(it => it.key === "base") : null;
+  const baseAmount = baseItem ? salaryNum(baseItem.amount) : 0;
+  const anyPhoto = fields.some(f => f.photo !== null);
+  const photoGross = !anyPhoto ? 0 : baseAmount + fields.reduce((sum, f) => sum + Math.round(normal * (f.photo === null ? f.calc : f.photo) * f.mult), 0);
+  const calcGross = statement ? salaryNum(statement.gross) : 0;
+  const grossDiff = anyPhoto ? Math.round(photoGross - calcGross) : 0;
+  const matched = !!anyPhoto && fields.every(f => f.diff === null || f.diff === 0);
+  return {
+    fields,
+    anyPhoto,
+    photoGross,
+    calcGross,
+    grossDiff,
+    matched
+  };
+};
+
+/* ─────────────── v2.7-review · 📋 근태표 시간 대조 ───────────────
+   2026-11-28 승현 님 요청:
+     "그리고 근태표 사진대조는 없애주고 대신 6가지 항목 직접 기입만 남겨줘"
+   · 근태시간표에 적힌 6가지 시간(심야·토요심야·연장·심야연장·휴일연장·휴일심야연장)을
+     직접 입력하면 계산기가 계산한 항목별 시간·금액과 바로 대조한다.
+   · 사진 업로드·Gemini API 키 입력은 없앴다. 사진도 키도 어디에도 저장하지 않는다. */
+const AttendanceComparePanel = props => {
+  const statement = props.statement;
+  const normalHourly = props.normalHourly;
+  const [photoHours, setPhotoHours] = React.useState(svPhotoEmptyHours);
+  const comparison = buildPhotoComparison(photoHours, statement, normalHourly);
+  const setHoursField = (key, value) => {
+    setPhotoHours(prev => Object.assign({}, prev, {
+      [key]: value
+    }));
+  };
+  const resetHours = () => setPhotoHours(svPhotoEmptyHours());
+  return svEl("section", {
+    className: "p-4 rounded-2xl bg-white border border-indigo-200/80 space-y-3",
+    "data-testid": "compare-panel"
+  }, svEl("div", {
+    className: "flex items-start justify-between gap-2"
+  }, svEl("div", {
+    className: "min-w-0"
+  }, svEl("h3", {
+    className: "text-sm font-extrabold text-slate-900"
+  }, "📋 근태표 시간 대조"), svEl("p", {
+    className: "text-[10.5px] text-slate-500 mt-0.5 leading-relaxed"
+  }, "근태표의 6가지 시간 항목을 직접 입력하면 계산기와 맞는지 바로 대조합니다.")), svEl("span", {
+    className: "shrink-0 px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[9.5px] font-extrabold text-indigo-700 whitespace-nowrap"
+  }, statement ? statement.rangeLabel : "기간 계산 전")), svEl("div", null, svEl("div", {
+    className: "flex items-center justify-between mb-1"
+  }, svEl("span", {
+    className: "text-[10.5px] font-extrabold text-slate-700"
+  }, "근태표 시간 (직접 입력)"), svEl("span", {
+    className: "text-[9.5px] font-bold text-slate-400"
+  }, "시간(h)")), svEl("div", {
+    className: "grid grid-cols-3 gap-1.5"
+  }, SV_PHOTO_FIELDS.map(f => svEl("div", {
+    key: f.key
+  }, svEl("label", {
+    className: "text-[9.5px] font-bold text-slate-500 whitespace-nowrap"
+  }, f.label, svEl("span", {
+    className: "text-slate-300"
+  }, " ", "(", f.mult, ")")), svEl("input", {
+    type: "number",
+    inputMode: "decimal",
+    step: "0.5",
+    min: "0",
+    value: photoHours[f.key],
+    onChange: e => setHoursField(f.key, e.target.value),
+    placeholder: "—",
+    "data-testid": "compare-hour-" + f.key,
+    className: "mt-0.5 w-full px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-[12px] font-extrabold text-slate-900 text-right"
+  }))))), comparison.anyPhoto ? svEl("div", {
+    className: "rounded-2xl border border-slate-200 overflow-hidden",
+    "data-testid": "compare-table"
+  }, svEl("div", {
+    className: "px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2"
+  }, svEl("span", {
+    className: "text-[11px] font-extrabold text-slate-700"
+  }, "항목별 대조"), svEl("span", {
+    className: `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${comparison.matched ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`,
+    "data-testid": "compare-badge"
+  }, comparison.matched ? "✅ 일치" : "⚠️ 차이 있음")), svEl("div", {
+    className: "px-3 py-1.5 bg-white border-b border-slate-100 grid grid-cols-[1fr,44px,50px,46px] gap-1 text-[9.5px] font-extrabold text-slate-400"
+  }, svEl("span", null, "항목"), svEl("span", {
+    className: "text-right"
+  }, "근태표"), svEl("span", {
+    className: "text-right"
+  }, "계산기"), svEl("span", {
+    className: "text-right"
+  }, "차이")), svEl("div", {
+    className: "divide-y divide-slate-100"
+  }, comparison.fields.map(f => svEl("div", {
+    key: f.key,
+    className: "px-3 py-1.5 grid grid-cols-[1fr,44px,50px,46px] gap-1 items-center",
+    "data-testid": "compare-row-" + f.key
+  }, svEl("span", {
+    className: "text-[10.5px] font-extrabold text-slate-700 truncate"
+  }, f.label, svEl("span", {
+    className: "text-slate-300 font-bold"
+  }, " ", "(", f.mult, ")")), svEl("span", {
+    className: "text-right text-[11px] font-extrabold text-slate-800",
+    "data-testid": "compare-photo-" + f.key
+  }, svHourLabel(f.photo)), svEl("span", {
+    className: "text-right text-[11px] font-bold text-slate-500",
+    "data-testid": "compare-calc-" + f.key
+  }, svHourLabel(f.calc)), svEl("span", {
+    className: `text-right text-[11px] font-extrabold ${f.diff === null ? "text-slate-300" : f.diff === 0 ? "text-emerald-600" : "text-rose-600"}`,
+    "data-testid": "compare-diff-" + f.key
+  }, svDiffLabel(f.diff))))), svEl("div", {
+    className: "px-3 py-2 bg-slate-50 border-t border-slate-200 space-y-1"
+  }, svEl("div", {
+    className: "flex items-center justify-between gap-2"
+  }, svEl("span", {
+    className: "text-[10.5px] font-bold text-slate-500"
+  }, "예상 세전 (기본급 포함)"), svEl("span", {
+    className: "text-[11.5px] font-extrabold text-slate-800 text-right",
+    "data-testid": "compare-gross"
+  }, salaryWon(comparison.photoGross), "원 / ", salaryWon(comparison.calcGross), "원")), svEl("div", {
+    className: "flex items-center justify-between gap-2"
+  }, svEl("span", {
+    className: "text-[10.5px] font-bold text-slate-500"
+  }, "차이"), svEl("span", {
+    className: `text-[12px] font-extrabold ${comparison.grossDiff === 0 ? "text-emerald-600" : "text-rose-600"}`,
+    "data-testid": "compare-gross-diff"
+  }, comparison.grossDiff === 0 ? "일치 (+0원)" : (comparison.grossDiff > 0 ? "+" : "−") + salaryWon(Math.abs(comparison.grossDiff)) + "원")))) : svEl("p", {
+    className: "px-2.5 py-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-[10.5px] font-bold text-slate-400 text-center",
+    "data-testid": "compare-empty"
+  }, "위 6개 시간을 입력하면 계산기와 비교표가 나타납니다."), svEl("div", {
+    className: "flex items-end justify-between gap-2"
+  }, svEl("p", {
+    className: "flex-1 text-[9.5px] leading-relaxed text-slate-400"
+  }, "※ 근태표에 적힌 시간을 그대로 옮겨 적으면 됩니다. 기본급은 근태표에 없어 계산기 값을 그대로 씁니다."), svEl("button", {
+    type: "button",
+    onClick: resetHours,
+    "data-testid": "compare-reset",
+    className: "shrink-0 px-3 py-2 rounded-xl bg-slate-100 text-[11px] font-extrabold text-slate-600 whitespace-nowrap"
+  }, "초기화")));
+};
+
+/* ─────────────── v2.7-review · 🚀 첫 실행 1회 입력(온보딩) 화면 ───────────────
+   2026-11-26 승현 님 요청:
+     "앱 처음 깔면 먼저 입력 화면을 띄워서 조 선택, 이름 입력은 필수로 /
+      연차일수, 기본시급, 통상시급 입력은 건너뛰기 가능 /
+      이렇게 선입력 할 수 있게 해주고 입력 다하거나 건너뛰면 이후 어플화면으로 /
+      이건 처음 어플 설치 했을때만 1회"
    · localStorage['tsv_duty_onboarding_done_v1'] 이 없을 때만 딱 1회 뜬다.
    · 1단계(필수): 본인 근무조 + 내 표시 이름 — 둘 다 있어야 '다음'이 열린다.
-   · 2단계(선택): 연차 일수만 — '건너뛰고 시작' / '저장하고 시작'.
-   · 입력값은 기존 앱 상태(myGroupId · cloudSettings.authorName · annualLeaveDays)로 들어간다. */
+   · 2단계(선택): 연차 일수 · 기본시급 · 통상시급 — '건너뛰고 시작' / '저장하고 시작'.
+   · 입력값은 기존 앱 상태(myGroupId · cloudSettings.authorName · annualLeaveDays ·
+     급여 계산기 시급)에 그대로 들어가므로, 앱의 기존 저장 effect 가 알아서 저장한다. */
 
 const SV_ONBOARDING_KEY = "tsv_duty_onboarding_done_v1";
 
@@ -2718,6 +4262,9 @@ const OnboardingScreen = p => {
   const [groupId, setGroupId] = React.useState(""); // 일부러 비워 둔다 — 본인이 직접 고르게
   const [name, setName] = React.useState(() => String(p.name || "").trim());
   const [leave, setLeave] = React.useState(() => svLeaveValue(p.annualLeaveDays));
+  const hourlyText = v => salaryNum(v) > 0 ? String(Math.round(salaryNum(v))) : "";
+  const [baseHourly, setBaseHourly] = React.useState(() => hourlyText(p.baseHourly));
+  const [normalHourly, setNormalHourly] = React.useState(() => hourlyText(p.normalHourly));
 
   const nameOk = name.trim().length > 0;
   const groupOk = groups.some(g => g.id === groupId);
@@ -2738,32 +4285,20 @@ const OnboardingScreen = p => {
     if (saveOptional) {
       // 빈 칸은 0으로 덮지 않고 지금 값을 그대로 둔다(연차를 실수로 0일로 날리는 일 방지)
       const leaveRaw = String(leave === null || leave === undefined ? "" : leave).trim();
+      const baseRaw = String(baseHourly === null || baseHourly === undefined ? "" : baseHourly).trim();
+      const normalRaw = String(normalHourly === null || normalHourly === undefined ? "" : normalHourly).trim();
       patch.annualLeaveDays = leaveRaw === "" ? svLeaveRound(p.annualLeaveDays) : svLeaveRound(leaveRaw);
+      const prevSalary = {
+        baseHourly: p.baseHourly,
+        normalHourly: p.normalHourly
+      };
+      patch.salary = {
+        baseHourly: baseRaw === "" ? Math.round(salaryNum(prevSalary.baseHourly)) : Math.max(0, Math.round(salaryNum(baseRaw))),
+        normalHourly: normalRaw === "" ? Math.round(salaryNum(prevSalary.normalHourly)) : Math.max(0, Math.round(salaryNum(normalRaw)))
+      };
     }
     p.onComplete(patch);
   };
-
-  const groupRow = g => svEl("button", {
-    key: g.id,
-    type: "button",
-    onClick: () => setGroupId(g.id),
-    "data-testid": "onboarding-group-" + g.id,
-    "aria-pressed": groupId === g.id ? "true" : "false",
-    className: `w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl border text-left transition ${groupId === g.id ? "border-blue-600 bg-blue-50/70 ring-2 ring-blue-100" : "border-slate-200 bg-white active:bg-slate-50"}`
-  }, svEl("span", {
-    className: "flex items-center gap-2 min-w-0"
-  }, svEl("span", {
-    className: "w-3 h-3 rounded-full shrink-0",
-    style: {
-      backgroundColor: g.color || "#3b82f6"
-    }
-  }), svEl("span", {
-    className: "text-[14px] font-extrabold text-slate-900"
-  }, g.name), g.members ? svEl("span", {
-    className: "text-[10.5px] font-bold text-slate-400 truncate"
-  }, g.members) : null), svEl("span", {
-    className: `shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center text-[10px] font-extrabold ${groupId === g.id ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 text-transparent"}`
-  }, "\u2713"));
 
   const stepOneBody = svEl("div", {
     className: "space-y-5"
@@ -2777,20 +4312,44 @@ const OnboardingScreen = p => {
     className: "mt-2 space-y-2"
   }, groups.length === 0 ? svEl("p", {
     className: "px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-700"
-  }, "등록된 근무조가 없습니다. 앱 설정에서 조를 먼저 추가해 주세요.") : groups.map(groupRow))), svEl("div", null, svEl("h3", {
+  }, "등록된 근무조가 없습니다. 앱 설정에서 조를 먼저 추가해 주세요.") : groups.map(g => svEl("button", {
+    key: g.id,
+    type: "button",
+    onClick: () => setGroupId(g.id),
+    "data-testid": "onboarding-group-" + g.id,
+    "aria-pressed": groupId === g.id ? "true" : "false",
+    className: `w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl border text-left transition ${
+      groupId === g.id ? "border-blue-600 bg-blue-50/70 ring-2 ring-blue-100" : "border-slate-200 bg-white active:bg-slate-50"
+    }`
+  }, svEl("span", {
+    className: "flex items-center gap-2 min-w-0"
+  }, svEl("span", {
+    className: "w-3 h-3 rounded-full shrink-0",
+    style: {
+      backgroundColor: g.color || "#3b82f6"
+    }
+  }), svEl("span", {
+    className: "text-[14px] font-extrabold text-slate-900"
+  }, g.name), g.members ? svEl("span", {
+    className: "text-[10.5px] font-bold text-slate-400 truncate"
+  }, g.members) : null), svEl("span", {
+    className: `shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center text-[10px] font-extrabold ${
+      groupId === g.id ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 text-transparent"
+    }`
+  }, "\u2713"))))), svEl("div", null, svEl("h3", {
     className: "text-xs font-extrabold text-slate-800"
   }, "2. 내 표시 이름 ", svEl("span", {
     className: "text-rose-500"
   }, "*")), svEl("p", {
     className: "mt-0.5 text-[10.5px] text-slate-400"
-  }, "게시판·설비공유 글에 이 이름으로 표시됩니다."), svEl("input", {
+  }, "공유 일정과 식단에 표시되는 이름입니다."), svEl("input", {
     type: "text",
     value: name,
     onChange: e => setName(e.target.value),
     onKeyDown: e => {
       if (e.key === "Enter") goNext();
     },
-    placeholder: "예: 최승현",
+    placeholder: "예: 홍길동",
     autoComplete: "off",
     spellCheck: false,
     enterKeyHint: "next",
@@ -2804,9 +4363,9 @@ const OnboardingScreen = p => {
     className: "p-3.5 rounded-2xl bg-blue-50/70 border border-blue-100"
   }, svEl("p", {
     className: "text-[11px] font-extrabold text-blue-800"
-  }, "🏖 연차 일수는 선택이에요"), svEl("p", {
+  }, "🏖 연차 일수 · 💰 시급 3가지는 선택이에요"), svEl("p", {
     className: "mt-1 text-[10.5px] leading-relaxed text-blue-700/80"
-  }, "지금 몰라도 괜찮습니다. 비워 두고 건너뛰면 기본값으로 시작하고, 나중에 설정 > 정보입력에서 언제든 바꿀 수 있어요.")), svEl("div", null, svEl("label", {
+  }, "지금 몰라도 괜찮습니다. 비워 두고 건너뛰면 앱 기본값으로 시작하고, 나중에 설정 > 정보입력 / 급여 계산기에서 언제든 바꿀 수 있어요.")), svEl("div", null, svEl("label", {
     className: "text-xs font-extrabold text-slate-700"
   }, "🏖 연차 일수 ", svEl("span", {
     className: "text-slate-400 font-bold"
@@ -2825,27 +4384,68 @@ const OnboardingScreen = p => {
     className: "w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-[14px] font-extrabold text-slate-900 text-right"
   }), svEl("span", {
     className: "text-[12px] font-extrabold text-slate-500 shrink-0"
-  }, "일"))), svEl("p", {
+  }, "일"))), svEl("div", null, svEl("label", {
+    className: "text-xs font-extrabold text-slate-700"
+  }, "💰 기본시급 ", svEl("span", {
+    className: "text-slate-400 font-bold"
+  }, "(선택 · 원/시간)")), svEl("div", {
+    className: "mt-1.5 flex items-center gap-2"
+  }, svEl("input", {
+    type: "number",
+    inputMode: "numeric",
+    step: "10",
+    min: "0",
+    value: baseHourly,
+    onChange: e => setBaseHourly(e.target.value),
+    placeholder: "예: 10000",
+    "data-testid": "onboarding-base-hourly",
+    className: "w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-[14px] font-extrabold text-slate-900 text-right"
+  }), svEl("span", {
+    className: "text-[12px] font-extrabold text-slate-500 shrink-0"
+  }, "원"))), svEl("div", null, svEl("label", {
+    className: "text-xs font-extrabold text-slate-700"
+  }, "💰 통상시급 ", svEl("span", {
+    className: "text-slate-400 font-bold"
+  }, "(선택 · 원/시간)")), svEl("div", {
+    className: "mt-1.5 flex items-center gap-2"
+  }, svEl("input", {
+    type: "number",
+    inputMode: "numeric",
+    step: "10",
+    min: "0",
+    value: normalHourly,
+    onChange: e => setNormalHourly(e.target.value),
+    placeholder: "예: 10200",
+    "data-testid": "onboarding-normal-hourly",
+    className: "w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-[14px] font-extrabold text-slate-900 text-right"
+  }), svEl("span", {
+    className: "text-[12px] font-extrabold text-slate-500 shrink-0"
+  }, "원"))), svEl("p", {
     className: "text-[10px] leading-relaxed text-slate-400"
-  }, "※ 달력에서 근무를 연차·반차로 바꾸면 남은 연차 일수가 자동으로 줄어듭니다."));
+  }, "※ 기본시급은 기본급(기본시급 × 8시간 × 소정근로일수), 통상시급은 연장·심야·휴일 수당 계산에 쓰입니다."));
 
-  const footerStyle = {
+  const footer = step === 1 ? svEl("div", {
     className: "px-5 pt-3 border-t border-slate-100 bg-white",
     style: {
       paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))"
     }
-  };
-  const footerStepOne = svEl("div", footerStyle, svEl("button", {
+  }, svEl("button", {
     type: "button",
     onClick: goNext,
     disabled: !requiredOk,
     "data-testid": "onboarding-next",
-    className: `w-full py-3.5 rounded-2xl text-[14px] font-extrabold text-white ${requiredOk ? "bg-blue-600 active:bg-blue-700" : "bg-slate-300"}`
+    className: `w-full py-3.5 rounded-2xl text-[14px] font-extrabold text-white ${
+      requiredOk ? "bg-blue-600 active:bg-blue-700" : "bg-slate-300"
+    }`
   }, "\uB2E4\uC74C (\uC120\uD0DD \uD56D\uBAA9 \uC785\uB825\uD558\uAE30)"), svEl("p", {
     "data-testid": "onboarding-required-hint",
     className: `mt-2 text-center text-[11px] font-bold ${requiredOk ? "text-slate-400" : "text-amber-600"}`
-  }, requiredOk ? "필수 항목 입력 완료 \u2014 다음으로 넘어가세요" : "근무조와 이름을 입력하면 다음으로 넘어갈 수 있어요"));
-  const footerStepTwo = svEl("div", footerStyle, svEl("button", {
+  }, requiredOk ? "필수 항목 입력 완료 \u2014 다음으로 넘어가세요" : "근무조와 이름을 입력하면 다음으로 넘어갈 수 있어요")) : svEl("div", {
+    className: "px-5 pt-3 border-t border-slate-100 bg-white",
+    style: {
+      paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))"
+    }
+  }, svEl("button", {
     type: "button",
     onClick: () => finish(true),
     "data-testid": "onboarding-finish",
@@ -2861,24 +4461,6 @@ const OnboardingScreen = p => {
     "data-testid": "onboarding-back",
     className: "mt-1 w-full py-2 text-[11.5px] font-bold text-slate-400"
   }, "\u2190 \uC774\uC804 (\uADFC\uBB34\uC870 \u00B7 \uC774\uB984)"));
-  const footer = step === 1 ? footerStepOne : footerStepTwo;
-
-  const stepChips = svEl("div", {
-    className: "mt-3 flex items-center gap-1.5",
-    "data-testid": "onboarding-step"
-  }, svOnboardStepChip(step === 1, false, 1, "\uD544\uC218 \u00B7 \uADFC\uBB34\uC870\u00B7\uC774\uB984"), svEl("span", {
-    className: "text-slate-300 text-[10px] font-extrabold"
-  }, "\u2192"), svOnboardStepChip(step === 2, false, 2, "\uC120\uD0DD \u00B7 \uAC74\uB108\uB6F0\uAE30 \uAC00\uB2A5"));
-
-  const onboardHeader = svEl("div", {
-    className: "px-5 pt-6 pb-4 border-b border-slate-100"
-  }, svEl("span", {
-    className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-[10.5px] font-extrabold"
-  }, "\uD83D\uDE80 \uCC98\uC74C \uC124\uC815 \u00B7 \uC774 \uD654\uBA74\uC740 1\uD68C\uB9CC \uB098\uC635\uB2C8\uB2E4"), svEl("h2", {
-    className: "mt-3 text-[21px] leading-tight font-extrabold tracking-tight text-slate-900"
-  }, step === 1 ? "\uBC18\uAC00\uC6CC\uC694! \uBA3C\uC800 \uB450 \uAC00\uC9C0\uB9CC \uC54C\uB824 \uC8FC\uC138\uC694" : "\uC5F0\uCC28\uB294 \uB098\uC911\uC5D0 \uCC44\uC6CC\uB3C4 \uB429\uB2C8\uB2E4"), svEl("p", {
-    className: "mt-1.5 text-[12px] leading-relaxed text-slate-500"
-  }, step === 1 ? "\uBCF8\uC778 \uADFC\uBB34\uC870\uC640 \uC774\uB984\uC740 \uB2EC\uB825\u00B7\uC54C\uB78C\u00B7\uAC8C\uC2DC\uD310\uC5D0 \uBC14\uB85C \uC4F0\uC5EC\uC11C \uAF2D \uD544\uC694\uD574\uC694." : "\uBE44\uC6CC \uB450\uACE0 \uAC74\uB108\uB6F0\uC5B4\uB3C4 \uC571\uC740 \uADF8\uB300\uB85C \uC4F8 \uC218 \uC788\uC5B4\uC694. \uC124\uC815\uC5D0\uC11C \uC5B8\uC81C\uB4E0 \uBC14\uAFD4 \uB458 \uC218 \uC788\uC2B5\uB2C8\uB2E4."), stepChips);
 
   return svEl("div", {
     className: "fixed inset-0 bg-slate-50 overflow-y-auto",
@@ -2888,16 +4470,37 @@ const OnboardingScreen = p => {
     "data-testid": "onboarding"
   }, svEl("div", {
     className: "w-full max-w-md mx-auto min-h-full flex flex-col bg-white"
-  }, onboardHeader, svEl("div", {
+  }, svEl("div", {
+    className: "px-5 pt-6 pb-4 border-b border-slate-100"
+  }, svEl("span", {
+    className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-[10.5px] font-extrabold"
+  }, "\uD83D\uDE80 \uCC98\uC74C \uC124\uC815 \u00B7 \uC774 \uD654\uBA74\uC740 1\uD68C\uB9CC \uB098\uC635\uB2C8\uB2E4"), svEl("h2", {
+    className: "mt-3 text-[21px] leading-tight font-extrabold tracking-tight text-slate-900"
+  }, step === 1 ? "\uBC18\uAC00\uC6CC\uC694! \uBA3C\uC800 \uB450 \uAC00\uC9C0\uB9CC \uC54C\uB824 \uC8FC\uC138\uC694" : "\uAE09\uC5EC\u00B7\uC5F0\uCC28\uB294 \uB098\uC911\uC5D0 \uCC44\uC6CC\uB3C4 \uB429\uB2C8\uB2E4"), svEl("p", {
+    className: "mt-1.5 text-[12px] leading-relaxed text-slate-500"
+  }, step === 1 ? "\uBCF8\uC778 \uADFC\uBB34\uC870\uC640 \uC774\uB984\uC740 \uB2EC\uB825\u00B7\uC54C\uB78C\u00B7\uAC8C\uC2DC\uD310\uC5D0 \uBC14\uB85C \uC4F0\uC5EC\uC11C \uAF2D \uD544\uC694\uD574\uC694." : "\uBE44\uC6CC \uB450\uACE0 \uAC74\uB108\uB6F0\uC5B4\uB3C4 \uC571\uC740 \uADF8\uB300\uB85C \uC4F8 \uC218 \uC788\uC5B4\uC694. \uC124\uC815\uC5D0\uC11C \uC5B8\uC81C\uB4E0 \uBC14\uAFD4 \uB458 \uC218 \uC788\uC2B5\uB2C8\uB2E4."), svEl("div", {
+    className: "mt-3 flex items-center gap-1.5",
+    "data-testid": "onboarding-step"
+  }, svOnboardStepChip(step === 1, false, 1, "\uD544\uC218 \u00B7 \uADFC\uBB34\uC870\u00B7\uC774\uB984"), svEl("span", {
+    className: "text-slate-300 text-[10px] font-extrabold"
+  }, "\u2192"), svOnboardStepChip(step === 2, false, 2, "\uC120\uD0DD \u00B7 \uAC74\uB108\uB6F0\uAE30 \uAC00\uB2A5"))), svEl("div", {
     className: "flex-1 px-5 py-5"
   }, step === 1 ? stepOneBody : stepTwoBody), footer));
 };
 
-/* ─────────────── 📖 앱 사용 가이드(튜토리얼) ───────────────
-   · 첫 설치 온보딩을 마치고 앱 화면으로 들어올 때 localStorage['tsv_duty_tutorial_done_v1'] 이 없으면 1회 자동 노출.
-   · '건너뛰기'·닫기(✕)·마지막 '시작하기'로 끄면 다시 자동으로 뜨지 않는다.
-   · 설정 '마스터 관리자 권한' 바로 위 '📖 앱 사용 가이드(튜토리얼 다시 보기)'로 언제든 처음부터 다시 본다.
-   · 4장: ① 달력·전체 조·날씨 ② 근태·연차 기록 ③ 교대 알람 ④ 조원 공유·게시판·위젯 — 정산 관련 언급 없음 */
+/* ─────────────── v2.7-review · 📖 앱 사용 가이드(튜토리얼) ───────────────
+   2026-11-26 승현 님 요청:
+     "처음 어플 깔았을때 튜토리얼 만들어줘 좋은 기능 설명 쉽게 알수 있게 건너뛰기 할수 있고
+      이건 설정에서 다시 볼수 있게 튜토리얼 추가해주고 위치는 마스터관리자권한 위에 놓아줘 /
+      알람기능과 급여명세서 대조 기능은 꼭 넣어줘"
+   · 첫 설치(1회 선입력 온보딩)를 마치고 앱 화면으로 들어올 때, localStorage
+     ['tsv_duty_tutorial_done_v1'] 이 없으면 딱 1회 자동으로 뜬다.
+   · 어느 페이지에서든 '건너뛰기' 또는 닫기(✕)로 끄면 '1'을 저장해 다시 자동으로 뜨지 않는다.
+   · 설정 탭 '👑 마스터 관리자 권한' 바로 위의 '📖 앱 사용 가이드(튜토리얼 다시 보기)' 카드로
+     언제든 1페이지부터 다시 볼 수 있다.
+   · 5페이지(2026-11-30 확장): ① 달력·근태 요약·날씨 ② 교대 알람·해제 게임 ③ 급여 계산기·명세서·근태표 대조
+     ④ 함께 쓰는 일정·회사 일정 ⑤ 실시간 업데이트·위젯·근무조 자동 알람
+   · 페이지마다 승현 님이 만든 인포그래픽(preview/guide/*.jpg)을 1장씩 넣고, 그림을 누르면 확대(오버레이 z 96) */
 
 const SV_TUTORIAL_KEY = "tsv_duty_tutorial_done_v1";
 
@@ -2914,10 +4517,13 @@ const svSetTutorialDone = () => {
   } catch (e) {}
 };
 
+/* 페이지 5장 — 승현 님이 꼭 넣으라고 한 알람(②)·급여명세서 대조(③)를 가운데에 두었고,
+   페이지마다 승현 님이 만든 인포그래픽(preview/guide/*.jpg)을 1장씩 붙였다. */
 const SV_TUTORIAL_PAGES = [{
   id: "calendar",
   icon: "📅",
   title: "내 근무 달력 한눈에",
+  img: "./guide/guide-calendar.jpg",
   lead: "A·B·C조 12일 패턴(주4·휴2·야4·휴2)이 달력에 자동으로 그려집니다.",
   points: [{
     icon: "🗓",
@@ -2929,32 +4535,17 @@ const SV_TUTORIAL_PAGES = [{
     icon: "🌤",
     text: "10일 날씨 예보 · 미세먼지까지 달력 아래에서 확인 (출근 준비용)"
   }, {
-    icon: "🏢",
-    text: "회사 일정과 메모를 날짜마다 남겨 두면 놓치는 일이 없습니다"
-  }]
-}, {
-  id: "attendance",
-  icon: "🏖",
-  title: "근태·연차 기록",
-  lead: "달력에서 바꾼 근무 변경과 연차 사용이 근태 요약에 자동으로 쌓입니다.",
-  must: true,
-  points: [{
     icon: "🏖",
-    text: "연차 일수를 넣어 두면 연차 1일 · 반차 0.5일씩 자동으로 남은 일수 표시"
-  }, {
-    icon: "📋",
-    text: "연차 · 반차 · 교육 · 특근 · 휴가 · 공가 · 무급휴가를 한 번의 터치로 기록"
+    text: "연차 잔여 일수 자동 계산 — 연차 1일 / 반차 0.5일만 차감"
   }, {
     icon: "📊",
-    text: "달력 위 근태 요약에서 이번 달 연차·휴가 사용을 한눈에"
-  }, {
-    icon: "🗓",
-    text: "주·야 근무 배지는 그대로 두고 아래에 태그로 붙어, 근무표가 흐트러지지 않습니다"
+    text: "급여 기준일(전월 16일~당월 15일) 근태 요약 — 주간·야간·휴무 일수와 연차 사용 현황"
   }]
 }, {
   id: "alarm",
   icon: "⏰",
   title: "놓치지 않는 교대 알람",
+  img: "./guide/guide-alarm.jpg",
   lead: "주간·야간 교대에 맞춰 알람을 미리 예약해 두면 출근 시간을 놓치지 않습니다.",
   must: true,
   points: [{
@@ -2969,24 +4560,70 @@ const SV_TUTORIAL_PAGES = [{
   }, {
     icon: "🔔",
     text: "알람은 휴대폰 알람 서비스로 예약되어 앱을 꺼 두어도 울립니다"
+  }, {
+    icon: "🧩",
+    text: "알람 해제 게임 — 켜 두면 간단한 계산을 풀어야 알람이 꺼져 실수로 끄는 일이 없어요"
+  }]
+}, {
+  id: "salary",
+  icon: "💰",
+  title: "자동 월급 계산기 + 근태표 시간 대조",
+  img: "./guide/guide-salary.jpg",
+  lead: "전월 16일 ~ 당월 15일 기준으로 예상 급여와 실수령액을 자동 계산합니다.",
+  must: true,
+  points: [{
+    icon: "🧮",
+    text: "기본급·심야·연장·휴일·휴일연장 수당 자동 계산 + 4대보험·소득세 공제까지 실수령액 표시"
+  }, {
+    icon: "📄",
+    text: "명세서 상세 보기 — 항목별 금액과 일별 계산 근거(조퇴·연차·무급휴가 반영)를 한 장에"
+  }, {
+    icon: "🤖",
+    text: "근태표 6가지 시간을 직접 입력하면 계산기와 항목별·금액 차이를 바로 대조"
+  }, {
+    icon: "💹",
+    text: "시급이 바뀌면 적용 시작월부터만 반영되고, 지난 달 기록은 확정 잠금으로 그대로 보존"
+  }, {
+    icon: "🔐",
+    text: "급여·근태 정보는 내 폰 브라우저에만 저장 (서버 전송 없음)"
   }]
 }, {
   id: "share",
-  icon: "👥",
-  title: "조원 공유 · 게시판 · 홈 화면 위젯",
-  lead: "같은 팀 코드(TSV-AMMK)를 쓰는 조원과 일정과 글을 나눌 수 있습니다.",
+  icon: "🗓️",
+  title: "함께 쓰는 일정 · 회사 일정",
+  img: "./guide/guide-share.jpg",
+  lead: "같은 팀 코드(TSV-AMMK)를 쓰는 조원과 일정을 나누고, 회사 공통 일정도 달력에 겹쳐 봅니다.",
   points: [{
+    icon: "🔒",
+    text: "일정 등록할 때 공유 범위 선택 — 개인 일정(비공개) / 휴가 공유 / 회사 공통 일정"
+  }, {
     icon: "📣",
     text: "조원 실시간 공유 — 근무 변경·휴가 일정이 조원 달력에 바로 반영"
   }, {
     icon: "📋",
-    text: "게시판 · 설비 공유 — 공지, 근무 교대 요청, 사진을 함께 보기"
+    text: "공유 일정 — 회사 일정과 조원 휴가 확인"
+  }, {
+    icon: "🏢",
+    text: "오른쪽 위 '회사 일정 보기'를 누르면 회사 공통 일정이 달력에 표시되거나 숨겨집니다"
+  }]
+}, {
+  id: "smart",
+  icon: "📱",
+  title: "실시간 업데이트 · 위젯 · 자동 알람",
+  img: "./guide/guide-smart.jpg",
+  lead: "근무표가 바뀌면 바로 반영되고, 홈 화면 위젯과 근무조 자동 알람은 무료로 쓸 수 있습니다.",
+  points: [{
+    icon: "🔄",
+    text: "실시간 업데이트 — 근무 일정이 바뀌어도 최신 근무표를 바로 확인"
   }, {
     icon: "📱",
-    text: "홈 화면 위젯 5종 — 오늘 근무·2일·4일·조 전체·팀 4일을 앱 없이 바로"
+    text: "홈 화면 위젯 5종 — 오늘 근무·2일·4일·조 전체·팀 4일을 앱 없이 바로 (무료)"
+  }, {
+    icon: "⏰",
+    text: "근무조 설정만으로 자동 알람 — 주간/야간 자동 구분, 휴무일엔 자동 OFF"
   }, {
     icon: "⚙",
-    text: "설정에서 언제든 이 가이드를 다시 볼 수 있어요 (마스터 관리자 권한 바로 위)"
+    text: "설정에서 언제든 이 가이드를 다시 볼 수 있어요"
   }]
 }];
 
@@ -3000,12 +4637,60 @@ const svTutorialPoint = (pt, key) => svEl("div", {
   className: "text-[12px] leading-relaxed font-bold text-slate-700 break-keep"
 }, pt.text));
 
+/* 페이지 안의 인포그래픽 카드 — 카드를 누르면 확대 보기(화면에 꽉 차게) */
+const svTutorialImageCard = (page, onZoom) => svEl("div", {
+  key: "img-" + page.id,
+  className: "w-full rounded-2xl border border-slate-200 overflow-hidden bg-slate-50"
+}, svEl("button", {
+  type: "button",
+  onClick: onZoom,
+  "data-testid": "tutorial-image-button-" + page.id,
+  "aria-label": page.title + " 안내 이미지 크게 보기",
+  className: "block w-full text-left active:opacity-90"
+}, svEl("img", {
+  src: page.img,
+  alt: page.title + " 안내 인포그래픽",
+  "data-testid": "tutorial-image-" + page.id,
+  className: "block w-full h-auto",
+  draggable: false
+})), svEl("p", {
+  className: "flex items-center justify-center gap-1 px-3 py-2 border-t border-slate-200 bg-white text-[10.5px] font-extrabold text-slate-400"
+}, "\uD83D\uDD0D 이미지를 누르면 크게 볼 수 있어요"));
+
 const TutorialScreen = p => {
   const pages = SV_TUTORIAL_PAGES;
   const [idx, setIdx] = React.useState(p.initialPage || 0);
   const page = pages[idx];
   const last = idx >= pages.length - 1;
   const finish = () => p.onDone();
+  const [zoom, setZoom] = useState(null);
+  /* 확대 보기 — 튜토리얼 모달(z 92)보다 위(z 96)에 띄운다 */
+  const zoomEl = zoom ? svEl("div", {
+    className: "fixed inset-0 bg-slate-950/95 flex flex-col",
+    style: {
+      zIndex: 96
+    },
+    "data-testid": "tutorial-zoom",
+    onClick: () => setZoom(null)
+  }, svEl("div", {
+    className: "flex items-center justify-between gap-2 px-4 pt-4 pb-2 shrink-0"
+  }, svEl("span", {
+    className: "text-[12px] font-extrabold text-white/90 break-keep leading-snug"
+  }, zoom.title), svEl("button", {
+    type: "button",
+    "aria-label": "확대 보기 닫기",
+    "data-testid": "tutorial-zoom-close",
+    className: "w-8 h-8 rounded-full bg-white/15 text-white text-[13px] font-extrabold shrink-0"
+  }, "\u2715")), svEl("div", {
+    className: "flex-1 overflow-auto px-2"
+  }, svEl("img", {
+    src: zoom.src,
+    alt: zoom.title + " 확대 보기",
+    className: "block w-full h-auto max-w-[900px] mx-auto rounded-xl",
+    draggable: false
+  })), svEl("p", {
+    className: "py-3 text-center text-[10.5px] font-bold text-white/60 shrink-0"
+  }, "화면을 누르면 닫혀요")) : null;
   return svEl("div", {
     className: "fixed inset-0 bg-slate-900/55 flex items-center justify-center p-4",
     style: {
@@ -3031,7 +4716,7 @@ const TutorialScreen = p => {
   }, "\uAC74\uB108\uB6F0\uAE30"), svEl("button", {
     type: "button",
     onClick: finish,
-    "aria-label": "\uB2EB\uAE08",
+    "aria-label": "\uB2EB\uAE30",
     "data-testid": "tutorial-close",
     className: "w-7 h-7 rounded-full bg-slate-100 text-slate-500 text-[12px] font-extrabold"
   }, "\u2715"))), svEl("div", {
@@ -3061,7 +4746,10 @@ const TutorialScreen = p => {
     "data-testid": "tutorial-must"
   }, "\uD83D\uDD11 \uD544\uC218 \uAE30\uB2A5") : null)), svEl("p", {
     className: "text-[12px] leading-relaxed text-slate-500 font-medium break-keep"
-  }, page.lead), svEl("div", {
+  }, page.lead), svTutorialImageCard(page, () => setZoom({
+    src: page.img,
+    title: page.title
+  })), svEl("div", {
     className: "space-y-1.5"
   }, page.points.map((pt, i) => svTutorialPoint(pt, "tp" + idx + "-" + i)))), /* 바닥 — 이전 · 다음/시작하기 */
   svEl("div", {
@@ -3084,8 +4772,27 @@ const TutorialScreen = p => {
     className: "flex-1 py-3 rounded-2xl bg-blue-600 text-white text-[13.5px] font-extrabold active:bg-blue-700"
   }, last ? "\uC2DC\uC791\uD558\uAE30" : "\uB2E4\uC74C")), svEl("p", {
     className: "mt-2 text-center text-[10px] font-bold text-slate-400"
-  }, "\uC5B8\uC81C\uB4E0 \uC124\uC815 \u203A \uC571 \uC0AC\uC6A9 \uAC00\uC774\uB4DC\uC5D0\uC11C \uB2E4\uC2DC \uBCFC \uC218 \uC788\uC5B4\uC694"))));
+  }, "\uC5B8\uC81C\uB4E0 \uC124\uC815 \u203A \uC571 \uC0AC\uC6A9 \uAC00\uC774\uB4DC\uC5D0\uC11C \uB2E4\uC2DC \uBCFC \uC218 \uC788\uC5B4\uC694"))), zoomEl);
 };
+
+// 달력 상단 ‘같이 보기’ 바 — 해제 상태에서도 흰 달력 위에서 잘 보이도록 조 컬러를 은은한 파스텔 칩으로 만든다
+function __tsvHexRgb(hex) {
+  const h = String(hex || "").trim().replace("#", "");
+  const full = h.length === 3 ? h.split("").map(c => c + c).join("") : h;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return null;
+  return [parseInt(full.slice(0, 2), 16), parseInt(full.slice(2, 4), 16), parseInt(full.slice(4, 6), 16)];
+}
+function __tsvPastelChip(hex) {
+  const rgb = __tsvHexRgb(hex);
+  if (!rgb) return { backgroundColor: "rgba(148, 163, 184, 0.16)", borderColor: "rgba(100, 116, 139, 0.42)", color: "#334155" };
+  const [r, g, b] = rgb;
+  const ink = (c, t) => Math.round(c * 0.4 + t * 0.6);
+  return {
+    backgroundColor: `rgba(${r}, ${g}, ${b}, 0.2)`,
+    borderColor: `rgba(${r}, ${g}, ${b}, 0.5)`,
+    color: `rgb(${ink(r, 15)}, ${ink(g, 23)}, ${ink(b, 42)})`
+  };
+}
 
 function App() {
   const loadState = (key, fallback) => {
@@ -3105,15 +4812,24 @@ function App() {
   const [anchorDate, setAnchorDate] = useState(() => loadState("anchorDate", "2026-11-22"));
   const [groups, setGroups] = useState(() => loadState("groups", INITIAL_GROUPS));
   const [myGroupId, setMyGroupId] = useState(() => loadState("myGroupId", "B"));
-  // v2.6.0 — 설정 > 정보입력의 보유 연차 일수 · 상위 메뉴 접힘 상태
+  // v2.7-review — 설정 > 정보입력의 보유 연차 일수 · 상위 메뉴 접힘 상태
   const [annualLeaveDays, setAnnualLeaveDays] = useState(() => loadState("annualLeaveDays", 15));
   const [infoInputOpen, setInfoInputOpen] = useState(false);
+  const [salarySectionOpen, setSalarySectionOpen] = useState(false);
   const [shiftTimes, setShiftTimes] = useState(() => loadState("shiftTimes", INITIAL_SHIFT_TIMES));
   const [overrides, setOverrides] = useState(() => loadState("overrides", {}));
   const [subOverrides, setSubOverrides] = useState(() => loadState("subOverrides", {}));
   const [memos, setMemos] = useState(() => loadState("memos", INITIAL_MEMOS));
   const [monthlyMemos, setMonthlyMemos] = useState(() => loadState("monthlyMemos", {}));
   const [posts, setPosts] = useState(() => loadState("posts", INITIAL_POSTS));
+  // 🍽 v2.7-review — 식단: 올린 사진 중 가장 최근 것이 탭 첫 화면에 바로 보인다.
+  const [mealPosts, setMealPosts] = useState(() => loadState("mealPosts", []));
+  const [mealEditorOpen, setMealEditorOpen] = useState(false);
+  const [mealForm, setMealForm] = useState({
+    image: null,
+    memo: ""
+  });
+  const [mealDeleteTarget, setMealDeleteTarget] = useState(null);
   const [equipFolders, setEquipFolders] = useState(() => loadState("equipFolders", INITIAL_EQUIP_FOLDERS));
   const [alarms, setAlarms] = useState(() => loadState("alarms", INITIAL_ALARMS));
 
@@ -3166,6 +4882,7 @@ function App() {
     board: null,
     events: null,
     boardPosts: [],
+    mealPosts: [],
     equipFolders: [],
     equipPosts: [],
     legacyEquipPosts: [],
@@ -3178,9 +4895,17 @@ function App() {
   const [navItems, setNavItems] = useState(() => {
     const savedOrder = loadState("navOrder", null);
     if (Array.isArray(savedOrder) && savedOrder.length > 0) {
-      const mapped = savedOrder.map(id => DEFAULT_NAV_ITEMS.find(item => item.id === id)).filter(Boolean);
-      const missing = DEFAULT_NAV_ITEMS.filter(item => !savedOrder.includes(item.id));
-      return [...mapped, ...missing];
+      // 2026-11-28: 게시판 → 식단. 예전에 저장된 순서에 "board"가 있으면 그 자리에 "meal"을 넣는다.
+      const migrated = savedOrder.map(id => id === "board" ? "meal" : id);
+      const mapped = migrated.map(id => DEFAULT_NAV_ITEMS.find(item => item.id === id)).filter(Boolean);
+      const seen = {};
+      const unique = mapped.filter(item => {
+        if (seen[item.id]) return false;
+        seen[item.id] = true;
+        return true;
+      });
+      const missing = DEFAULT_NAV_ITEMS.filter(item => !seen[item.id]);
+      return [...unique, ...missing];
     }
     return DEFAULT_NAV_ITEMS;
   });
@@ -3190,8 +4915,9 @@ function App() {
   const touchStartPosRef = useRef(null);
   const navItemRefs = useRef({});
   const didLongPressRef = useRef(false);
-  const [visibleOtherGroups, setVisibleOtherGroups] = useState(() => loadState("visibleOtherGroups", ["A"]));
-  const [showCompanyEvents, setShowCompanyEvents] = useState(() => loadState("showCompanyEvents", true));
+  // 상단 '같이 보기'를 없애면서 다른 조 배지는 항상 꺼진 상태로 고정한다(저장값이 남아 있어도 무시).
+  const [visibleOtherGroups] = useState(() => []);
+  const [showCompanyEvents, setShowCompanyEvents] = useState(() => loadState("showCompanyEvents", false));
   // 🌤️ 날씨 보기: 켜면 달력 칸의 메모·공유일정·폰 일정 대신 날씨 아이콘과 최저/최고 기온이 나온다.
   const [showWeather, setShowWeather] = useState(() => loadState("showWeather", false));
   const [weatherCache, setWeatherCache] = useState(() => readWeatherCache());
@@ -3238,6 +4964,8 @@ function App() {
   const [isUpdating, setIsUpdating] = useState(false);
   const [summaryDetailType, setSummaryDetailType] = useState(null);
   const [toast, setToast] = useState("");
+  // 저장 공간이 모자라 localStorage 쓰기가 실패하면 화면 위에 안내 배지를 띄운다(값은 못 남겨도 앱은 계속 쓴다).
+  const [reviewStorageError,setReviewStorageError] = useState(false);
 
   // 날짜 모달 임시 근무 상태
   const [draftMainShift, setDraftMainShift] = useState("주");
@@ -3288,9 +5016,18 @@ function App() {
   const [soundPreviewId, setSoundPreviewId] = useState("");
   const [photoLightbox, setPhotoLightbox] = useState(null); // { src, title, zoom }
 
-  // 🚀 v2.6.0 — 첫 설치·첫 실행 1회만 뜨는 선입력(온보딩) 화면
+  // 💰 v2.7-review — 월급 계산기 상태 (localStorage tsv_duty_salary_v1 전용, 클라우드 동기화 제외)
+  const [salarySettings, setSalarySettings] = useState(() => loadSalarySettings());
+  const [salaryModalOpen, setSalaryModalOpen] = useState(false);
+  const [salarySettingsOpen, setSalarySettingsOpen] = useState(false);
+  useEffect(() => {
+    saveSalarySettings(salarySettings);
+  }, [salarySettings]);
+  const updateSalarySettings = patch => setSalarySettings(prev => Object.assign({}, prev, patch));
+
+  // 🚀 v2.7-review — 첫 설치·첫 실행 1회만 뜨는 선입력(온보딩) 화면
   const [onboardingOpen, setOnboardingOpen] = useState(() => !svOnboardingDone());
-  // 📖 v2.6.0 — 첫 설치 1회 튜토리얼(4장). 온보딩을 마치고 들어올 때 1회 자동 노출
+  // 📖 v2.7-review — 첫 설치 1회 튜토리얼(4장). 온보딩을 마치고 앱 화면으로 들어올 때 1회 자동 노출
   const [tutorialOpen, setTutorialOpen] = useState(() => svOnboardingDone() && !svTutorialDone());
 
   // 마스터(관리자) 권한 · 이 기기 고유 ID
@@ -3305,13 +5042,7 @@ function App() {
       return "dev_" + Math.random().toString(36).slice(2);
     }
   });
-  const [isMaster, setIsMaster] = useState(() => {
-    try {
-      return localStorage.getItem(MASTER_FLAG_KEY) === "1";
-    } catch (e) {
-      return false;
-    }
-  });
+  const [isMaster, setIsMaster] = useState(false);
   const [masterCodeInput, setMasterCodeInput] = useState("");
   // v2.5 — 설비공유 메뉴 공개 여부 (마스터가 전체에 켜고 끈다. 기본값 공개)
   const [equipmentMenuOpen, setEquipmentMenuOpen] = useState(() => loadState("equipmentMenuOpen", true));
@@ -3343,8 +5074,20 @@ function App() {
       localStorage.setItem("todaywork_v33_cloud", JSON.stringify(cloudSettings));
       localStorage.setItem("todaywork_v33_deviceCalIds", JSON.stringify(deviceEnabledCalIds));
       localStorage.setItem("todaywork_v33_annualLeaveDays", JSON.stringify(annualLeaveDays));
-    } catch (e) {}
+    } catch (e) { setReviewStorageError(true); }
   }, [companyName, pattern, anchorDate, groups, myGroupId, shiftTimes, overrides, subOverrides, memos, monthlyMemos, posts, equipFolders, alarms, navItems, visibleOtherGroups, showCompanyEvents, showWeather, cloudSettings, deviceEnabledCalIds, annualLeaveDays]);
+  // 🍽 식단 사진은 용량이 커서 따로 저장한다 — 실패해도 위 설정 저장을 막지 않게 분리
+  useEffect(() => {
+    const key = "todaywork_v33_mealPosts";
+    try {
+      localStorage.setItem(key, JSON.stringify(sortMealPosts(mealPosts).slice(0, 12)));
+    } catch (e) {
+      setReviewStorageError(true);
+      try {
+        localStorage.setItem(key, JSON.stringify(sortMealPosts(mealPosts).slice(0, 1)));
+      } catch (e2) {}
+    }
+  }, [mealPosts]);
   // v2.5.3 — 네트워크 연결 여부를 따라가며, 캐시로 보여주는 동안에만 안내 배지를 띄운다.
   useEffect(() => {
     const goOnline = () => setNavigatorOnline(true);
@@ -3582,7 +5325,7 @@ function App() {
      마스터가 끄면 모든 사용자의 하단 메뉴에서 '설비 공유'가 사라지고,
      다시 켜면 모든 폰에 즉시 나타난다. 상태는 Firestore(workspaces/{팀}/appConfig/settings)에
      저장하고 이 기기에도 캐시한다. */
-  const visibleNavItems = useMemo(() => (navItems || []).filter(item => item.id !== "equipment" || equipmentMenuOpen), [navItems, equipmentMenuOpen]);
+  const visibleNavItems = useMemo(() => (navItems || []).filter(item => item.id !== "equipment"), [navItems, equipmentMenuOpen]);
   const cacheEquipmentMenuOpen = open => {
     try {
       localStorage.setItem("todaywork_v33_equipmentMenuOpen", JSON.stringify(!!open));
@@ -3611,7 +5354,7 @@ function App() {
     });
   };
   useEffect(() => {
-    if (!equipmentMenuOpen && activeTab === "equipment") setActiveTab("calendar");
+    if (activeTab === "equipment") setActiveTab("calendar");
   }, [equipmentMenuOpen, activeTab]);
   // 알람 설정 창을 닫으면 숫자 키패드도 함께 닫는다.
   useEffect(() => {
@@ -3632,7 +5375,7 @@ function App() {
      authorId가 없는 예전 글·남이 쓴 글은 일반 사용자에게 잠긴다. */
   const canEditPost = post => {
     if (!post) return false;
-    if (isMaster === true) return true;
+
     return !!(post.authorId && myDeviceId && String(post.authorId) === String(myDeviceId));
   };
   const guardPostEdit = post => {
@@ -3640,24 +5383,10 @@ function App() {
     notify("본인이 작성한 글만 수정·삭제할 수 있습니다");
     return false;
   };
-  const verifyMasterCode = () => {
-    if (String(masterCodeInput || "").trim() === MASTER_CODE) {
-      setIsMaster(true);
-      try {
-        localStorage.setItem(MASTER_FLAG_KEY, "1");
-      } catch (e) {}
-      setMasterCodeInput("");
-      playSfx("save");
-      notify("👑 마스터 관리자 권한이 켜졌습니다");
-    } else {
-      notify("마스터 코드가 올바르지 않습니다");
-    }
-  };
+  const verifyMasterCode = () => { setMasterCodeInput(""); notify("관리자 인증은 사용할 수 없습니다."); };
   const disableMasterMode = () => {
+    // 연동판에는 관리자 모드가 없다. 정식판이 쓰는 localStorage['tsv_duty_master'] 값은 건드리지 않는다.
     setIsMaster(false);
-    try {
-      localStorage.removeItem(MASTER_FLAG_KEY);
-    } catch (e) {}
     notify("일반 사용자 모드로 전환했습니다");
   };
   const getShiftForGroupDate = (groupId, dateKey) => shiftForGroupDate(groups, pattern, anchorDate, overrides, groupId, dateKey);
@@ -3887,23 +5616,7 @@ function App() {
       className: `w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shadow-xs ${meta.badgeBg} ${meta.badgeText}`
     }, shift), subShift && /*#__PURE__*/React.createElement("span", {
       className: `mt-0.5 text-[9px] px-1.5 py-0.2 rounded font-extrabold leading-tight shadow-2xs ${SUB_SHIFT_META[subShift]?.bg || "bg-emerald-500 text-white"}`
-    }, subShift)), visibleOtherGroups.length > 0 && /*#__PURE__*/React.createElement("div", {
-      className: "flex flex-wrap justify-center gap-0.5 mt-0.5"
-    }, visibleOtherGroups.map(ogId => {
-      const og = groups.find(g => g.id === ogId);
-      if (!og) return null;
-      const oShift = getShiftForGroupDate(ogId, cell.dateKey);
-      const oStyle = OTHER_GROUP_SHIFT_STYLE[oShift] || OTHER_GROUP_SHIFT_STYLE["휴"];
-      return /*#__PURE__*/React.createElement("span", {
-        key: ogId,
-        style: {
-          backgroundColor: oStyle.backgroundColor,
-          backgroundImage: oStyle.backgroundImage,
-          color: "#ffffff"
-        },
-        className: "text-[9px] px-1 rounded font-extrabold leading-tight shadow-xs"
-      }, og.name.replace("조", ""), ":", oShift);
-    })), showWeather ? /*#__PURE__*/React.createElement("div", {
+    }, subShift), renderEarlyLeaveTag(salaryEarlyLeaveOf(salarySettings, cell.dateKey))), showWeather ? /*#__PURE__*/React.createElement("div", {
       className: "w-full flex-1 flex flex-col items-center justify-center gap-[1px] mt-0.5 pb-0.5"
     }, weatherCache.days[cell.dateKey] ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
       className: "text-[17px] leading-none"
@@ -3952,7 +5665,30 @@ function App() {
     subOverrides
   }), [viewDate, myGroupId, groups, pattern, anchorDate, overrides, subOverrides]);
 
-  // 🏖️ v2.6.0 — 연차 사용·잔여 (달력 근무 변경의 연차·반차를 그 해 기준으로 집계)
+  // 💰 v2.7-review — 예상 급여 계산 (급여기준 전월16~15일 · 조퇴/외출 차감 반영)
+  //   급여월마다 그 달에 유효한 시급·공제 이력을 자동 적용하고,
+  //   확정(잠금)한 달은 그때 저장한 스냅샷을 그대로 보여 준다.
+  const salaryLiveStatement = useMemo(() => buildSalaryStatement({
+    year: viewDate.year,
+    monthIndex: viewDate.month,
+    groupId: myGroupId,
+    groups,
+    pattern,
+    anchorDate,
+    overrides,
+    subOverrides,
+    settings: salarySettings
+  }), [viewDate, myGroupId, groups, pattern, anchorDate, overrides, subOverrides, salarySettings]);
+  const salaryLockKey = salaryLiveStatement.monthKey;
+  const salaryLockEntry = (salarySettings.lockedMonths || {})[salaryLockKey] || null;
+  const salaryStatement = salaryLockEntry && salaryLockEntry.snapshot ? Object.assign({}, salaryLockEntry.snapshot, {
+    locked: true,
+    lockedAt: salaryLockEntry.lockedAt || "",
+    actual: salaryLockEntry.actual || null,
+    monthKey: salaryLockKey
+  }) : salaryLiveStatement;
+
+  // 🏖️ v2.7-review — 연차 사용·잔여 (달력 근무 변경의 연차·반차를 그 해 기준으로 집계)
   const annualLeaveStats = useMemo(() => buildAnnualLeaveStats({
     year: viewDate.year,
     groupId: myGroupId,
@@ -4910,6 +6646,19 @@ function App() {
     image: data.image || data.imageData || null,
     comments: Array.isArray(data.comments) ? data.comments : []
   });
+  const mapMealDoc = (id, data) => ({
+    id,
+    image: data.image || null,
+    memo: data.memo || "",
+    author: data.author || "",
+    authorId: data.authorId || "",
+    date: data.date || "",
+    createdAt: data.createdAt || null,
+    createdMs: mealPostMs({
+      id,
+      createdAt: data.createdAt
+    })
+  });
   const getWorkspaceRef = () => {
     try {
       if (!cloudSettings.enabled || typeof firebase === "undefined") return null;
@@ -4938,6 +6687,7 @@ function App() {
     teamCode: normalizeTeamCode(cloudSettings.teamCode),
     updatedAt: Date.now(),
     boardPosts: cloudRef.current.boardPosts || [],
+    mealPosts: sortMealPosts(cloudRef.current.mealPosts || []).slice(0, 3),
     equipFolders: cloudRef.current.equipFolders || [],
     equipPosts: cloudRef.current.equipPosts || [],
     equipmentPosts: cloudRef.current.legacyEquipPosts || [],
@@ -4965,6 +6715,19 @@ function App() {
     cloudRef.current.legacyEquipPosts = Array.isArray(cached.equipmentPosts) ? cached.equipmentPosts : [];
     cloudRef.current.sharedEvents = Array.isArray(cached.sharedEvents) ? cached.sharedEvents : [];
     if (typeof cached.equipmentMenuOpen === "boolean") cloudRef.current.equipmentMenuOpen = cached.equipmentMenuOpen;
+    cloudRef.current.mealPosts = Array.isArray(cached.mealPosts) ? cached.mealPosts.map(p => mapMealDoc(p.id, p)) : [];
+    if (cloudRef.current.mealPosts.length) {
+      setMealPosts(prev => {
+        const byId = new Map();
+        sortMealPosts(cloudRef.current.mealPosts).forEach(p => {
+          if (p && p.id) byId.set(p.id, p);
+        });
+        (Array.isArray(prev) ? prev : []).forEach(p => {
+          if (p && p.id && !byId.has(p.id)) byId.set(p.id, p); // 이 기기에서만 올린 식단은 살린다
+        });
+        return sortMealPosts(Array.from(byId.values()));
+      });
+    }
     if (cloudRef.current.boardPosts.length) {
       setPosts(prev => {
         const byId = new Map();
@@ -5075,6 +6838,27 @@ function App() {
       }, err => {
         console.warn("boardPosts error", err);
       }));
+      // 🍽 식단 — 최근 50건만 실시간 구독(최신순)
+      unsubs.push(ws.collection("mealPosts").orderBy("createdAt", "desc").limit(50).onSnapshot(snap => {
+        const read = readCloudSnapshot(snap);
+        if (!read) return;
+        if (read.confirmed) setCloudStatus("connected");
+        cloudRef.current.mealPosts = read.docs.map(d => mapMealDoc(d.id, d.data()));
+        setMealPosts(prev => {
+          const byId = new Map();
+          sortMealPosts(cloudRef.current.mealPosts).forEach(p => {
+            if (p && p.id) byId.set(p.id, p);
+          });
+          // 아직 서버에 올라가지 않은 이 기기의 글은 24시간 안에서만 살린다
+          (Array.isArray(prev) ? prev : []).forEach(p => {
+            if (p && p.id && !byId.has(p.id) && Date.now() - mealPostMs(p) < 24 * 60 * 60 * 1000) byId.set(p.id, p);
+          });
+          return sortMealPosts(Array.from(byId.values()));
+        });
+        saveCloudCacheSoon();
+      }, err => {
+        console.warn("mealPosts error", err);
+      }));
       // v2.5 — 설비공유 메뉴 공개 여부(마스터 설정)를 모든 클라이언트가 실시간으로 구독
       unsubs.push(ws.collection("appConfig").doc("settings").onSnapshot(snap => {
         const data = snap && typeof snap.data === "function" ? snap.data() || {} : {};
@@ -5155,6 +6939,79 @@ function App() {
     const ws = getWorkspaceRef();
     if (!ws) return;
     ws.collection("boardPosts").doc(id).delete().catch(() => {});
+  };
+  /* 🍽 식단 — 사진 한 장 + 한 줄 메모. 사진은 압축된 dataURL 그대로 문서에 담는다. */
+  const saveMealPostToCloud = post => {
+    const ws = getWorkspaceRef();
+    if (!ws) {
+      notify("오프라인 상태라 이 기기에만 저장했습니다");
+      return Promise.resolve(false);
+    }
+    const data = {
+      id: post.id,
+      image: post.image || null,
+      memo: post.memo || "",
+      author: post.author || myAuthorLabel(),
+      authorId: post.authorId || "",
+      date: post.date || ""
+    };
+    data.createdAt = serverTimestamp();
+    return ws.collection("mealPosts").doc(post.id).set(data, {
+      merge: true
+    }).then(() => true).catch(() => {
+      notify("식단 사진을 서버에 보내지 못했습니다");
+      return false;
+    });
+  };
+  const removeMealPostFromCloud = id => {
+    const ws = getWorkspaceRef();
+    if (!ws) return;
+    ws.collection("mealPosts").doc(id).delete().catch(() => {});
+  };
+  const openMealEditor = () => {
+    setMealForm({
+      image: null,
+      memo: ""
+    });
+    setMealEditorOpen(true);
+  };
+  const submitMealPost = () => {
+    const image = mealForm.image;
+    if (!image) {
+      notify("사진을 먼저 선택해 주세요.");
+      return;
+    }
+    const now = new Date();
+    const two = v => String(v).padStart(2, "0");
+    const post = {
+      id: "m_" + Date.now(),
+      image,
+      memo: String(mealForm.memo || "").trim(),
+      author: myAuthorLabel(),
+      authorId: myDeviceId,
+      date: `${now.getFullYear()}.${two(now.getMonth() + 1)}.${two(now.getDate())} ${two(now.getHours())}:${two(now.getMinutes())}`,
+      createdAt: now.getTime(),
+      createdMs: now.getTime()
+    };
+    setMealPosts(prev => sortMealPosts([post, ...(Array.isArray(prev) ? prev : [])]).slice(0, 50));
+    setMealEditorOpen(false);
+    setMealForm({
+      image: null,
+      memo: ""
+    });
+    playSfx("save");
+    saveMealPostToCloud(post).then(ok => {
+      if (ok !== false) notify("식단 사진을 올렸습니다.");
+    });
+  };
+  const confirmMealDelete = () => {
+    const target = mealDeleteTarget;
+    if (!target) return;
+    setMealPosts(prev => (Array.isArray(prev) ? prev : []).filter(p => p.id !== target.id));
+    setMealDeleteTarget(null);
+    removeMealPostFromCloud(target.id);
+    playSfx("save");
+    notify("식단 사진을 삭제했습니다.");
   };
   const pushEquipFolder = folder => {
     const ws = getWorkspaceRef();
@@ -5383,6 +7240,14 @@ function App() {
         setActiveLiveWidget(null);
         return true;
       }
+      if (mealEditorOpen) {
+        setMealEditorOpen(false);
+        return true;
+      }
+      if (mealDeleteTarget) {
+        setMealDeleteTarget(null);
+        return true;
+      }
       if (selectedPostId) {
         setSelectedPostId(null);
         return true;
@@ -5450,7 +7315,7 @@ function App() {
     return () => {
       window.tsvHandleBack = null;
     };
-  }, [ringingAlarm, photoLightbox, gamePreviewOpen, activeLiveWidget, selectedPostId, postEditorOpen, newEquipItemOpen, equipDeleteTarget, newFolderOpen, alarmModalOpen, shareModalOpen, widgetHubOpen, updateModalOpen, dayModalOpen, summaryDetailType, drawerOpen, isReorderingNav]);
+  }, [ringingAlarm, photoLightbox, gamePreviewOpen, activeLiveWidget, selectedPostId, postEditorOpen, newEquipItemOpen, equipDeleteTarget, newFolderOpen, alarmModalOpen, shareModalOpen, widgetHubOpen, updateModalOpen, dayModalOpen, summaryDetailType, drawerOpen, isReorderingNav, mealEditorOpen, mealDeleteTarget]);
 
   /* ---------- 앱 복귀 / 권한 결과 / 업데이트 콜백 ---------- */
   useEffect(() => {
@@ -5742,7 +7607,95 @@ function App() {
     syncEnabled: cloudSettings.enabled
   });
 
-  // 🏖️ v2.6.0 — 정보입력(연차) 요소 · 설정 상위 메뉴 요약
+  // 💰 v2.7-review — 급여 카드·명세서·설정·조퇴 입력 요소
+  const salaryDayInfo = (() => {
+    const period = salaryPeriodForDate(selectedDateKey);
+    const dayStatement = buildSalaryStatement({
+      year: period.year,
+      monthIndex: period.monthIndex,
+      groupId: myGroupId,
+      groups,
+      pattern,
+      anchorDate,
+      overrides,
+      subOverrides,
+      settings: salarySettings
+    });
+    return dayStatement.days.find(x => x.dateKey === selectedDateKey) || dayStatement.days[0];
+  })();
+  // 이 달의 확정(잠금) — 잠글 때는 지금 계산된 값(live)을 스냅샷으로 저장한다.
+  const salaryLockThisMonth = () => setSalarySettings(prev => salaryLockMonth(prev, salaryLockKey, salaryLiveStatement));
+  const salaryUnlockThisMonth = () => setSalarySettings(prev => salaryUnlockMonth(prev, salaryLockKey));
+  const salaryUpdateActual = patch => setSalarySettings(prev => salarySetActual(prev, salaryLockKey, patch));
+  const salaryGoToMonth = monthKey => {
+    const key = salaryNormalizeMonth(monthKey);
+    if (!key) return;
+    const parts = key.split("-").map(Number);
+    slideToMonth({
+      year: parts[0],
+      month: parts[1] - 1
+    });
+    setSelectedDateKey(formatDateKey(parts[0], parts[1] - 1, 1));
+  };
+  const salaryCardEl = salarySettings.showCard ? renderSalaryCard({
+    statement: salaryStatement,
+    settings: salarySettings,
+    onGoToMonth: salaryGoToMonth,
+    onToggleHide: () => updateSalarySettings({
+      hideAmounts: !salarySettings.hideAmounts
+    }),
+    onOpen: () => setSalaryModalOpen(true),
+    onSettings: () => {
+      setSalarySettingsOpen(true);
+      setSalaryModalOpen(true);
+    }
+  }) : null;
+  const salaryModalEl = salaryModalOpen ? renderSalaryModal({
+    statement: salaryStatement,
+    settings: salarySettings,
+    onChange: setSalarySettings,
+    settingsOpen: salarySettingsOpen,
+    onToggleSettings: () => setSalarySettingsOpen(v => !v),
+    onToggleHide: () => updateSalarySettings({
+      hideAmounts: !salarySettings.hideAmounts
+    }),
+    onClose: () => setSalaryModalOpen(false),
+    onOpenCompare: () => {
+      setSalaryModalOpen(false);
+      setActiveTab("settings");
+      setSalarySectionOpen(true);
+    },
+    onNotify: notify,
+    onLock: salaryLockThisMonth,
+    onUnlock: salaryUnlockThisMonth,
+    onChangeActual: salaryUpdateActual,
+    onReset: () => setSalarySettings(Object.assign({}, SALARY_DEFAULT_SETTINGS, {
+      earlyLeave: {},
+      history: [],
+      lockedMonths: salarySettings.lockedMonths || {}
+    }))
+  }) : null;
+  const salaryEarlyLeaveEl = renderEarlyLeaveBlock({
+    settings: salarySettings,
+    dateKey: selectedDateKey,
+    dayInfo: salaryDayInfo,
+    onChange: setSalarySettings
+  });
+  const salarySettingsEl = svEl(SalarySettingsPanel, {
+    key: "salary-settings-tab-" + (salaryStatement.monthKey || ""),
+    title: "급여 기준 · 공제 상세",
+    settings: salarySettings,
+    statement: salaryStatement,
+    onChange: setSalarySettings,
+    onNotify: notify,
+    onReset: () => setSalarySettings(Object.assign({}, SALARY_DEFAULT_SETTINGS, {
+      earlyLeave: {},
+      history: [],
+      lockedMonths: salarySettings.lockedMonths || {}
+    }))
+  });
+
+  // 🏖️·📋 v2.7-review — 정보입력(연차) 요소 · 설정 상위 메뉴 요약 · 근태표 시간 대조 패널
   const annualLeaveEl = renderAnnualLeaveBlock({
     stats: annualLeaveStats,
     onChange: setAnnualLeaveDays
@@ -5750,15 +7703,24 @@ function App() {
   const annualLeaveBadgeEl = /*#__PURE__*/React.createElement("span", {
     className: "px-2 py-1 rounded-lg bg-white border border-emerald-200 text-[10px] font-extrabold text-emerald-700",
     "data-testid": "annual-leave-badge"
-  }, "\uD83C\uDFD6 \uC5F0\uCC28 \uC794\uC5EC ", svLeaveValue(annualLeaveStats.remaining), "\uC77C / ", svLeaveValue(annualLeaveStats.total), "\uC77C");
-  const infoInputSummary = `${companyName} \u00B7 ${myGroup.name} \u00B7 \uC5F0\uCC28 \uC794\uC5EC ${svLeaveValue(annualLeaveStats.remaining)}\uC77C`;
+  }, "🏖 연차 잔여 ", svLeaveValue(annualLeaveStats.remaining), "일 / ", svLeaveValue(annualLeaveStats.total), "일");
+  const infoInputSummary = `${companyName} · ${myGroup.name} · 연차 잔여 ${svLeaveValue(annualLeaveStats.remaining)}일`;
+  const paySummaryMonth = salaryResolveSettings(salarySettings, salaryStatement.monthKey || salaryCurrentMonthKey());
+  const paySummary = `${salaryWon(paySummaryMonth.baseHourly)}원/시급 · ${paySummaryMonth.deductionMode === "gross" ? "세전만 보기" : paySummaryMonth.deductionMode === "simple" ? "간이 공제율 " + Math.round(salaryNum(paySummaryMonth.simpleRate) * 100) / 100 + "%" : "간이세액 자동"} · 이력 ${salarySortedHistory(salarySettings).length}건`;
+  const attendanceCompareEl = /*#__PURE__*/React.createElement(AttendanceComparePanel, {
+    statement: salaryStatement,
+    normalHourly: salaryStatement.normalHourly,
+    defaultName: cloudSettings.authorName || ""
+  });
 
-  // 🚀 v2.6.0 — 첫 실행 1회 선입력 화면 (필수: 조·이름 / 선택: 연차)
+  // 🚀 v2.7-review — 첫 실행 1회 선입력 화면 (필수: 조·이름 / 선택: 연차·시급)
   const onboardingEl = onboardingOpen ? svEl(OnboardingScreen, {
     groups: groups,
     myGroupId: myGroupId,
     name: cloudSettings.authorName || "",
     annualLeaveDays: annualLeaveDays,
+    baseHourly: salarySettings.baseHourly,
+    normalHourly: salarySettings.normalHourly,
     onComplete: patch => {
       if (patch.groupId) setMyGroupId(patch.groupId);
       if (typeof patch.name === 'string' && patch.name) {
@@ -5767,6 +7729,10 @@ function App() {
         }));
       }
       if (patch.annualLeaveDays !== undefined) setAnnualLeaveDays(patch.annualLeaveDays);
+      // 온보딩에서 넣은 시급은 '이번 급여월'부터 적용되는 이력으로 저장한다.
+      if (patch.salary && (salaryNum(patch.salary.baseHourly) > 0 || salaryNum(patch.salary.normalHourly) > 0)) {
+        setSalarySettings(prev => salaryUpsertHistory(prev, salaryCurrentMonthKey(), patch.salary));
+      }
       svSetOnboardingDone();
       setOnboardingOpen(false);
       // 📖 온보딩(저장 또는 건너뛰기)을 마치면 튜토리얼을 1회 띄운다
@@ -5775,7 +7741,7 @@ function App() {
     }
   }) : null;
 
-  // 📖 v2.6.0 — 첫 설치 1회 튜토리얼 (설정 > 앱 사용 가이드에서 다시 보기)
+  // 📖 v2.7-review — 첫 설치 1회 튜토리얼 (설정 > 앱 사용 가이드에서 다시 보기)
   const tutorialEl = tutorialOpen ? svEl(TutorialScreen, {
     onDone: () => {
       svSetTutorialDone();
@@ -5790,7 +7756,7 @@ function App() {
     className: "w-full max-w-md bg-white min-h-screen shadow-xl flex flex-col relative overflow-hidden"
   }, onboardingEl, tutorialEl, toast && /*#__PURE__*/React.createElement("div", {
     className: "fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg max-w-[90vw] text-center"
-  }, toast), /*#__PURE__*/React.createElement("header", {
+  }, toast), reviewStorageError && React.createElement("div",{role:"alert",style:{background:"#fff1f2",color:"#9f1239",padding:"10px",fontSize:"13px"}},"저장 실패: 변경 내용이 보존되지 않을 수 있습니다. 저장 공간을 확인하고 백업하세요."), /*#__PURE__*/React.createElement("header", {
     className: "px-4 pt-3.5 pb-2 bg-white border-b border-slate-100 flex items-center justify-between sticky top-0 z-20"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-2"
@@ -5858,25 +7824,16 @@ function App() {
     name: "share",
     size: 19
   })))), activeTab === "calendar" && /*#__PURE__*/React.createElement("div", {
-    className: "px-3.5 py-2 bg-slate-50/90 border-b border-slate-100 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "text-[11px] font-bold text-slate-400 shrink-0"
-  }, "\uAC19\uC774 \uBCF4\uAE30"), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1.5 shrink-0"
-  }, groups.filter(g => g.id !== myGroupId).map(g => {
-    const active = visibleOtherGroups.includes(g.id);
-    return /*#__PURE__*/React.createElement("button", {
-      key: g.id,
-      onClick: () => setVisibleOtherGroups(prev => prev.includes(g.id) ? prev.filter(id => id !== g.id) : [...prev, g.id]),
-      className: `px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${active ? "bg-slate-800 text-white border-slate-800" : "bg-white text-slate-600 border-slate-200"}`
-    }, active ? "✓ " : "", g.name, " \uAC19\uC774\uBCF4\uAE30");
-  }), /*#__PURE__*/React.createElement("button", {
+    className: "px-3.5 py-2 bg-indigo-50 border-b border-indigo-100 flex items-center gap-2.5"
+  }, /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowCompanyEvents(v => !v),
-    className: `px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${showCompanyEvents ? "bg-blue-600 text-white border-blue-600" : "bg-white text-slate-600 border-slate-200"}`
+    "aria-pressed": showCompanyEvents ? "true" : "false",
+    className: `flex-1 py-2 px-3 rounded-xl text-[13px] font-bold flex items-center justify-center gap-1.5 border transition ${showCompanyEvents ? "bg-sky-600 text-white border-sky-600 shadow-xs" : "bg-sky-50 text-sky-700 border-sky-200"}`
   }, showCompanyEvents ? "☑ " : "☐ ", "\uD68C\uC0AC \uC77C\uC815\uBCF4\uAE30"), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowWeather(v => !v),
-    className: `px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${showWeather ? "bg-blue-600 text-white border-blue-600 shadow-xs" : "bg-white text-slate-600 border-slate-200"}`
-  }, showWeather ? "🌤️ 날씨 ON" : "🌤️ 날씨"))), /*#__PURE__*/React.createElement("main", {
+    "aria-pressed": showWeather ? "true" : "false",
+    className: `flex-1 py-2 px-3 rounded-xl text-[13px] font-bold flex items-center justify-center gap-1.5 border transition ${showWeather ? "bg-amber-500 text-white border-amber-500 shadow-xs" : "bg-amber-50 text-amber-700 border-amber-200"}`
+  }, showWeather ? "🌤️ 날씨 ON" : "🌤️ 날씨")), /*#__PURE__*/React.createElement("main", {
     className: "flex-1 overflow-y-auto pb-28"
   }, activeTab === "calendar" && /*#__PURE__*/React.createElement("div", {
     className: "flex flex-col"
@@ -5998,85 +7955,104 @@ function App() {
   }, (summaryDetailType === "주" ? monthSummary.dayOvertime : monthSummary.nightOvertime).map(item => /*#__PURE__*/React.createElement("span", {
     key: item.dateKey,
     className: "px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700"
-  }, item.month, "/", item.day, " (", item.reason, ")")))))), activeTab === "teams" && /*#__PURE__*/React.createElement("div", {
-    className: "p-4"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center justify-between mb-3"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
-    className: "text-base font-extrabold text-slate-900"
-  }, companyName, " \uC804\uCCB4 \uC870 \uBE44\uAD50"), /*#__PURE__*/React.createElement("p", {
-    className: "text-xs text-slate-500"
-  }, "\uB0A0\uC9DC\uBCC4 \uBAA8\uB4E0 \uC870\uC758 \uADFC\uBB34\uB97C \uD55C\uB208\uC5D0 \uBE44\uAD50\uD569\uB2C8\uB2E4.")), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setActiveTab("settings"),
-    className: "text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl"
-  }, "\uADFC\uBB34\uC790\xB7\uC870 \uD3B8\uC9D1")), /*#__PURE__*/React.createElement("div", {
-    className: "grid grid-cols-1 gap-2 mb-4"
-  }, groups.map(g => /*#__PURE__*/React.createElement("div", {
-    key: g.id,
-    className: `p-3 rounded-xl border flex items-center justify-between ${g.id === myGroupId ? "bg-blue-50/50 border-blue-200" : "bg-slate-50 border-slate-100"}`
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-2.5"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "w-3 h-3 rounded-full",
-    style: {
-      backgroundColor: g.color
-    }
-  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1.5"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "text-xs font-extrabold text-slate-900"
-  }, g.name), g.id === myGroupId && /*#__PURE__*/React.createElement("span", {
-    className: "text-[10px] px-1.5 py-0.2 bg-blue-600 text-white rounded font-bold"
-  }, "\uB0B4 \uC870")), /*#__PURE__*/React.createElement("p", {
-    className: "text-xs text-slate-500 mt-0.5"
-  }, g.members || "등록된 근무자 없음")))))), /*#__PURE__*/React.createElement("div", {
-    className: "border border-slate-200 rounded-2xl overflow-hidden bg-white"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "grid bg-slate-100 text-xs font-bold text-slate-600 py-2.5 px-3 border-b border-slate-200",
-    style: {
-      gridTemplateColumns: `88px repeat(${groups.length}, 1fr)`
-    }
-  }, /*#__PURE__*/React.createElement("span", null, "\uB0A0\uC9DC"), groups.map(g => /*#__PURE__*/React.createElement("span", {
-    key: g.id,
-    className: "text-center"
-  }, g.name))), /*#__PURE__*/React.createElement("div", {
-    className: "divide-y divide-slate-100 max-h-[54vh] overflow-y-auto"
-  }, Array.from({
-    length: new Date(viewDate.year, viewDate.month + 1, 0).getDate()
-  }, (_, idx) => {
-    const d = idx + 1;
-    const dateObj = new Date(viewDate.year, viewDate.month, d);
-    const dow = dateObj.getDay();
-    const dowStr = ["일", "월", "화", "수", "목", "금", "토"][dow];
-    const dateKey = formatDateKey(viewDate.year, viewDate.month, d);
+  }, item.month, "/", item.day, " (", item.reason, ")"))))), salaryCardEl), activeTab === "teams" && (() => {
+  const todayK = currentDateKey();
+  const wy = viewDate.year;
+  const wm = viewDate.month;
+  const daysInMonth = new Date(wy, wm + 1, 0).getDate();
+  const firstDow = new Date(wy, wm, 1).getDay();
+  const weekCount = Math.ceil((firstDow + daysInMonth) / 7);
+  const teamGridStyle = {
+    gridTemplateColumns: "38px repeat(7, 1fr)"
+  };
+  const buildWeek = w => Array.from({
+    length: 7
+  }, (_, i) => {
+    const offset = w * 7 + i - firstDow;
+    const dt = new Date(wy, wm, 1 + offset);
+    const dateKey = formatDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
     const hol = HOLIDAYS[dateKey];
-    return /*#__PURE__*/React.createElement("div", {
-      key: dateKey,
-      onClick: () => openDayDetail(dateKey),
-      className: "grid items-center py-2 px-3 text-xs hover:bg-slate-50 cursor-pointer",
-      style: {
-        gridTemplateColumns: `88px repeat(${groups.length}, 1fr)`
-      }
-    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
-      className: `font-bold ${dow === 0 || hol?.isRed ? "text-rose-500" : dow === 6 ? "text-blue-500" : "text-slate-800"}`
-    }, d, "\uC77C (", dowStr, ")"), hol && /*#__PURE__*/React.createElement("div", {
-      className: "text-[9px] text-rose-500 truncate"
-    }, hol.name)), groups.map(g => {
-      const sh = getShiftForGroupDate(g.id, dateKey);
-      const sub = getSubShiftForGroupDate(g.id, dateKey);
-      const meta = SHIFT_META[sh] || SHIFT_META["휴"];
-      return /*#__PURE__*/React.createElement("div", {
-        key: g.id,
-        className: "flex flex-col items-center"
-      }, sh === "휴" ? /*#__PURE__*/React.createElement("span", {
-        className: "text-xs font-bold text-rose-500"
-      }, "\uD734") : /*#__PURE__*/React.createElement("span", {
-        className: `w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold ${meta.badgeBg} ${meta.badgeText}`
-      }, sh), sub && /*#__PURE__*/React.createElement("span", {
-        className: "text-[8px] font-extrabold text-emerald-600"
-      }, sub));
-    }));
-  })))), activeTab === "equipment" && equipmentMenuOpen && /*#__PURE__*/React.createElement("div", {
+    return {
+      day: dt.getDate(),
+      dow: i,
+      dateKey,
+      isRedDate: i === 0 || !!(hol && hol.isRed),
+      inCurrentMonth: dt.getFullYear() === wy && dt.getMonth() === wm,
+      isToday: dateKey === todayK
+    };
+  });
+  const renderDateHead = cell => {
+    const colorCls = cell.isToday ? "rounded-full bg-indigo-600 text-white" : cell.isRedDate ? "text-rose-500" : cell.dow === 6 ? "text-blue-500" : "text-slate-700";
+    return React.createElement("button", {
+      key: cell.dateKey,
+      onClick: () => openDayDetail(cell.dateKey),
+      className: "flex items-center justify-center"
+    }, React.createElement("span", {
+      className: `flex items-center justify-center w-[20px] h-[20px] text-[13px] font-extrabold leading-none ${colorCls}${cell.inCurrentMonth ? "" : " opacity-35"}`
+    }, cell.day));
+  };
+  const renderCell = (g, cell) => {
+    const sh = getShiftForGroupDate(g.id, cell.dateKey);
+    const sub = getSubShiftForGroupDate(g.id, cell.dateKey);
+    const meta = SHIFT_META[sh] || SHIFT_META["\uD734"];
+    const badge = sh === "\uD734" ? React.createElement("span", {
+      className: "flex items-center justify-center w-7 h-7 text-xs font-extrabold text-rose-500"
+    }, "\uD734") : React.createElement("span", {
+      className: `w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-extrabold ${meta.badgeBg} ${meta.badgeText}`
+    }, sh);
+    const subBadge = sub ? React.createElement("span", {
+      className: "text-[8px] font-extrabold text-emerald-600 leading-none mt-0.5"
+    }, sub) : null;
+    return React.createElement("div", {
+      key: cell.dateKey,
+      className: `flex flex-col items-center${cell.inCurrentMonth ? "" : " opacity-35"}`
+    }, badge, subBadge);
+  };
+  const renderGroupRow = (g, week) => React.createElement("div", {
+    key: g.id,
+    className: `py-1 rounded-xl -mx-1${g.id === myGroupId ? " bg-indigo-50/85" : ""}`
+  }, React.createElement("div", {
+    className: "grid items-center px-1",
+    style: teamGridStyle
+  }, React.createElement("span", {
+    className: "text-[11px] font-extrabold",
+    style: {
+      color: g.color || "#475569"
+    }
+  }, g.name), week.map(cell => renderCell(g, cell))));
+  const renderWeekCard = week => React.createElement("div", {
+    key: week[0].dateKey,
+    className: "rounded-2xl bg-white border border-slate-100 shadow-xs px-2.5 py-3 mb-2.5",
+    style: {
+      boxShadow: "0 1px 3px rgba(15, 23, 42, 0.05)"
+    }
+  }, React.createElement("div", {
+    className: "grid px-1 pb-1.5",
+    style: teamGridStyle
+  }, React.createElement("span", {
+    key: "lead"
+  }), week.map(cell => renderDateHead(cell))), groups.map(g => renderGroupRow(g, week)));
+  const weeks = Array.from({
+    length: weekCount
+  }, (_, w) => buildWeek(w));
+  const headEl = React.createElement("div", {
+    className: "flex items-center justify-between mb-2 px-0.5"
+  }, React.createElement("h2", {
+    className: "text-[13px] font-extrabold text-slate-900"
+  }, "\uC804\uCCB4 \uC870 \uADFC\uBB34\uD45C"), React.createElement("button", {
+    onClick: () => setActiveTab("settings"),
+    className: "text-[11px] font-bold text-blue-600 bg-blue-50 px-2.5 py-1.5 rounded-xl"
+  }, "\uADFC\uBB34\uC790\u00B7\uC870 \uD3B8\uC9D1"));
+  const emptyEl = React.createElement("div", {
+    className: "py-12 text-center text-xs text-slate-500"
+  }, "\uB4F1\uB85D\uB41C \uC870\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4. \uADFC\uBB34\uC790\u00B7\uC870 \uD3B8\uC9D1\uC5D0\uC11C \uC870\uB97C \uCD94\uAC00\uD574 \uC8FC\uC138\uC694.");
+  const footEl = React.createElement("p", {
+    className: "text-[10px] text-slate-400 text-center pt-0.5"
+  }, "\uB0A0\uC9DC\uB97C \uB204\uB974\uBA74 \uADF8\uB0A0 \uADFC\uBB34\uB97C \uBC14\uAFC0 \uC218 \uC788\uC2B5\uB2C8\uB2E4.");
+  return React.createElement("div", {
+    className: "p-3 pt-2 bg-slate-100/70 min-h-full"
+  }, headEl, groups.length === 0 ? emptyEl : weeks.map(week => renderWeekCard(week)), groups.length > 0 ? footEl : null);
+})(), false && /*#__PURE__*/React.createElement("div", {
     className: "p-4"
   }, cloudCacheBadgeVisible ? /*#__PURE__*/React.createElement("div", {
     className: "mb-3 flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50/80 border border-amber-100 text-[12.5px] font-bold text-amber-700"
@@ -6366,7 +8342,7 @@ function App() {
         className: "text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg hover:bg-slate-200"
       }, "\uC6B8\uB9BC\xB7\uAC8C\uC784 \uD14C\uC2A4\uD2B8"))));
     })));
-  })(), activeTab === "board" && /*#__PURE__*/React.createElement("div", {
+  })(), BOARD_TAB_ENABLED && activeTab === "board" && /*#__PURE__*/React.createElement("div", {
     className: "p-4"
   }, cloudCacheBadgeVisible ? /*#__PURE__*/React.createElement("div", {
     className: "mb-3 flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50/80 border border-amber-100 text-[12.5px] font-bold text-amber-700"
@@ -6437,10 +8413,118 @@ function App() {
       alt: "",
       className: "w-12 h-12 rounded-lg object-cover shrink-0 border border-slate-200"
     })))));
-  }))), activeTab === "settings" && /*#__PURE__*/React.createElement("div", {
-    className: "p-4 space-y-5"
-  }, /*#__PURE__*/React.createElement("section", {
-    className: "p-4 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-700 text-white space-y-2.5"
+  }))), activeTab === "meal" && (() => {
+    const list = sortMealPosts(mealPosts);
+    const latest = list.find(p => p && p.image) || null;
+    const older = latest ? list.filter(p => p.id !== latest.id) : list;
+    return /*#__PURE__*/React.createElement("div", {
+      className: "p-4",
+      "data-testid": "meal-tab"
+    }, cloudCacheBadgeVisible ? /*#__PURE__*/React.createElement("div", {
+      className: "mb-3 flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50/80 border border-amber-100 text-[12.5px] font-bold text-amber-700"
+    }, /*#__PURE__*/React.createElement("span", null, "\uD83D\uDCE1"), /*#__PURE__*/React.createElement("span", null, "\uC624\uD504\uB77C\uC778 \u00B7 \uB9C8\uC9C0\uB9C9 \uC800\uC7A5\uB41C \uC0AC\uC9C4 \uD45C\uC2DC \uC911")) : null, /*#__PURE__*/React.createElement("div", {
+      className: "flex items-center justify-between gap-2 mb-3"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "min-w-0"
+    }, /*#__PURE__*/React.createElement("h2", {
+      className: "text-xl font-extrabold text-slate-900"
+    }, "\uD83C\uDF7D \uC2DD\uB2E8"), /*#__PURE__*/React.createElement("p", {
+      className: "text-[13px] text-slate-500 leading-snug"
+    }, "\uAC00\uC7A5 \uCD5C\uADFC\uC5D0 \uC62C\uB9B0 \uC2DD\uB2E8 \uC0AC\uC9C4\uC774 \uB9E8 \uC704\uC5D0 \uBC14\uB85C \uBCF4\uC785\uB2C8\uB2E4.")), /*#__PURE__*/React.createElement("button", {
+      onClick: openMealEditor,
+      "data-testid": "meal-upload-top",
+      className: "shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full bg-rose-500 text-white text-xs font-bold shadow-xs"
+    }, "\uD83D\uDCF8 \uC2DD\uB2E8 \uC62C\uB9AC\uAE30")), latest ? /*#__PURE__*/React.createElement("div", {
+      className: "rounded-2xl border border-slate-200 bg-white p-2 space-y-2 shadow-2xs",
+      "data-testid": "meal-latest"
+    }, /*#__PURE__*/React.createElement("img", {
+      src: latest.image,
+      alt: "\uC2DD\uB2E8 \uC0AC\uC9C4",
+      onClick: () => setPhotoLightbox({
+        src: latest.image,
+        title: latest.memo || "\uC2DD\uB2E8 \uC0AC\uC9C4",
+        zoom: 1
+      }),
+      "data-testid": "meal-latest-photo",
+      className: "w-full rounded-2xl object-contain bg-slate-50 border border-slate-200 max-h-[62vh] cursor-zoom-in"
+    }), /*#__PURE__*/React.createElement("div", {
+      className: "flex items-start justify-between gap-2 px-1 pb-0.5"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "min-w-0"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "inline-block px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[10.5px] font-extrabold"
+    }, "\uCD5C\uC2E0"), /*#__PURE__*/React.createElement("p", {
+      className: "text-[13px] font-bold text-slate-600 mt-1 truncate",
+      "data-testid": "meal-latest-meta"
+    }, latest.date, latest.author ? " \u00B7 " + latest.author : ""), latest.memo ? /*#__PURE__*/React.createElement("p", {
+      className: "text-[13.5px] text-slate-700 mt-0.5 leading-snug"
+    }, latest.memo) : null), canEditPost(latest) ? /*#__PURE__*/React.createElement("button", {
+      onClick: () => setMealDeleteTarget(latest),
+      "data-testid": "meal-latest-delete",
+      className: "shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 text-[12.5px] font-bold text-rose-600"
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "trash",
+      size: 12
+    }), " \uC0AD\uC81C") : null)) : /*#__PURE__*/React.createElement("div", {
+      className: "py-14 px-4 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200",
+      "data-testid": "meal-empty"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "text-4xl"
+    }, "\uD83C\uDF7D"), /*#__PURE__*/React.createElement("p", {
+      className: "mt-2 text-[14.5px] font-extrabold text-slate-700"
+    }, "\uC544\uC9C1 \uC62C\uB9B0 \uC2DD\uB2E8 \uC0AC\uC9C4\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."), /*#__PURE__*/React.createElement("p", {
+      className: "mt-1 text-[12.5px] text-slate-400 leading-relaxed"
+    }, "\uC624\uB298 \uBA39\uC740 \uC2DD\uB2E8 \uC0AC\uC9C4\uC744 \uC62C\uB824 \uC870\uC6D0\uB4E4\uACFC \uACF5\uC720\uD574 \uBCF4\uC138\uC694."), /*#__PURE__*/React.createElement("button", {
+      onClick: openMealEditor,
+      "data-testid": "meal-upload-empty",
+      className: "mt-4 inline-flex items-center gap-1 px-4 py-2.5 rounded-full bg-rose-500 text-white text-[13px] font-extrabold shadow-sm"
+    }, "\uD83D\uDCF8 \uC2DD\uB2E8 \uC62C\uB9AC\uAE30")), !latest && list.length ? /*#__PURE__*/React.createElement("p", {
+      className: "mt-3 px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-100 text-[11.5px] font-bold text-amber-700"
+    }, "\uC0AC\uC9C4\uC740 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC9C0\uB9CC \uC2DD\uB2E8 \uAE30\uB85D\uC740 \uB0A8\uC544 \uC788\uC2B5\uB2C8\uB2E4. \uC0C8 \uC0AC\uC9C4\uC744 \uC62C\uB9AC\uBA74 \uB2E4\uC2DC \uD45C\uC2DC\uB429\uB2C8\uB2E4.") : null, older.length ? /*#__PURE__*/React.createElement("div", {
+      className: "mt-5"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex items-center justify-between mb-2"
+    }, /*#__PURE__*/React.createElement("h3", {
+      className: "text-[15px] font-extrabold text-slate-900"
+    }, "\uC774\uC804 \uC2DD\uB2E8 \uAE30\uB85D"), /*#__PURE__*/React.createElement("span", {
+      className: "text-xs font-bold text-slate-400"
+    }, older.length, "\uAC74")), /*#__PURE__*/React.createElement("div", {
+      className: "divide-y divide-slate-100 border-t border-b border-slate-100",
+      "data-testid": "meal-history"
+    }, older.map(post => /*#__PURE__*/React.createElement("div", {
+      key: post.id,
+      onClick: () => post.image && setPhotoLightbox({
+        src: post.image,
+        title: (post.date || "") + (post.author ? " \u00B7 " + post.author : ""),
+        zoom: 1
+      }),
+      className: "py-3 flex items-center gap-3 px-1 " + (post.image ? "cursor-zoom-in hover:bg-slate-50" : "")
+    }, post.image ? /*#__PURE__*/React.createElement("img", {
+      src: post.image,
+      alt: "",
+      className: "w-12 h-12 rounded-lg object-cover shrink-0 border border-slate-200 bg-slate-50"
+    }) : /*#__PURE__*/React.createElement("div", {
+      className: "w-12 h-12 rounded-lg shrink-0 border border-slate-200 bg-slate-50 flex items-center justify-center text-slate-300"
+    }, "\uD83C\uDF7D"), /*#__PURE__*/React.createElement("div", {
+      className: "min-w-0 flex-1"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "text-[13.5px] font-bold text-slate-800 truncate"
+    }, post.memo || "\uC2DD\uB2E8 \uC0AC\uC9C4"), /*#__PURE__*/React.createElement("p", {
+      className: "text-[12px] text-slate-400 mt-0.5 truncate"
+    }, post.date, post.author ? " \u00B7 " + post.author : "")), canEditPost(post) ? /*#__PURE__*/React.createElement("button", {
+      onClick: e => {
+        e.stopPropagation();
+        setMealDeleteTarget(post);
+      },
+      "aria-label": "\uC2DD\uB2E8 \uC0AD\uC81C",
+      className: "shrink-0 p-2 rounded-lg bg-rose-50 text-rose-600"
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "trash",
+      size: 13
+    })) : null)))) : null);
+  })(), activeTab === "settings" && React.createElement("div",{className:"p-4 space-y-3 tsv-review-settings v28-settings"},React.createElement("div",{className:"review-heading"},React.createElement("h2",null,"설정"),React.createElement("p",null,"TSV 교대달력")),/*#__PURE__*/React.createElement("section", {
+    className: "p-4 rounded-2xl text-white space-y-2.5",
+    "data-testid": "settings-update-card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center justify-between gap-2"
   }, /*#__PURE__*/React.createElement("div", {
@@ -6465,13 +8549,12 @@ function App() {
   })), /*#__PURE__*/React.createElement("p", {
     className: "text-[10px] text-slate-300 mt-1"
   }, updateState.pct, "% \xB7 ", updateState.msg || "다운로드 중...")), updateState.latest && updateState.latest.isNewer && !updateState.downloading && /*#__PURE__*/React.createElement("button", {
-    onClick: startAppUpdate,
+    onClick: handleAppUpdate,
     className: "w-full py-2.5 rounded-xl bg-blue-500 text-white text-xs font-extrabold"
-  }, "\uC9C0\uAE08 \uC5C5\uB370\uC774\uD2B8 (v", updateState.latest.version, ")")),
-  /*#__PURE__*/React.createElement(SettingsAccordion, {
+  }, "\uC9C0\uAE08 \uC5C5\uB370\uC774\uD2B8 (v", updateState.latest.version, ")")),React.createElement("h3",{className:"v28-label"},'근무 및 급여'),/*#__PURE__*/React.createElement(SettingsAccordion, {
     id: "info-input",
     icon: "📝",
-    title: "정보입력",
+    title: "근무 및 개인 정보",
     summary: infoInputSummary,
     open: infoInputOpen,
     onToggle: () => setInfoInputOpen(v => !v)
@@ -6651,8 +8734,16 @@ function App() {
     onClick: () => setPattern(prev => prev.slice(0, -1)),
     className: "w-8 h-8 rounded-full border border-slate-200 text-slate-400 text-xs font-bold"
   }, "-"))),
-  annualLeaveEl)),
-  /*#__PURE__*/React.createElement("section", {
+  annualLeaveEl)),/*#__PURE__*/React.createElement(SettingsAccordion, {
+    id: "salary-calc",
+    icon: "💰",
+    title: "급여 계산기",
+    summary: paySummary,
+    open: salarySectionOpen,
+    onToggle: () => setSalarySectionOpen(v => !v)
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "space-y-2.5"
+  }, salarySettingsEl, attendanceCompareEl)),React.createElement("h3",{className:"v28-label"},'개인화'),/*#__PURE__*/React.createElement("section", {
     className: "p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5"
   }, /*#__PURE__*/React.createElement("label", {
     className: "flex items-center justify-between gap-3 cursor-pointer"
@@ -6670,8 +8761,7 @@ function App() {
     },
     "data-sfx": "none",
     className: "accent-blue-600 w-5 h-5 shrink-0"
-  }))),
-  /*#__PURE__*/React.createElement("section", {
+  }))),/*#__PURE__*/React.createElement("section", {
     className: "p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-extrabold text-slate-800"
@@ -6697,18 +8787,7 @@ function App() {
     className: "text-[10px] text-slate-400 leading-relaxed"
   }, "홈 화면 반영까지 1~2초 걸릴 수 있고, 기기에 따라 앱이 잠깐 닫힐 수 있습니다.") : /*#__PURE__*/React.createElement("p", {
     className: "text-[10px] text-amber-600 leading-relaxed"
-  }, "웹 미리보기에서는 아이콘을 바꿀 수 없습니다.")),
-  /*#__PURE__*/React.createElement("section", {
-    className: "p-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
-    className: "text-sm font-extrabold"
-  }, "\uD648 \uD654\uBA74 \uC704\uC82F \uBBF8\uB9AC\uBCF4\uAE30 \xB7 \uC124\uCE58"), /*#__PURE__*/React.createElement("p", {
-    className: "text-[11px] text-blue-100 mt-0.5"
-  }, "\uD558\uB8E8\xB72\uC77C\xB74\uC77C\xB7\uB3D9\uB8CC4\uC77C\xB7\uD55C\uB2EC\xB7\uC804\uCCB4\uC870 \uC704\uC82F \uC9C0\uC6D0")), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setWidgetHubOpen(true),
-    className: "px-3.5 py-2 rounded-xl bg-white text-blue-700 text-xs font-extrabold shrink-0"
-  }, "\uC704\uC82F \uC5F4\uAE30")),
-  /*#__PURE__*/React.createElement("section", {
+  }, "웹 미리보기에서는 아이콘을 바꿀 수 없습니다.")),/*#__PURE__*/React.createElement("section", {
     className: "p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-extrabold text-slate-800"
@@ -6717,76 +8796,16 @@ function App() {
   }, "\uD558\uB2E8 \uBA54\uB274\uB97C \uAE38\uAC8C \uB204\uB974\uAC70\uB098 \uC5EC\uAE30\uC11C \uC21C\uC11C\uB97C \uBC14\uAFC0 \uC218 \uC788\uC2B5\uB2C8\uB2E4.")), /*#__PURE__*/React.createElement("button", {
     onClick: () => setIsReorderingNav(v => !v),
     className: "px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0"
-  }, isReorderingNav ? "편집 완료" : "순서 이동")),
-  /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    onClick: () => setTutorialOpen(true),
-    "data-testid": "settings-tutorial",
-    className: "w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-white border border-slate-200/80 text-left shadow-2xs active:bg-slate-50 transition"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "min-w-0"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "flex items-center gap-1.5"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "text-sm leading-none"
-  }, "\uD83D\uDCD6"), /*#__PURE__*/React.createElement("span", {
-    className: "text-sm font-extrabold text-slate-900"
-  }, "\uC571 \uC0AC\uC6A9 \uAC00\uC774\uB4DC")), /*#__PURE__*/React.createElement("span", {
-    className: "mt-1 block text-[11px] font-bold text-slate-500"
-  }, "\uD29C\uD1A0\uB9AC\uC5BC \uB2E4\uC2DC \uBCF4\uAE30")), /*#__PURE__*/React.createElement("span", {
-    className: "shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-100 text-[10.5px] font-extrabold text-slate-600"
-  }, "\uB2E4\uC2DC \uBCF4\uAE30 \u203A")),
-  /*#__PURE__*/React.createElement("section", {
-    className: "p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center justify-between"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "min-w-0"
-  }, /*#__PURE__*/React.createElement("h3", {
-    className: "text-xs font-extrabold text-amber-900"
-  }, "\uD83D\uDC51 \uB9C8\uC2A4\uD130 \uAD00\uB9AC\uC790 \uAD8C\uD55C"), /*#__PURE__*/React.createElement("p", {
-    className: "text-[11px] text-amber-700/80 mt-0.5"
-  }, isMaster ? "모든 게시글·설비 기록을 수정·삭제할 수 있습니다." : "일반 사용자는 본인이 쓴 글만 수정·삭제할 수 있습니다.")), /*#__PURE__*/React.createElement("span", {
-    className: `ml-2 shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isMaster ? "bg-amber-500 text-white" : "bg-white text-amber-700 border border-amber-300"}`
-  }, isMaster ? "마스터" : "일반")), isMaster ? /*#__PURE__*/React.createElement("button", {
-    onClick: disableMasterMode,
-    className: "w-full py-2.5 rounded-xl bg-white border border-amber-300 text-amber-800 text-xs font-extrabold"
-  }, "\uC77C\uBC18 \uBAA8\uB4DC\uB85C \uC804\uD658") : /*#__PURE__*/React.createElement("div", {
-    className: "flex gap-2"
-  }, /*#__PURE__*/React.createElement("input", {
-    type: "password",
-    value: masterCodeInput,
-    onChange: e => setMasterCodeInput(e.target.value),
-    onKeyDown: e => {
-      if (e.key === "Enter") verifyMasterCode();
-    },
-    placeholder: "\uAD00\uB9AC\uC790 \uCF54\uB4DC",
-    autoComplete: "off",
-    className: "flex-1 px-3 py-2.5 rounded-xl border border-amber-200 bg-white text-xs font-bold"
-  }), /*#__PURE__*/React.createElement("button", {
-    onClick: verifyMasterCode,
-    className: "px-4 py-2.5 rounded-xl bg-amber-500 text-white text-xs font-extrabold"
-  }, "\uC778\uC99D")), isMaster && /*#__PURE__*/React.createElement("div", {
-    className: "pt-2.5 border-t border-amber-200/70 space-y-1.5"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center justify-between gap-2"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "min-w-0"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "text-xs font-extrabold text-amber-900"
-  }, "🔧 설비공유 메뉴 공개 (전체 사용자)"), /*#__PURE__*/React.createElement("p", {
-    className: "text-[10px] text-amber-700/80 mt-0.5"
-  }, equipmentMenuOpen ? "지금 모든 사용자의 하단 메뉴에 설비공유가 보입니다." : "지금 모든 사용자의 하단 메뉴에서 설비공유가 숨겨져 있습니다.")), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setEquipmentMenuPublic(!equipmentMenuOpen),
-    className: `w-11 h-6 rounded-full p-0.5 shrink-0 transition ${equipmentMenuOpen ? "bg-emerald-500" : "bg-slate-300"}`
-  }, /*#__PURE__*/React.createElement("div", {
-    className: `w-5 h-5 rounded-full bg-white transition-transform ${equipmentMenuOpen ? "translate-x-5" : "translate-x-0"}`
-  }))), /*#__PURE__*/React.createElement("p", {
-    className: "text-[10px] text-amber-700/70"
-  }, "끄면 모든 폰에서 즉시 사라지고, 다시 켜면 즉시 나타납니다. (기본: 공개)")), /*#__PURE__*/React.createElement("p", {
-    className: "text-[10px] text-amber-700/70"
-  }, "\uC778\uC99D \uC0C1\uD0DC\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB429\uB2C8\uB2E4.")),
-  /*#__PURE__*/React.createElement("section", {
+  }, isReorderingNav ? "편집 완료" : "순서 이동")),/*#__PURE__*/React.createElement("section", {
+    className: "p-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
+    className: "text-sm font-extrabold"
+  }, "\uD648 \uD654\uBA74 \uC704\uC82F \uBBF8\uB9AC\uBCF4\uAE30 \xB7 \uC124\uCE58"), /*#__PURE__*/React.createElement("p", {
+    className: "text-[11px] text-blue-100 mt-0.5"
+  }, "\uD558\uB8E8\xB72\uC77C\xB74\uC77C\xB7\uB3D9\uB8CC4\uC77C\xB7\uD55C\uB2EC\xB7\uC804\uCCB4\uC870 \uC704\uC82F \uC9C0\uC6D0")), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setWidgetHubOpen(true),
+    className: "px-3.5 py-2 rounded-xl bg-white text-blue-700 text-xs font-extrabold shrink-0"
+  }, "\uC704\uC82F \uC5F4\uAE30")),React.createElement("h3",{className:"v28-label"},'데이터 및 지원'),React.createElement("details",{className:"v28-detail"},React.createElement("summary",null,React.createElement("span",null,React.createElement("strong",null,'캘린더 연동 및 공유'),React.createElement("small",null,'일정 가져오기 · 내보내기 · 근무표 이미지'))),React.createElement("div",{className:"v28-body"},/*#__PURE__*/React.createElement("section", {
     className: "p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5"
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-extrabold text-slate-800"
@@ -6814,7 +8833,24 @@ function App() {
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "image",
     size: 16
-  }), " \uADFC\uBB34\uD45C \uC774\uBBF8\uC9C0 \uC800\uC7A5 \xB7 \uCE74\uCE74\uC624\uD1A1 \uACF5\uC720")))), /*#__PURE__*/React.createElement("nav", {
+  }), " \uADFC\uBB34\uD45C \uC774\uBBF8\uC9C0 \uC800\uC7A5 \xB7 \uCE74\uCE74\uC624\uD1A1 \uACF5\uC720")))),/*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: () => setTutorialOpen(true),
+    "data-testid": "settings-tutorial",
+    className: "w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-white border border-slate-200/80 text-left shadow-2xs active:bg-slate-50 transition"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "min-w-0"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "flex items-center gap-1.5"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-sm leading-none"
+  }, "\uD83D\uDCD6"), /*#__PURE__*/React.createElement("span", {
+    className: "text-sm font-extrabold text-slate-900"
+  }, "\uC571 \uC0AC\uC6A9 \uAC00\uC774\uB4DC")), /*#__PURE__*/React.createElement("span", {
+    className: "mt-1 block text-[11px] font-bold text-slate-500"
+  }, "\uD29C\uD1A0\uB9AC\uC5BC \uB2E4\uC2DC \uBCF4\uAE30")), /*#__PURE__*/React.createElement("span", {
+    className: "shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-100 text-[10.5px] font-extrabold text-slate-600"
+  }, "\uB2E4\uC2DC \uBCF4\uAE30 \u203A")))), /*#__PURE__*/React.createElement("nav", {
     onTouchMove: handleNavPointerMove,
     onTouchEnd: handleNavPointerUp,
     onMouseMove: handleNavPointerMove,
@@ -6865,7 +8901,7 @@ function App() {
         }
       },
       "data-sfx": "tap",
-      className: `min-w-[22%] snap-start flex flex-col items-center justify-center py-1.5 px-1.5 rounded-xl transition cursor-pointer relative ${isDragging ? "scale-110 bg-white text-blue-600 shadow-md ring-2 ring-blue-500 z-10" : isReorderingNav ? "animate-nav-wiggle bg-white/80 text-slate-700 border border-blue-200 mx-0.5" : active ? "text-blue-600" : "text-slate-500 hover:text-slate-800"}`
+      className: `min-w-[20%] snap-start flex flex-col items-center justify-center py-1.5 px-1.5 rounded-xl transition cursor-pointer relative ${isDragging ? "scale-110 bg-white text-blue-600 shadow-md ring-2 ring-blue-500 z-10" : isReorderingNav ? "animate-nav-wiggle bg-white/80 text-slate-700 border border-blue-200 mx-0.5" : active ? "text-blue-600" : "text-slate-500 hover:text-slate-800"}`
     }, isReorderingNav && /*#__PURE__*/React.createElement("div", {
       className: "flex items-center justify-between w-full px-0.5 mb-0.5",
       onClick: e => e.stopPropagation()
@@ -7003,17 +9039,7 @@ function App() {
   }, /*#__PURE__*/React.createElement(Icon, {
     name: item.icon,
     size: 18
-  }), /*#__PURE__*/React.createElement("span", null, item.label))))), /*#__PURE__*/React.createElement("div", {
-    className: "pt-3 border-t border-slate-100 flex items-center justify-between"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "text-[11px] font-semibold text-slate-400"
-  }, "TSV \uAD50\uB300\uB2EC\uB825 v", APP_VERSION), /*#__PURE__*/React.createElement("button", {
-    onClick: () => {
-      setDrawerOpen(false);
-      setUpdateModalOpen(true);
-    },
-    className: "px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold"
-  }, "\uC5C5\uB370\uC774\uD2B8 \uD655\uC778")))), widgetHubOpen && /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("span", null, item.label))))))), widgetHubOpen && /*#__PURE__*/React.createElement("div", {
     className: "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50"
   }, /*#__PURE__*/React.createElement("div", {
     className: "w-full max-w-md bg-slate-50 rounded-t-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl space-y-4"
@@ -7257,7 +9283,7 @@ function App() {
   }, "\uADFC\uD0DC \uCD94\uAC00 \uD45C\uC2DC (\uC8FC\xB7\uC57C \uC720\uC9C0\uD558\uACE0 \uC544\uB798\uC5D0 \uD568\uAED8 \uD45C\uAE30 \xB7 \uB2E4\uC2DC \uB204\uB974\uBA74 \uD574\uC81C)", /*#__PURE__*/React.createElement("span", {
     className: "block mt-0.5 text-[9.5px] font-bold text-slate-400",
     "data-testid": "sub-shift-hint"
-  }, "\uD734\uAC00\u00B7\uACF5\uAC00\u00B7\uBB34\uAE09\uD734\uAC00\uB3C4 \uADFC\uD0DC \uC694\uC57D\uC5D0 \uD568\uAED8 \uC9D1\uACC4\uB429\uB2C8\uB2E4")), /*#__PURE__*/React.createElement("div", {
+  }, "\uD734\uAC00\xB7\uACF5\uAC00 \uC720\uAE09(\uAE30\uBCF8\uAE09 \uC720\uC9C0) \xB7 \uBB34\uAE09\uD734\uAC00 \uAE30\uBCF8\uAE09 1\uC77C\uCC28\uAC10")), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-4 gap-1.5"
   }, ["연차", "반차", "교육", "특근", "휴가", "공가", "무급휴가"].map(sub => {
     const active = draftSubShift === sub;
@@ -7266,7 +9292,7 @@ function App() {
       onClick: () => setDraftSubShift(prev => prev === sub ? "" : sub),
       className: `py-2 rounded-xl text-xs font-extrabold border transition ${active ? `${SUB_SHIFT_META[sub].bg} ${SUB_SHIFT_META[sub].border} shadow-xs` : "border-slate-200 bg-white text-slate-700"}`
     }, active ? `✓ ${sub}` : sub);
-  })))), (deviceEvents[selectedDateKey] || []).length > 0 && /*#__PURE__*/React.createElement("div", {
+  })))), salaryEarlyLeaveEl, (deviceEvents[selectedDateKey] || []).length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "py-3 border-b border-slate-100 space-y-1.5"
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-bold text-slate-500 block"
@@ -7386,7 +9412,97 @@ function App() {
   }, "\uC0BC\uC131 \uCE98\uB9B0\uB354 \xB7 \uAD6C\uAE00 \uCE98\uB9B0\uB354 \xB7 \uC544\uC774\uD3F0 \uCE98\uB9B0\uB354\uC5D0 \uC77C\uAD04 \uB4F1\uB85D")), /*#__PURE__*/React.createElement(Icon, {
     name: "download",
     size: 22
-  })))), postEditorOpen && /*#__PURE__*/React.createElement("div", {
+  })))), mealEditorOpen && /*#__PURE__*/React.createElement("div", {
+    className: "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/45"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "w-full max-w-md bg-white rounded-t-3xl p-5 space-y-3"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center justify-between pb-2 border-b border-slate-100"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "text-lg font-extrabold text-slate-900"
+  }, "\uD83D\uDCF8 \uC2DD\uB2E8 \uC0AC\uC9C4 \uC62C\uB9AC\uAE30"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setMealEditorOpen(false),
+    className: "p-1 text-slate-500"
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "close",
+    size: 18
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-2"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 text-[13px] font-bold text-slate-700 cursor-pointer"
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "image",
+    size: 16
+  }), mealForm.image ? " \uC0AC\uC9C4 \uBC14\uAFC0\uAE30" : " \uC0AC\uC9C4 \uC120\uD0DD", /*#__PURE__*/React.createElement("input", {
+    type: "file",
+    accept: "image/*",
+    "data-testid": "meal-file",
+    onChange: e => {
+      const file = e.target.files && e.target.files[0];
+      // 식단 사진은 오프라인 캐시에도 담기도록 조금 더 작게(약 300KB) 압축한다
+      if (file) compressImageFile(file, {
+        count: 1,
+        budget: 300 * 1024,
+        maxDim: 1440
+      }, url => {
+        if (url) setMealForm(prev => Object.assign({}, prev, {
+          image: url
+        }));
+      });
+      e.target.value = "";
+    },
+    className: "hidden"
+  })), mealForm.image ? /*#__PURE__*/React.createElement("button", {
+    onClick: () => setMealForm(prev => Object.assign({}, prev, {
+      image: null
+    })),
+    className: "text-[13px] text-rose-500 font-bold"
+  }, "\uC0AC\uC9C4 \uC9C0\uC6B0\uAE30") : null), /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    value: mealForm.memo,
+    maxLength: 80,
+    onChange: e => setMealForm(prev => Object.assign({}, prev, {
+      memo: e.target.value
+    })),
+    placeholder: "\uD55C \uC904 \uBA54\uBAA8 (\uC120\uD0DD) \uC608: \uC624\uB298 \uC810\uC2EC \uAE40\uCE58\uCC0C\uAC1C",
+    "data-testid": "meal-memo",
+    className: "w-full px-3 py-3 rounded-xl border border-slate-200 text-[15px]"
+  }), mealForm.image ? /*#__PURE__*/React.createElement("img", {
+    src: mealForm.image,
+    alt: "",
+    "data-testid": "meal-preview",
+    className: "w-full max-h-52 object-contain bg-slate-50 rounded-xl border border-slate-200"
+  }) : null, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-2"
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => setMealEditorOpen(false),
+    className: "px-4 py-3 rounded-xl bg-slate-100 text-[13.5px] font-bold text-slate-600"
+  }, "\uCDE8\uC18C"), /*#__PURE__*/React.createElement("button", {
+    onClick: submitMealPost,
+    disabled: !mealForm.image,
+    "data-testid": "meal-submit",
+    className: `flex-1 px-4 py-3 rounded-xl text-[14px] font-extrabold text-white ${mealForm.image ? "bg-rose-500" : "bg-rose-300"}`
+  }, "\uC62C\uB9AC\uAE30")))), mealDeleteTarget && /*#__PURE__*/React.createElement("div", {
+    className: "fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 px-6"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "w-full max-w-xs bg-white rounded-2xl p-5 space-y-3 text-center"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-3xl"
+  }, "\uD83D\uDDD1"), /*#__PURE__*/React.createElement("h3", {
+    className: "text-[16px] font-extrabold text-slate-900"
+  }, "\uC2DD\uB2E8 \uC0AC\uC9C4\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694?"), /*#__PURE__*/React.createElement("p", {
+    className: "text-[12.5px] text-slate-500 leading-relaxed"
+  }, mealDeleteTarget.date || "", mealDeleteTarget.memo ? " \u00B7 " + mealDeleteTarget.memo : ""), /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-2 pt-1"
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => setMealDeleteTarget(null),
+    "data-testid": "meal-delete-cancel",
+    className: "flex-1 py-2.5 rounded-xl bg-slate-100 text-[13.5px] font-bold text-slate-600"
+  }, "\uCDE8\uC18C"), /*#__PURE__*/React.createElement("button", {
+    onClick: confirmMealDelete,
+    "data-testid": "meal-delete-confirm",
+    className: "flex-1 py-2.5 rounded-xl bg-rose-500 text-[13.5px] font-extrabold text-white"
+  }, "\uC0AD\uC81C")))), postEditorOpen && /*#__PURE__*/React.createElement("div", {
     className: "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/45"
   }, /*#__PURE__*/React.createElement("div", {
     className: "w-full max-w-md bg-white rounded-t-3xl p-5 space-y-3"
@@ -8330,7 +10446,7 @@ function App() {
       onClick: () => setRingingAlarm(null),
       className: "mt-8 px-10 py-4 rounded-full bg-rose-600 text-white text-base font-extrabold"
     }, "\uC54C\uB78C \uB044\uAE30") : null));
-  })(), photoLightbox && /*#__PURE__*/React.createElement(PhotoZoomLightbox, {
+  })(), salaryModalEl, photoLightbox && /*#__PURE__*/React.createElement(PhotoZoomLightbox, {
     src: photoLightbox.src,
     title: photoLightbox.title,
     onClose: () => setPhotoLightbox(null)
@@ -8338,6 +10454,14 @@ function App() {
 }
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(/*#__PURE__*/React.createElement(App, null));
+  </script>
+  <script>
+    /* 프리뷰 전용 Service Worker — scope 를 ./ (= /preview/) 로 제한해 루트 앱과 섞이지 않게 한다 */
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+      });
+    }
   </script>
 </body>
 </html>
