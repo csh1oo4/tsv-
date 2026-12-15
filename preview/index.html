@@ -539,7 +539,7 @@ const {
   useRef,
   useMemo
 } = React;
-const APP_VERSION = "2.5.4";
+const APP_VERSION = "2.7-review";
 
 // 🔊 앱 효과음 — 외부 오디오 파일 없이 Web Audio API로 만드는 짧은 소리
 const reviewStorage = { getItem(k){return localStorage.getItem("tsv_review27:"+k)}, setItem(k,v){try{localStorage.setItem("tsv_review27:"+k,v)}catch(e){window.dispatchEvent(new Event("tsv-review-storage-error"));throw e}}, removeItem(k){localStorage.removeItem("tsv_review27:"+k)} };
@@ -4623,7 +4623,7 @@ const SV_TUTORIAL_PAGES = [{
     text: "근무조 설정만으로 자동 알람 — 주간/야간 자동 구분, 휴무일엔 자동 OFF"
   }, {
     icon: "⚙",
-    text: "설정에서 언제든 이 가이드를 다시 볼 수 있어요 (마스터 관리자 권한 바로 위)"
+    text: "설정에서 언제든 이 가이드를 다시 볼 수 있어요"
   }]
 }];
 
