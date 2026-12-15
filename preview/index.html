@@ -3554,6 +3554,7 @@ const SalarySettingsPanel = p => {
   }, `기본 ${salaryWon(entry.baseHourly)}원 · 통상 ${salaryWon(entry.normalHourly)}원 · ${salaryModeLabel(entry.deductionMode, entry.simpleRate)}`)), svEl("button", {
     onClick: () => {
       p.onChange(salaryDeleteHistory(settings, entry.effectiveMonth));
+      if (savedMonth === entry.effectiveMonth) setSavedMonth("");
       notify(`${entry.effectiveMonth} 이력을 삭제했습니다.`);
     },
     "data-testid": "salary-history-delete-" + entry.effectiveMonth,
