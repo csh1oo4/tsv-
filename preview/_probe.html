@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8" /><title>storage probe (임시 확인용)</title><meta name="robots" content="noindex,nofollow" /></head>
+<body style="font:12px/1.5 monospace; white-space:pre-wrap; padding:12px">
+<div id="out">…</div>
+<script>
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get("set")) localStorage.setItem(q.get("set"), q.get("val"));
+    if (q.get("del")) q.get("del").split(",").forEach(function (k) { localStorage.removeItem(k); });
+  } catch (e) {}
+  var lines = [];
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i), v = localStorage.getItem(k) || "";
+      lines.push(k + " = " + (v.length > 100 ? v.slice(0, 100) + "…(" + v.length + "자)" : v));
+    }
+  } catch (e) { lines.push("ERR " + e); }
+  document.getElementById("out").textContent = lines.sort().join("\n") || "(empty)";
+</script>
+</body>
+</html>
