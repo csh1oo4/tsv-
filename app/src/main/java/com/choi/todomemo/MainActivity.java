@@ -1,6 +1,7 @@
 package com.choi.todomemo;
 
 import android.annotation.SuppressLint;
+import android.annotation.TargetApi;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -21,6 +22,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.speech.RecognitionListener;
@@ -31,6 +33,7 @@ import android.view.ViewGroup;
 import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -107,9 +110,22 @@ public class MainActivity extends Activity {
                     + "if(typeof V!=='undefined'&&V.id){V.id=null;sh();return '1';}"
                     + "return '0';}catch(e){return '0';}})()";
 
+    private FrameLayout rootView;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingOpenId;
+
+    /**
+     * WebView 렌더러 프로세스가 백그라운드에서 시스템에 의해 종료됐을 때 새 WebView로
+     * 다시 만들어 흰 화면을 막는다. 짧은 시간 안에 반복 종료되면 바로바로 재생성하지 않고
+     * 잠시 쉬었다 만들도록 횟수를 센다(무한 재생성 방지).
+     */
+    private static final long RENDERER_RECREATE_WINDOW_MS = 30_000L;
+    private static final int RENDERER_RECREATE_MAX = 3;
+    private static final long RENDERER_RECREATE_BACKOFF_MS = 1_500L;
+    private long rendererRecreateWindowStart;
+    private int rendererRecreateCount;
+    private boolean rendererRecreatePosted;
 
     /** 위젯에서 누른 완료 체크를 앱이 떠 있을 때 바로 반영하기 위한 수신기 */
     private BroadcastReceiver widgetReceiver;
@@ -125,24 +141,124 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(getColor(R.color.app_background));
-        webView = new WebView(this);
-        webView.setBackgroundColor(getColor(R.color.app_background));
-        root.addView(webView, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        setContentView(root);
+        rootView = new FrameLayout(this);
+        rootView.setBackgroundColor(getColor(R.color.app_background));
+        setContentView(rootView);
 
-        configureWebView();
+        // Always load the local page fresh. Restoring a saved WebView state after the
+        // process was killed in the background left a blank (white) WebView on resume.
+        createWebViewAndLoad();
 
         TodoAlarmReceiver.ensureChannel(this);
         TodoAlarmReceiver.rescheduleAll(this);
         requestNotificationPermission();
+    }
 
-        if (savedInstanceState != null) {
-            webView.restoreState(savedInstanceState);
-        } else {
-            webView.loadUrl(START_URL);
+    /** 새 WebView를 만들어 루트에 붙이고, 브리지·클라이언트를 설정한 뒤 앱 페이지를 연다. */
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    private void createWebViewAndLoad() {
+        pageReady = false;
+        WebView fresh = new WebView(this);
+        fresh.setBackgroundColor(getColor(R.color.app_background));
+        rootView.addView(fresh, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        webView = fresh;
+        configureWebView();
+        fresh.loadUrl(START_URL);
+    }
+
+    private void removeAndDestroy(WebView view) {
+        if (view == null) {
+            return;
+        }
+        try {
+            ViewGroup parent = view.getParent() instanceof ViewGroup
+                    ? (ViewGroup) view.getParent() : null;
+            if (parent != null) {
+                parent.removeView(view);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "WebView detach failed", e);
+        }
+        try {
+            view.destroy();
+        } catch (Exception e) {
+            Log.w(TAG, "WebView destroy failed", e);
+        }
+    }
+
+    /**
+     * 시스템이 WebView 렌더러 프로세스를 죽인 뒤(백그라운드 장시간 방치 등) 불린다.
+     * 죽은 WebView는 부모에서 떼어 내고 destroy() 한 다음, 새 WebView로 앱 페이지를
+     * 다시 연다. 이렇게 해야 흰 화면 대신 내용이 바로 돌아온다.
+     */
+    private void recoverFromRendererLoss(WebView dead) {
+        if (dead == null) {
+            return;
+        }
+        if (dead != webView) {
+            // 이미 새 WebView로 바꾼 뒤 늦게 온 콜백 — 남은 것만 정리한다.
+            removeAndDestroy(dead);
+            return;
+        }
+        Log.w(TAG, "WebView renderer gone; rebuilding the view");
+        pageReady = false;
+        webView = null;
+        removeAndDestroy(dead);
+
+        if (rootView == null || isFinishing() || isDestroyed()) {
+            return;
+        }
+
+        long now = SystemClock.uptimeMillis();
+        if (rendererRecreateWindowStart == 0
+                || now - rendererRecreateWindowStart > RENDERER_RECREATE_WINDOW_MS) {
+            rendererRecreateWindowStart = now;
+            rendererRecreateCount = 0;
+        }
+        rendererRecreateCount++;
+        // 짧은 시간에 몇 번 넘게 죽으면 잠깐 기다렸다 다시 만든다(재생성 폭주 방지).
+        long delay = rendererRecreateCount > RENDERER_RECREATE_MAX
+                ? RENDERER_RECREATE_BACKOFF_MS : 0L;
+        if (rendererRecreatePosted) {
+            return;
+        }
+        rendererRecreatePosted = true;
+        rootView.postDelayed(() -> {
+            rendererRecreatePosted = false;
+            if (isFinishing() || isDestroyed() || rootView == null || webView != null) {
+                return;
+            }
+            createWebViewAndLoad();
+        }, delay);
+    }
+
+    /**
+     * onResume 안전장치: 백그라운드에 오래 있다 돌아왔을 때 WebView가 빈 상태
+     * (getUrl() == null / about:blank / 오류 페이지)면 앱 페이지를 다시 연다.
+     */
+    private void resumeWebView() {
+        WebView view = webView;
+        if (view == null) {
+            if (!rendererRecreatePosted && rootView != null
+                    && !isFinishing() && !isDestroyed()) {
+                createWebViewAndLoad();
+            }
+            return;
+        }
+        try {
+            view.onResume();
+            String url = view.getUrl();
+            boolean empty = url == null || url.trim().isEmpty()
+                    || url.startsWith("about:") || url.startsWith("chrome-error:");
+            if (empty) {
+                Log.w(TAG, "WebView came back empty (" + url + "); reloading");
+                pageReady = false;
+                view.loadUrl(START_URL);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "WebView resume failed; rebuilding", e);
+            recoverFromRendererLoss(view);
         }
     }
 
@@ -185,8 +301,21 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            @TargetApi(Build.VERSION_CODES.O)
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                Log.w(TAG, "WebView render process gone (crashed="
+                        + (detail != null && detail.didCrash()) + ")");
+                // true = 이 액티비티가 직접 처리했다(새 WebView로 복구). false면 앱이 종료된다.
+                recoverFromRendererLoss(view);
+                return true;
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                if (view != webView) {
+                    return;
+                }
                 if (pendingOpenId != null) {
                     String id = pendingOpenId.replace("'", "");
                     pendingOpenId = null;
@@ -362,7 +491,7 @@ public class MainActivity extends Activity {
             String id = intent.getStringExtra("todo_id");
             if (id != null && !id.isEmpty()) {
                 pendingOpenId = id;
-                webView.evaluateJavascript("try{op('" + id.replace("'", "") + "')}catch(e4){}", null);
+                evaluate("try{op('" + id.replace("'", "") + "')}catch(e4){}");
             }
         }
     }
@@ -373,6 +502,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         registerWidgetReceiver();
+        resumeWebView();
         if (pageReady) {
             drainWidgetToggles();
             drainWidgetAdds();
@@ -382,6 +512,13 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         unregisterWidgetReceiver();
+        if (webView != null) {
+            try {
+                webView.onPause();
+            } catch (Exception e) {
+                Log.w(TAG, "WebView pause failed", e);
+            }
+        }
         super.onPause();
     }
 
@@ -453,12 +590,21 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        webView.evaluateJavascript(BACK_JS, value -> {
-            boolean handled = value != null && value.contains("1");
-            if (!handled) {
-                finish();
-            }
-        });
+        WebView view = webView;
+        if (view == null) {
+            finish();
+            return;
+        }
+        try {
+            view.evaluateJavascript(BACK_JS, value -> {
+                boolean handled = value != null && value.contains("1");
+                if (!handled) {
+                    finish();
+                }
+            });
+        } catch (Exception e) {
+            finish();
+        }
     }
 
     @Override
@@ -649,6 +795,9 @@ public class MainActivity extends Activity {
             }
             recognizer = null;
         }
+        WebView view = webView;
+        webView = null;
+        removeAndDestroy(view);
         super.onDestroy();
     }
 

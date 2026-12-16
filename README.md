@@ -1,10 +1,22 @@
 # 할 일 · 메모 (todo-android)
 
-`com.choi.todomemo` · versionCode 5 · versionName 1.0.4
+`com.choi.todomemo` · versionCode 6 · versionName 1.0.5
 
 웹 프리뷰(`https://csh1oo4.github.io/tsv-/todo-preview/`)의 `index.html`을 **바이트 그대로**
 `app/src/main/assets/index.html`에 넣고, 안드로이드 WebView로 감싼 앱입니다. 웹과 앱이 같은 파일을
 쓰므로 기능이 갈라지지 않습니다.
+
+## v1.0.5 (2026-12-16)
+
+- **백그라운드 장시간 방치 후 흰 화면(백화) 수정** — `WebViewClient.onRenderProcessGone()`(Android 8+)을 오버라이드해
+  시스템이 WebView 렌더러 프로세스를 종료했을 때, 죽은 WebView를 부모에서 떼어 `destroy()` 하고 새 WebView를 만들어
+  `setBackgroundColor`·`configureWebView()` 를 다시 적용한 뒤 `START_URL`을 다시 연다(`return true`). 짧은 시간에
+  반복 종료되면 잠시 대기했다 만드는 가드(30초 안 3회 초과 시 1.5초 백오프)와 `pageReady = false` 초기화를 둔다.
+- **`onCreate`에서 `restoreState(savedInstanceState)` 제거** — 프로세스가 죽었다 다시 뜰 때 저장된 WebView 상태를 복원하면
+  빈 화면이 남던 문제를 없애고, 항상 `START_URL`을 새로 불러온다.
+- `onResume()` / `onPause()`에서 `WebView.onResume()` / `onPause()`를 호출하고, `onResume()`에서 `getUrl()`이 `null`이거나
+  `about:`·`chrome-error:` 같은 빈 상태면 `START_URL`을 다시 불러온다. `onDestroy()`에서 WebView를 정리한다.
+- 인앱 업데이터 상수(`APK_URL`·폴백 버전)도 `v1.0.5`로 동기화.
 
 ## v1.0.4 (2026-12-01)
 
